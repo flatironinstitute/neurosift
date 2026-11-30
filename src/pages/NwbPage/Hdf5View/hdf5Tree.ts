@@ -68,8 +68,27 @@ export function groupMeta(
   return type ? `${type} · ${contents}` : contents;
 }
 
+/** Values of short datasets, by path, shown in the tree in place of type and shape. */
+export type ShortValues = Record<string, string>;
+
+/** Datasets this small have their values read and shown right in the tree. */
+export const INLINE = 10;
+const INLINE_CHARS = 40;
+
+/** A short dataset's values for a tree row, cut at 40 characters. */
+export const inlineText = (value: any) => {
+  const text = valueText(value);
+  return text.length > INLINE_CHARS
+    ? `${text.slice(0, INLINE_CHARS - 1)}…`
+    : text;
+};
+
 /** The tree under a group: groups first, then datasets, as stored. Unread groups have no children yet. */
-export function treeNodes(groups: GroupMap, path: string): TreeNode[] {
+export function treeNodes(
+  groups: GroupMap,
+  path: string,
+  values: ShortValues = {},
+): TreeNode[] {
   const group = groups[path];
   if (!group) return [];
   return [
@@ -80,7 +99,7 @@ export function treeNodes(groups: GroupMap, path: string): TreeNode[] {
         name: sg.name,
         kind: "folder",
         size: groupMeta(loaded, sg.attrs),
-        children: loaded ? treeNodes(groups, sg.path) : undefined,
+        children: loaded ? treeNodes(groups, sg.path, values) : undefined,
       };
     }),
     ...group.datasets.map(
@@ -88,7 +107,7 @@ export function treeNodes(groups: GroupMap, path: string): TreeNode[] {
         id: ds.path,
         name: ds.name,
         kind: "file",
-        size: datasetMeta(ds),
+        size: values[ds.path] ?? datasetMeta(ds),
       }),
     ),
   ];
@@ -124,9 +143,11 @@ export const parentPath = (path: string) =>
 export const findDataset = (groups: GroupMap, path: string) =>
   groups[parentPath(path)]?.datasets.find((d) => d.path === path);
 
-/** An attribute or small dataset as text: arrays joined, objects as JSON. */
+/** An attribute or small dataset as text: arrays joined, references as their path, other objects as JSON. */
 export function valueText(value: any): string {
   if (value === null || value === undefined) return "";
+  if (typeof value === "object" && typeof value._REFERENCE?.path === "string")
+    return value._REFERENCE.path;
   if (typeof value === "bigint") return value.toString();
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean")
