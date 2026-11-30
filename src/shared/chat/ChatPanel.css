@@ -6,8 +6,28 @@
 
 /* The page and the docked panel side by side. */
 .chat-dock {
+  position: relative;
   display: flex;
   block-size: 100%;
+}
+
+/* Floats over the page's bottom right corner while Chat is closed. */
+.chat-launcher {
+  position: absolute;
+  inset-block-end: var(--space-6);
+  inset-inline-end: var(--space-6);
+  z-index: 1;
+}
+
+.chat-launcher .ns-button {
+  box-shadow: var(--elevation-2);
+}
+
+@media (max-width: 600px) {
+  .chat-launcher {
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--space-4);
+  }
 }
 
 .chat-dock-page {

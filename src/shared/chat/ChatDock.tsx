@@ -1,4 +1,5 @@
-import { useCallback, type ReactNode } from "react";
+import { Button, Tooltip } from "@ui";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChatPanel } from "./ChatPanel";
 import {
@@ -17,7 +18,7 @@ type ChatDockProps = {
   children: (width: number) => ReactNode;
 };
 
-/** A Dandiset page with its Chat panel: docked on wide windows, over the page on narrow ones. */
+/** A Dandiset page with its Chat panel, opened from a button floating at the bottom right: docked on wide windows, over the page on narrow ones. */
 export function ChatDock({
   width,
   dandisetId,
@@ -28,6 +29,15 @@ export function ChatDock({
   const { search } = useLocation();
   const navigate = useNavigate();
   const docked = width >= CHAT_DOCK_MIN;
+  const launcher = useRef<HTMLDivElement>(null);
+  const closed = useRef(false);
+
+  // Closing Chat brings the floating button back; focus goes to it, not the top of the page.
+  useEffect(() => {
+    if (open || !closed.current) return;
+    closed.current = false;
+    launcher.current?.querySelector("button")?.focus();
+  }, [open]);
 
   // An NWB file in this Dandiset opens its folder in Files; other links open a tab.
   const onOpenLink = useCallback(
@@ -50,12 +60,29 @@ export function ChatDock({
       <div className="chat-dock-page">
         {children(open && docked ? width - CHAT_PANEL_WIDTH : width)}
       </div>
+      {!open && (
+        <div ref={launcher} className="chat-launcher">
+          <Tooltip label="Chat about this dataset" placement="left">
+            <Button
+              variant="primary"
+              icon="bot"
+              aria-label="Chat about this dataset"
+              onClick={() => setOpen(true)}
+            >
+              Chat
+            </Button>
+          </Tooltip>
+        </div>
+      )}
       {open && (
         <ChatPanel
           src={chatEmbedSrc(dandisetId, version)}
           subject={`Dandiset ${dandisetId}`}
           mode={docked ? "docked" : "overlay"}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            closed.current = true;
+            setOpen(false);
+          }}
           onOpenLink={onOpenLink}
         />
       )}

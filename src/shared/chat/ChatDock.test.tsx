@@ -30,7 +30,7 @@ const Toggle = () => {
   const [open, setOpen] = useChatOpen();
   return (
     <button type="button" onClick={() => setOpen(!open)}>
-      Ask about this dataset
+      Toggle Chat
     </button>
   );
 };
@@ -72,7 +72,7 @@ describe("ChatDock", () => {
     const { widths } = setup("?location=sub-1");
     expect(screen.queryByRole("complementary", { name: "Chat" })).toBeNull();
     fireEvent.click(
-      screen.getByRole("button", { name: "Ask about this dataset" }),
+      screen.getByRole("button", { name: "Chat about this dataset" }),
     );
     expect(screen.getByRole("complementary", { name: "Chat" })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe(
@@ -84,6 +84,28 @@ describe("ChatDock", () => {
     expect(frame.getAttribute("src")).toContain("embed=1");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.getByRole("status").textContent).toBe("?location=sub-1");
+  });
+
+  it("hides the floating button while Chat is open, and Close gives it focus", () => {
+    setup("");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Chat about this dataset" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: "Chat about this dataset" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Chat about this dataset" }),
+    );
+  });
+
+  it("keeps focus where it is when Chat is closed some other way", () => {
+    setup("?chat=open");
+    fireEvent.click(screen.getByRole("button", { name: "Toggle Chat" }));
+    expect(
+      screen.getByRole("button", { name: "Chat about this dataset" }),
+    ).not.toBe(document.activeElement);
   });
 
   it("slides over the page on narrow windows", () => {
