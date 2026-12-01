@@ -18,7 +18,9 @@
   color: var(--text-default);
 }
 
+/* Positioned, so the plots' absolute canvases are clipped by the row and scroll with it. */
 .event-related-row {
+  position: relative;
   display: flex;
   gap: var(--space-2);
   overflow-x: hidden;
