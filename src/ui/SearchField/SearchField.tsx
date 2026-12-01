@@ -1,4 +1,4 @@
-import { useId, useRef, type InputHTMLAttributes } from "react";
+import { useId, useRef, type InputHTMLAttributes, type ReactNode } from "react";
 import { Icon } from "../Icon/Icon";
 import { IconButton } from "../IconButton/IconButton";
 import { Spinner } from "../Spinner/Spinner";
@@ -14,9 +14,14 @@ interface SearchFieldProps extends Omit<
   value: string;
   onChange: (value: string) => void;
   onSearch: (query: string) => void;
-  size?: "lg" | "md";
+  /** Extra Large is the one search on the home page. */
+  size?: "xl" | "lg" | "md";
   loading?: boolean;
+  /** A second way to send the query, such as asking Chat, after the input. */
+  action?: ReactNode;
 }
+
+const ICON_SIZE = { xl: "lg", lg: "md", md: "sm" } as const;
 
 export function SearchField({
   label,
@@ -25,6 +30,7 @@ export function SearchField({
   onSearch,
   size = "lg",
   loading = false,
+  action,
   ...native
 }: SearchFieldProps) {
   const id = useId();
@@ -46,7 +52,7 @@ export function SearchField({
       <label className="ns-visually-hidden" htmlFor={id}>
         {label}
       </label>
-      <Icon name="search" size={size === "lg" ? "md" : "sm"} />
+      <Icon name="search" size={ICON_SIZE[size]} />
       <input
         {...native}
         ref={input}
@@ -72,6 +78,7 @@ export function SearchField({
           />
         )
       )}
+      {action}
     </form>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, RecentlyOpened, SearchField, TextInput } from "@ui";
+import { Button, RecentlyOpened, SearchField, TextInput, Tooltip } from "@ui";
 import { FunctionComponent, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AIRegisteredComponent, useAIComponentRegistry } from "../../AIContext";
@@ -11,6 +11,8 @@ import {
 import { getRecentDatasets, type RecentDataset } from "../util/recentDatasets";
 import { linkTarget } from "./openLink";
 import { BRAIN_URL } from "@shared/brain/brain";
+import { Wordmark } from "@shared/brand/Wordmark";
+import foldMark from "../../assets/logo/fold-mark.svg";
 import "./HomePage.css";
 
 type HomePageProps = {
@@ -24,6 +26,12 @@ const PATHS = {
   OpenNeuro: "openneuro-dataset",
 };
 const base = import.meta.env.BASE_URL;
+
+/** Neurosift Chat in a new tab, starting from what was typed in the search. */
+const chatHref = (question: string) =>
+  question.trim()
+    ? `https://chat.neurosift.app/?${new URLSearchParams({ q: question.trim() })}`
+    : "https://chat.neurosift.app/";
 
 /** The live number of datasets across the three archives, once all have answered. */
 function useDatasetCount() {
@@ -106,18 +114,13 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
       <main className="home-main">
         <header className="home-hero">
           <h1 className="home-title">
-            <img
-              className="home-logo"
-              src={`${base}neurosift-logo.png`}
-              alt=""
-            />
-            Neurosift
+            <img className="home-mark" src={foldMark} alt="" />
+            <Wordmark size="lg" />
+            <span className="ns-visually-hidden">Neurosift</span>
           </h1>
-          <p className="home-lead">
-            Browse and visualize neurophysiology data, in your browser.
-          </p>
+          <p className="home-lead">Browse and visualize neurophysiology data</p>
         </header>
-        <div className="home-search" role="search">
+        <div className="home-search">
           <SearchField
             label="Search datasets"
             placeholder={
@@ -125,10 +128,26 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
                 ? `Search ${count.toLocaleString("en-US")} datasets in DANDI, EMBER and OpenNeuro`
                 : "Search datasets in DANDI, EMBER and OpenNeuro"
             }
-            size="lg"
+            size="xl"
             value={query}
             onChange={setQuery}
             onSearch={search}
+            action={
+              <Tooltip
+                label="Ask Neurosift Chat, in a new tab"
+                placement="bottom"
+              >
+                <Button
+                  variant="primary"
+                  size="lg"
+                  href={chatHref(query)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Sift AI
+                </Button>
+              </Tooltip>
+            }
           />
         </div>
         <p className="home-links">
@@ -240,7 +259,7 @@ const useRegisterAIComponent = () => {
 
 const aiContextDescription = `
 The user is viewing the Home page.
-They can search DANDI, EMBER and OpenNeuro at once, browse all datasets, open an NWB file by its link,
+They can search DANDI, EMBER and OpenNeuro at once, ask Neurosift Chat (Sift AI) about what they typed, browse all datasets, open an NWB file by its link,
 or reopen a recently opened dataset. The footer links to the NWB viewer guide, Neurosift Chat,
 the source code on GitHub, and a place to report problems.
 `;

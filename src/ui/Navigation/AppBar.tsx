@@ -31,6 +31,8 @@ interface AppBarProps {
   homeHref: string;
   /** The mark beside the name; decorative, since the link is named. */
   logo: ReactNode;
+  /** Drawn lettering shown in place of the typed name, which stays the link's text. */
+  wordmark?: ReactNode;
   name?: string;
   actions: AppBarAction[];
 }
@@ -53,17 +55,28 @@ function useNarrow() {
 export function AppBar({
   homeHref,
   logo,
+  wordmark,
   name = "Neurosift",
   actions,
 }: AppBarProps) {
   const narrow = useNarrow();
   return (
     <header className="ns-app-bar">
-      <a className="ns-app-bar-home" href={homeHref}>
+      <a
+        className={`ns-app-bar-home${wordmark ? " ns-app-bar-home--wordmark" : ""}`}
+        href={homeHref}
+      >
         <span className="ns-app-bar-logo" aria-hidden="true">
           {logo}
         </span>
-        <span className="ns-app-bar-name">{name}</span>
+        {wordmark && (
+          <span className="ns-app-bar-wordmark" aria-hidden="true">
+            {wordmark}
+          </span>
+        )}
+        <span className={wordmark ? "ns-visually-hidden" : "ns-app-bar-name"}>
+          {name}
+        </span>
       </a>
       <div className="ns-app-bar-actions">
         {actions.map((action) => {

@@ -190,6 +190,7 @@
   --button-height-md: 2rem;
   --button-height-sm: 1.5rem;
   --input-height-lg: 2.5rem;
+  --input-height-xl: 3.75rem;
   --font-family-sans: "IBM Plex Sans JP", "IBM Plex Sans", system-ui, sans-serif;
   --font-family-mono: "IBM Plex Mono", ui-monospace, monospace;
   --type-display: 400 3.5rem/1.05 var(--font-family-sans);

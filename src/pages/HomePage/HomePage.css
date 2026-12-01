@@ -5,6 +5,12 @@
   block-size: 100%;
   padding: var(--space-8) var(--space-4) var(--space-5);
   overflow-y: auto;
+  /* Panel white fading to a page tint drawn toward the link blue. */
+  background: linear-gradient(
+    120.8deg,
+    var(--surface-panel) 4%,
+    color-mix(in srgb, var(--surface-page) 97%, var(--text-link)) 67%
+  );
 }
 
 .home-main {
@@ -12,35 +18,40 @@
   align-content: center;
   justify-items: center;
   gap: var(--space-5);
-  inline-size: min(100%, 690px);
+  inline-size: min(100%, 750px);
   margin-inline: auto;
 }
 
 .home-hero {
   display: grid;
   justify-items: center;
-  gap: var(--space-3);
+  gap: var(--space-6);
   text-align: center;
 }
 
 .home-title {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
-  font: var(--type-h1);
-  color: var(--text-default);
 }
 
-.home-logo {
-  block-size: 2.5rem;
+/* The lockup at about 85% of its drawn size; the mark keeps its height ratio to the wordmark (39.2 : 45.4). */
+.home-title .wordmark img {
+  block-size: 2.4rem;
   inline-size: auto;
+}
+
+.home-mark {
+  block-size: calc(2.4rem * 39.2043 / 45.4166);
+  inline-size: auto;
+  translate: 0 calc(2.4rem * var(--wordmark-letters-drop));
 }
 
 .home-lead {
   margin: 0;
-  font: var(--type-body);
-  color: var(--text-secondary);
+  font: var(--type-body-lg);
+  color: var(--text-muted);
 }
 
 .home-search,
@@ -49,7 +60,7 @@
 }
 
 .home-search {
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--space-10);
 }
 
 .home-link {
@@ -100,8 +111,8 @@
 .home-recent {
   display: grid;
   gap: var(--space-2);
-  inline-size: 100%;
-  margin-block-start: var(--space-8);
+  inline-size: min(100%, 690px);
+  margin-block-start: var(--space-12);
 }
 
 .home-recent-title {
@@ -127,4 +138,28 @@
 .home-version {
   font: var(--type-code-sm);
   color: var(--text-muted);
+}
+
+/* Lift: after a 100ms pause the search rises 8px into place and its shadow grows, 200ms; still with reduced motion. */
+@keyframes home-lift {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+
+@keyframes home-lift-shadow {
+  from {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-search {
+    animation: home-lift 200ms cubic-bezier(0.2, 0, 0, 1) 100ms backwards;
+  }
+
+  .home-search > .ns-search {
+    animation: home-lift-shadow 200ms cubic-bezier(0.2, 0, 0, 1) 100ms backwards;
+  }
 }

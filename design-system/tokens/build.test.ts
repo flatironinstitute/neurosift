@@ -6,7 +6,7 @@ const set = TokenSet.load(new URL("./", import.meta.url));
 
 describe("design tokens", () => {
   it("reads every token from the five files", () => {
-    expect(set.tokens.size).toBe(86 + 62 + 41 + 17 + 3);
+    expect(set.tokens.size).toBe(86 + 62 + 42 + 17 + 3);
   });
 
   it("gives each app theme every semantic color but the chart colors, which only charts change", () => {

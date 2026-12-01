@@ -110,4 +110,23 @@ describe("SearchField", () => {
       screen.getByRole("search").querySelector(".ns-spinner"),
     ).not.toBeNull();
   });
+
+  it("is Extra Large on the home page, with a second action after the input", () => {
+    render(
+      <SearchField
+        label="Search datasets"
+        value="hippocampus"
+        onChange={noop}
+        onSearch={noop}
+        size="xl"
+        action={<button type="button">Sift AI</button>}
+      />,
+    );
+    const search = screen.getByRole("search");
+    expect(search.className).toBe("ns-search ns-search--xl");
+    const buttons = screen.getAllByRole("button");
+    expect(
+      buttons.map((b) => b.textContent || b.getAttribute("aria-label")),
+    ).toEqual(["Clear search", "Sift AI"]);
+  });
 });
