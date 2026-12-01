@@ -27,6 +27,7 @@ const SortUnitsBySelectionComponent: FunctionComponent<
     <>
       <Select
         label="Sort units by"
+        hideLabel
         size="sm"
         value={column}
         onChange={(c) => setSortUnitsByVariable(c ? [c, direction] : undefined)}
