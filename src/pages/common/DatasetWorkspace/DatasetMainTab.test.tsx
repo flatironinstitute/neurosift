@@ -207,3 +207,107 @@ describe("DatasetMainTab", () => {
     );
   });
 });
+
+describe("DatasetMainTab filter", () => {
+  const PATHS = [
+    "sub-1/ses-SPIM/micr/sub-1_ses-SPIM_photo.jpg",
+    "sub-1/ses-SPIM/micr/sub-1_ses-SPIM_chunk-1.ome.zarr",
+    "sub-2/sub-2_ses-MRI_photo.jpg",
+    "sub-2/sub-2_ses-MRI.nwb",
+  ];
+  const filtered = (filter: string, paths = PATHS) => {
+    const onFilterChange = vi.fn();
+    const search = vi.fn(
+      async (
+        glob: string,
+        onPage: (files: DatasetFile[], total: number) => void,
+      ) => {
+        const re = new RegExp(
+          `^${glob.replace(/[.]/g, "\\.").replace(/\*/g, ".*")}$`,
+          "i",
+        );
+        const hits = paths.filter((p) => re.test(p)).map((p) => file(p));
+        onPage(hits, hits.length);
+      },
+    );
+    const props = {
+      topLevelFiles: TOP,
+      onOpenFile: vi.fn(),
+      loadFolder: async (path: string) => FOLDERS[path] ?? null,
+      hrefFor: (path: string) => locationSearch("", path),
+      onNavigate: vi.fn(),
+      onCopyLink: vi.fn(),
+      fileSearch: { search },
+      onFilterChange,
+    };
+    render(<DatasetMainTab {...props} location={null} filter={filter} />);
+    return { onFilterChange, search };
+  };
+  const count = () => document.querySelector(".dataset-files-count")!;
+
+  it("shows the matching files inside their open folders, with the match in bold", async () => {
+    filtered("photo");
+    await screen.findByText(/2 matching files/);
+    expect(names()).toEqual([
+      "sub-1",
+      "ses-SPIM",
+      "micr",
+      "sub-1_ses-SPIM_photo.jpg",
+      "sub-2",
+      "sub-2_ses-MRI_photo.jpg",
+    ]);
+    expect(
+      [...document.querySelectorAll("mark")].map((m) => m.textContent),
+    ).toEqual(["photo", "photo"]);
+    expect(screen.getByRole("button", { name: "Collapse all" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+
+  it("shows a folder whose name matches closed, standing for its files", async () => {
+    filtered("ses:SPIM");
+    await screen.findByText("2 matching files in 1 folder");
+    expect(names()).toEqual(["sub-1", "ses-SPIM"]);
+    expect(row("ses-SPIM").getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("matches keys in file names too, all of them at once", async () => {
+    filtered("ses:MRI suffix:.jpg");
+    await screen.findByText(/1 matching file$/);
+    expect(names()).toEqual(["sub-2", "sub-2_ses-MRI_photo.jpg"]);
+  });
+
+  it("says when nothing matches, and Clear filter clears it", async () => {
+    const { onFilterChange } = filtered("zzz");
+    await screen.findByText("No files or folders match");
+    fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+    expect(onFilterChange).toHaveBeenCalledWith("");
+  });
+
+  it("shows results 25 at a time", async () => {
+    const many = Array.from({ length: PAGE + 5 }, (_, i) => `f${i}_photo.jpg`);
+    filtered("photo", many);
+    await screen.findByText(`${PAGE + 5} matching files`);
+    const files = () => names().filter((n) => n?.endsWith(".jpg"));
+    expect(files()).toHaveLength(PAGE);
+    fireEvent.click(screen.getByText("Show 5 more"));
+    expect(files()).toHaveLength(PAGE + 5);
+  });
+
+  it("waits for a value before filtering by a key", async () => {
+    vi.useFakeTimers();
+    const { onFilterChange } = filtered("");
+    const input = screen.getByRole("combobox", {
+      name: "Filter files and folders",
+    });
+    fireEvent.change(input, { target: { value: "ses:" } });
+    vi.advanceTimersByTime(1000);
+    expect(onFilterChange).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "ses:MRI" } });
+    vi.advanceTimersByTime(1000);
+    expect(onFilterChange).toHaveBeenCalledWith("ses:MRI");
+    vi.useRealTimers();
+    expect(count().textContent).not.toContain("matching");
+  });
+});

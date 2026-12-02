@@ -18,6 +18,17 @@ export const joinLocation = (folder: string, name: string) =>
 export const parentLocation = (path: string) =>
   path.split("/").slice(0, -1).join("/");
 
+/** The URL parameter that holds the Files filter. */
+export const FILTER_PARAM = "filter";
+
+/** The query string with the filter set, or without it when there's none. */
+export function filterSearch(search: string, filter: string): string {
+  const params = new URLSearchParams(search);
+  if (filter) params.set(FILTER_PARAM, filter);
+  else params.delete(FILTER_PARAM);
+  return `?${params.toString().replace(/%2F/gi, "/").replace(/%3A/gi, ":")}`;
+}
+
 /** The query string with location set to path, or without it at the root. */
 export function locationSearch(search: string, path: string): string {
   const params = new URLSearchParams(search);

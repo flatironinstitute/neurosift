@@ -6,6 +6,7 @@ export { IconButton } from "./IconButton/IconButton";
 export { Spinner } from "./Spinner/Spinner";
 export { Checkbox } from "./Checkbox/Checkbox";
 export { SearchField } from "./SearchField/SearchField";
+export type { SearchSuggestion } from "./SearchField/SearchField";
 export { TextInput } from "./TextInput/TextInput";
 export { TextArea } from "./TextArea/TextArea";
 export { Menu } from "./Menu/Menu";
