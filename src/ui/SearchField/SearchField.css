@@ -25,7 +25,7 @@
 /* Extra Large: the home page's one search, a quiet edge lifted off the page. */
 .ns-search--xl {
   block-size: var(--input-height-xl);
-  padding: 0 var(--space-2) 0 var(--space-5);
+  padding: 0 var(--space-4) 0 var(--space-5);
   gap: var(--space-4);
   border-color: var(--border-subtle);
   /* The design's soft glow: one wide, faint navy blur, lighter than Elevation 1. */

@@ -4,7 +4,6 @@ import MessageBoxDemo from "../../components/MessageBoxDemo";
 import TextAreaDemo from "../../components/TextAreaDemo";
 import Existing from "../../components/Existing.astro";
 import { SearchField, TextInput } from "@ui";
-import HomeSearchDemo from "../../components/HomeSearchDemo";
 import CodeSample from "../../components/CodeSample.astro";
 import DoDont from "../../components/DoDont.astro";
 import DocSection from "../../components/DocSection.astro";
@@ -149,9 +148,9 @@ const areaCode = `const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>
       <SearchField label="Search Dandisets, with a query" value="hippocampus place cells" onChange={noop} onSearch={noop} />
       <SearchField label="Search Dandisets, loading" value="hippocampus place cells" onChange={noop} onSearch={noop} loading />
       <SearchField label="Search files" value="" onChange={noop} onSearch={noop} size="md" placeholder="Search files in this Dandiset" />
-      <HomeSearchDemo client:visible />
+      <SearchField label="Search datasets" value="" onChange={noop} onSearch={noop} size="xl" placeholder="Try “place cells in rat hippocampus” or “epilepsy”" />
     </div>
-    <p class="doc-note">Extra Large (60px) only for the one search on the home page: a subtle edge, a raised shadow, no hover tint, and an optional <code>action</code> after the input, such as Sift AI asking Neurosift Chat. Large (40px) on archive pages, Medium (32px) inside panels. The label is visually hidden but always there for screen readers.</p>
+    <p class="doc-note">Extra Large (60px) only for the one search on the home page: a subtle edge, a soft shadow and no hover tint. It holds only the search; other actions, such as Ask Sift AI, sit in the links below it. Large (40px) on archive pages, Medium (32px) inside panels. The label is visually hidden but always there for screen readers.</p>
   </DocSection>
 
   <DocSection title="Validation messages" lead="Check when people leave the field or submit, never on each keystroke. Messages are full sentences that name what fits.">

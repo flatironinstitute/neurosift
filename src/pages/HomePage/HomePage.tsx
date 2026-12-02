@@ -1,4 +1,4 @@
-import { Button, RecentlyOpened, SearchField, TextInput, Tooltip } from "@ui";
+import { Button, RecentlyOpened, SearchField, TextInput } from "@ui";
 import { FunctionComponent, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AIRegisteredComponent, useAIComponentRegistry } from "../../AIContext";
@@ -26,12 +26,6 @@ const PATHS = {
   OpenNeuro: "openneuro-dataset",
 };
 const base = import.meta.env.BASE_URL;
-
-/** Neurosift Chat in a new tab, starting from what was typed in the search. */
-const chatHref = (question: string) =>
-  question.trim()
-    ? `https://chat.neurosift.app/?${new URLSearchParams({ q: question.trim() })}`
-    : "https://chat.neurosift.app/";
 
 /** The live number of datasets across the three archives, once all have answered. */
 function useDatasetCount() {
@@ -128,22 +122,6 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
             value={query}
             onChange={setQuery}
             onSearch={search}
-            action={
-              <Tooltip
-                label="Ask Neurosift Chat, in a new tab"
-                placement="bottom"
-              >
-                <Button
-                  variant="primary"
-                  size="lg"
-                  href={chatHref(query)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Sift AI
-                </Button>
-              </Tooltip>
-            }
           />
         </div>
         <p className="home-links">
@@ -165,6 +143,13 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
           >
             Open a file by link
           </button>
+          <a
+            href="https://chat.neurosift.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ask Sift AI
+          </a>
         </p>
         {linkOpen && (
           <form
@@ -262,7 +247,7 @@ const useRegisterAIComponent = () => {
 
 const aiContextDescription = `
 The user is viewing the Home page.
-They can search DANDI, EMBER and OpenNeuro at once, ask Neurosift Chat (Sift AI) about what they typed, browse all datasets, open an NWB file by its link,
+They can search DANDI, EMBER and OpenNeuro at once, open Neurosift Chat (Sift AI), browse all datasets, open an NWB file by its link,
 or reopen a recently opened dataset. The footer links to the NWB viewer guide, Neurosift Chat,
 the source code on GitHub, and a place to report problems.
 `;
