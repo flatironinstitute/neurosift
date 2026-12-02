@@ -201,6 +201,7 @@ const code = `import { Menu, Select } from "@ui";
       <li><strong>Descriptions add up.</strong> A description the caller links with aria-describedby stays, and the helper or error is read after it, in the Select and the Multi-select.</li>
       <li><strong>Native semantics.</strong> The browser announces the select, its options and the chosen one; nothing is rebuilt with ARIA.</li>
       <li><strong>Menus say what they are.</strong> The button has aria-haspopup and aria-expanded, the list is role="menu", and focus never gets lost when it closes.</li>
+      <li><strong>Long values stay whole somewhere.</strong> A chosen value too long for the field stays on one line and ends in an ellipsis; hovering the field shows it in full, and the open list never cuts it.</li>
       <li><strong>Not by color alone.</strong> The chosen option has a check and SemiBold text as well as its position.</li>
       <li><strong>Targets.</strong> Medium options and items are 32px tall and Small are 24px; the whole row is the target.</li>
     </ul>
