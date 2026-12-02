@@ -628,6 +628,21 @@
             ]
           }
         }
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 60,
+          "unit": "px"
+        },
+        "$extensions": {
+          "com.figma": {
+            "collection": "Dimensions",
+            "scopes": [
+              "WIDTH_HEIGHT"
+            ]
+          }
+        }
       }
     }
   }

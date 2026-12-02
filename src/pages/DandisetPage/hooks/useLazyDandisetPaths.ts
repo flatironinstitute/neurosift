@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import getAuthorizationHeaderForUrl from "../../util/getAuthorizationHeaderForUrl";
 import { DatasetFile } from "../../common/DatasetWorkspace/plugins/pluginInterface";
 import { DandisetVersionInfo } from "../../DandiPage/dandi-types";
-import { FetchPageError, fetchAllPages } from "../../util/fetchAllPages";
+import {
+  FetchPageError,
+  MAX_PAGES,
+  fetchAllPages,
+} from "../../util/fetchAllPages";
+import type { FileSearch } from "../../common/DatasetWorkspace/fileSearch";
 
 type DandiPathItem = {
   path: string;
@@ -11,6 +16,8 @@ type DandiPathItem = {
   aggregate_size: number;
   asset: { asset_id: string; url: string } | null;
 };
+
+type DandiAsset = { asset_id: string; path: string; size: number };
 
 // Folders already listed, by archive, Dandiset, version and filter, then by path.
 const globalDirectoryCache = new Map<string, Map<string, DatasetFile[]>>();
@@ -50,6 +57,7 @@ export const useLazyDandisetPaths = (
         parentId,
         size: item.aggregate_size,
         directory: isDirectory,
+        fileCount: isDirectory ? item.aggregate_files : undefined,
         urls: isDirectory
           ? []
           : [`${apiBase}/assets/${item.asset?.asset_id}/download/`],
@@ -142,6 +150,51 @@ export const useLazyDandisetPaths = (
     [dandisetId, version, fetchPathListing, convertPathToFile],
   );
 
+  const search = useMemo((): FileSearch | undefined => {
+    if (!dandisetId || !version) return undefined;
+    const assetsUrl = (glob: string) =>
+      `${baseUrl}/${dandisetId}/versions/${version}/assets/?glob=${encodeURIComponent(glob)}&page_size=1000&metadata=false&zarr=false`;
+    const get = async (url: string, signal: AbortSignal) => {
+      const response = await fetch(url, { headers, signal });
+      if (!response.ok)
+        throw new FetchPageError(
+          `Request failed (${response.status}) for ${url}`,
+          response.status,
+        );
+      return (await response.json()) as {
+        count: number | null;
+        next: string | null;
+        results: DandiAsset[];
+      };
+    };
+    const toFile = (asset: DandiAsset): DatasetFile => ({
+      id: asset.asset_id,
+      key: asset.path,
+      filename: asset.path.split("/").pop() ?? asset.path,
+      filepath: asset.path,
+      parentId: asset.path.split("/").slice(0, -1).join("/"),
+      size: asset.size,
+      directory: false,
+      urls: [`${apiBase}/assets/${asset.asset_id}/download/`],
+    });
+    return {
+      search: async (glob, onPage, signal) => {
+        let url: string | null = assetsUrl(glob);
+        // DANDI counts the matches on the first page only.
+        let total = 0;
+        for (let page = 0; url && page < MAX_PAGES; page++) {
+          const data = await get(url, signal);
+          const shown = nwbFilesOnly
+            ? data.results.filter((a) => a.path.includes(".nwb"))
+            : data.results;
+          total = data.count ?? total;
+          onPage(shown.map(toFile), total);
+          url = data.next;
+        }
+      },
+    };
+  }, [apiBase, baseUrl, dandisetId, version, headers, nwbFilesOnly]);
+
   const fetchDirectory = useCallback(
     async (parent: DatasetFile): Promise<DatasetFile[]> => {
       if (!parent.directory) return [];
@@ -160,6 +213,7 @@ export const useLazyDandisetPaths = (
     loadFileFromPath,
     fetchDirectory,
     fetchFolder,
+    search,
     loading,
     error,
   };

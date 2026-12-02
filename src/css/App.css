@@ -6,8 +6,8 @@ body {
     "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #2c3e50;
-  background-color: #f7f9fc;
+  color: var(--text-default);
+  background-color: var(--surface-page);
 }
 
 code {
@@ -42,10 +42,11 @@ code {
 }
 
 .StatusBarDiv {
-  background-color: rgba(43, 87, 151, 0.05);
-  border-top: 1px solid #dde4ed;
+  background-color: var(--surface-row-hover);
+  border-top: 1px solid var(--border-subtle);
 }
 
-.app-bar-logo {
-  block-size: 2rem;
+/* Centered on the wordmark's lowercase letters, not its box. */
+.app-bar-mark {
+  translate: 0 calc(18.8448px * var(--wordmark-letters-drop));
 }

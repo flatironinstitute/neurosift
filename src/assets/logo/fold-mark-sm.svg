@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="18.8957" height="16.2655" viewBox="0 0 18.8957 16.2655" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Fold mark">
+<path id="Vector" d="M3.51694 4.83563H9.89189L15.3875 11.43H9.01257L3.51694 4.83563Z" fill="url(#paint0_linear_0_82)"/>
+<path id="Vector_2" d="M5.48634 0H18.8957L16.2578 5.49528H2.84843L5.48634 0Z" fill="url(#paint1_linear_0_82)"/>
+<path id="Vector_3" d="M2.63789 10.7703H16.0472L13.4093 16.2655H0L2.63789 10.7703Z" fill="url(#paint2_linear_0_82)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_82" x1="4.90463" y1="4.31703" x2="13.9975" y2="11.9474" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5B4CF0"/>
+<stop offset="1" stop-color="#2A2FB8"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_82" x1="2.84843" y1="2.74764" x2="18.8957" y2="2.74764" gradientUnits="userSpaceOnUse">
+<stop stop-color="#9CC3FF"/>
+<stop offset="1" stop-color="#4C78FF"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_82" x1="0" y1="13.5179" x2="16.0472" y2="13.5179" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5D7BFF"/>
+<stop offset="1" stop-color="#8B5CF6"/>
+</linearGradient>
+</defs>
+</svg>

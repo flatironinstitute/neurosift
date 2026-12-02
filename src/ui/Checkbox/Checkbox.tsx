@@ -1,4 +1,9 @@
-import { useEffect, useRef, type InputHTMLAttributes } from "react";
+import {
+  useEffect,
+  useRef,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
 import { Icon } from "../Icon/Icon";
 import "../base.css";
 import "./Checkbox.css";
@@ -10,7 +15,8 @@ interface CheckboxProps extends Omit<
   label: string;
   checked: boolean | "mixed";
   onChange: (checked: boolean) => void;
-  count?: number | string;
+  /** At the end of the row: a count, or a few values a list lines up as columns. */
+  count?: ReactNode;
   /** Keeps the label for screen readers only, where the row around the box already says what it is. */
   hideLabel?: boolean;
 }

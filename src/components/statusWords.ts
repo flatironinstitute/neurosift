@@ -34,3 +34,10 @@ export function statusWords(items: Record<string, StatusBarItem>): string[] {
       );
   return words;
 }
+
+const DETAILS =
+  "Counts of the HDF5 groups and datasets Neurosift has read from the open file, and the requests for data the open views have made. Files are read a piece at a time, through LINDI where an index exists.";
+
+/** What the counts mean, offered only while there are counts on screen to explain. */
+export const statusDetails = (words: string[]) =>
+  words.length > 0 ? DETAILS : undefined;

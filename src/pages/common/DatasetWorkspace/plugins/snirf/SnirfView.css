@@ -1,0 +1,4 @@
+/* The view's own height, so the HDF5 tree and details panel each scroll. */
+.snirf-view {
+  block-size: var(--snirf-height, 80vh);
+}

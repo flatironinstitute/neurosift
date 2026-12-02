@@ -37,6 +37,7 @@
 .reference-main,
 .reference-details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-4);
   min-block-size: 0;
@@ -94,8 +95,10 @@
     overflow-y: auto;
   }
 
+  /* Stacked, each takes its full height so the tree and details don't overlap. */
   .reference-main,
   .reference-details {
+    min-block-size: auto;
     overflow: visible;
   }
 }

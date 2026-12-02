@@ -10,10 +10,11 @@ import {
 } from "@ui";
 import { FunctionComponent, ReactNode, useEffect } from "react";
 import { selectionLabel, type DragMode } from "./timeSelect";
-import type { WindowPlayback } from "./usePlayback";
+import { usePlaybackSlot, type WindowPlayback } from "./usePlayback";
 import { useTimeSelect, type Selection } from "./useTimeSelect";
 import { useTimeWindow } from "./useTimeWindow";
 import "./TimeView.css";
+import { usePlotTheme } from "@shared/plotTheme";
 
 /** Height the frame takes above the chart: summary, controls and overview. */
 export const TIME_VIEW_CHROME = 150;
@@ -33,7 +34,7 @@ type Props = {
   busy?: boolean;
   /** Small views in a combined tab leave out the overview. */
   condensed?: boolean;
-  /** Views that opt in play the shared window forward. */
+  /** Views that opt in play the shared window forward; a combined tab shows one Play. */
   playback?: WindowPlayback;
   /** The data for the window shown hasn't arrived, so playback holds. */
   holding?: boolean;
@@ -79,11 +80,12 @@ const TimeView: FunctionComponent<Props> = ({
   chartTitle,
   busy,
   condensed,
-  playback,
   holding = false,
   children,
+  playback: offered,
 }) => {
   const time = useTimeWindow();
+  const playback = usePlaybackSlot(!!offered) ? offered : undefined;
   const hold = playback?.hold;
   useEffect(() => hold?.(holding), [hold, holding]);
   const select = useTimeSelect(() => {
@@ -98,11 +100,13 @@ const TimeView: FunctionComponent<Props> = ({
   ]
     .filter(Boolean)
     .join(" ");
+  const plotTheme = usePlotTheme();
   return (
     <ViewPanel
       label={label}
       summary={summary}
       busy={busy}
+      {...plotTheme}
       settings={settings}
       chartTitle={chartTitle}
       controls={

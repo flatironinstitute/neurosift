@@ -21,7 +21,14 @@ import {
   type FileTab,
 } from "./datasetWorkspaceTabsReducer";
 import DatasetMainTab from "./DatasetMainTab";
-import { LOCATION_PARAM, findFolder, locationSearch } from "./folderLocation";
+import {
+  FILTER_PARAM,
+  LOCATION_PARAM,
+  filterSearch,
+  findFolder,
+  locationSearch,
+} from "./folderLocation";
+import { FileSearch } from "./fileSearch";
 import useCopyText from "./plugins/useCopyText";
 import TabToolbar, { TOOLBAR_HEIGHT } from "./TabToolbar";
 import { ProvideTimeseriesSelection } from "@shared/context-timeseries-selection-2";
@@ -45,6 +52,8 @@ interface DatasetWorkspaceProps {
   fetchDirectory: (file: DatasetFile) => Promise<DatasetFile[]>; // fetches the files in a directory
   /** One folder by path, null if it isn't there; without it, folders are found from the top level down. */
   fetchFolder?: (path: string) => Promise<DatasetFile[] | null>;
+  /** Searches the whole dataset for the Files filter. */
+  fileSearch?: FileSearch;
   specialOpenFileHandler?: (file: DatasetFile) => boolean;
   mainTabAdditionalControls?: JSX.Element;
 }
@@ -59,6 +68,7 @@ const DatasetWorkspace: FunctionComponent<DatasetWorkspaceProps> = ({
   loadFileFromPath,
   fetchDirectory,
   fetchFolder,
+  fileSearch,
   specialOpenFileHandler,
   mainTabAdditionalControls,
 }) => {
@@ -66,6 +76,7 @@ const DatasetWorkspace: FunctionComponent<DatasetWorkspaceProps> = ({
   const { search } = useLocation();
   const copy = useCopyText();
   const location = new URLSearchParams(search).get(LOCATION_PARAM);
+  const filter = new URLSearchParams(search).get(FILTER_PARAM) ?? "";
   const hrefFor = (path: string) => locationSearch(pageSearch(search), path);
 
   const loadFolder = useMemo(() => {
@@ -185,7 +196,9 @@ const DatasetWorkspace: FunctionComponent<DatasetWorkspaceProps> = ({
                 location={location}
                 loadFolder={loadFolder}
                 hrefFor={hrefFor}
-                onNavigate={(href) => navigate({ search: href })}
+                onNavigate={(href, options) =>
+                  navigate({ search: href }, { replace: options?.replace })
+                }
                 onCopyLink={(path) =>
                   copy(
                     new URL(hrefFor(path), window.location.href).href,
@@ -193,6 +206,14 @@ const DatasetWorkspace: FunctionComponent<DatasetWorkspaceProps> = ({
                   )
                 }
                 additionalControls={mainTabAdditionalControls}
+                fileSearch={fileSearch}
+                filter={filter}
+                onFilterChange={(next) =>
+                  navigate(
+                    { search: filterSearch(window.location.search, next) },
+                    { replace: true },
+                  )
+                }
               />
             </ScrollY>
           </TabPanel>
