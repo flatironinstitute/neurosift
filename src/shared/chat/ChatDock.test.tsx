@@ -70,11 +70,11 @@ const fromChat = (data: object) => {
 describe("ChatDock", () => {
   it("opens Chat beside the page, keeps it in the address, and narrows the page", () => {
     const { widths } = setup("?location=sub-1");
-    expect(screen.queryByRole("complementary", { name: "Chat" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Sift AI" })).toBeNull();
     fireEvent.click(
       screen.getByRole("button", { name: "Chat about this dataset" }),
     );
-    expect(screen.getByRole("complementary", { name: "Chat" })).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Sift AI" })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe(
       "?location=sub-1&chat=open",
     );
@@ -110,7 +110,7 @@ describe("ChatDock", () => {
 
   it("slides over the page on narrow windows", () => {
     const { widths } = setup("?chat=open", 1024);
-    expect(screen.getByRole("dialog", { name: "Chat" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Sift AI" })).toBeTruthy();
     expect(widths[widths.length - 1]).toBe(1024);
   });
 

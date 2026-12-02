@@ -202,7 +202,7 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
         <div className="home-footer-links">
           <a href={`${base}guide`}>NWB viewer guide</a>
           <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
-            Neurosift Chat
+            Neurosift AI
           </a>
           <a href="https://github.com/flatironinstitute/neurosift/tree/main-v2">
             View source on GitHub
@@ -242,8 +242,8 @@ const useRegisterAIComponent = () => {
 
 const aiContextDescription = `
 The user is viewing the Home page.
-They can search DANDI, EMBER and OpenNeuro at once, open Neurosift Chat (Sift AI), browse all datasets, open an NWB file by its link,
-or reopen a recently opened dataset. The footer links to the NWB viewer guide, Neurosift Chat,
+They can search DANDI, EMBER and OpenNeuro at once, open Neurosift AI (Sift AI), browse all datasets, open an NWB file by its link,
+or reopen a recently opened dataset. The footer links to the NWB viewer guide, Neurosift AI,
 the source code on GitHub, and a place to report problems.
 `;
 

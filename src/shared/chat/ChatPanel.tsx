@@ -56,7 +56,7 @@ export function ChatPanel({
       open
       mode={mode}
       side="right"
-      title="Chat"
+      title="Sift AI"
       badge={<Badge status="info">Experimental</Badge>}
       actions={
         <>
