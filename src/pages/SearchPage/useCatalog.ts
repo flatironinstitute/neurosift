@@ -39,6 +39,8 @@ export type CatalogState = {
   failed: Archive[];
   /** Search by meaning didn't answer. */
   semanticError?: string;
+  /** The query these results answer, so a stale empty list isn't read as no matches. */
+  settledKey?: string;
 };
 
 const EMPTY: CatalogState = {
@@ -92,6 +94,7 @@ export function useCatalog(q: CatalogQuery, index?: NeurodataTypesIndex) {
     loadingMore: false,
     exhausted: f.exhausted(),
     failed: f.failed(),
+    settledKey: key,
   });
 
   const search = useCallback(async () => {
@@ -128,5 +131,7 @@ export function useCatalog(q: CatalogQuery, index?: NeurodataTypesIndex) {
     if (id === run.current) setState((s) => snapshot(f, [...s.items, ...next]));
   };
 
-  return { ...state, more, retry: search };
+  /** True once the results shown are for the current query. */
+  const settled = !state.loading && state.settledKey === key;
+  return { ...state, settled, more, retry: search };
 }
