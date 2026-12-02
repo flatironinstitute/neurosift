@@ -14,6 +14,12 @@ The video below demonstrates how to view the contents of a NWB file that is host
 
 https://github.com/user-attachments/assets/2d4c1530-f3ac-4090-850d-ff7a5c7528d3
 
+## Earlier versions
+
+<img width="96" height="96" alt="The Neurosift logo used before v3" src="https://github.com/user-attachments/assets/cd96ca05-9340-42a5-83f4-69a3df50e41c" />
+
+The logo Neurosift has used until now. v2, live at [neurosift.app](https://neurosift.app), is on the [main branch](https://github.com/flatironinstitute/neurosift/tree/main), and v1 on the [main-v1 branch](https://github.com/flatironinstitute/neurosift/tree/main-v1).
+
 ## Run locally
 
 If you want to run neurosift on a local file, you can install it via pip and run it locally.
