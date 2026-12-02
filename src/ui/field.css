@@ -117,11 +117,14 @@
 /* Only a disabled control dims the field; a disabled option inside a select doesn't. */
 .ns-field:has(> .ns-field-box > :is(input, select, textarea):disabled)
   .ns-field-label,
-.ns-field-box :disabled {
+.ns-field-box :disabled,
+.ns-message-box > textarea:disabled {
   color: var(--text-disabled);
 }
 
-.ns-field-box:has(> :is(input, select, textarea):disabled) {
+:is(.ns-field-box, .ns-message-box):has(
+  > :is(input, select, textarea):disabled
+) {
   background: var(--action-disabled);
   border-color: var(--border-disabled);
 }

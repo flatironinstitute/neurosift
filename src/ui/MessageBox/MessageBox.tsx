@@ -24,6 +24,8 @@ interface MessageBoxProps extends Omit<
   size?: "xl" | "lg";
   /** An answer is coming: Send shows loading and nothing more is sent. */
   sending?: boolean;
+  /** Locks the box and Send, for a stopped chat, an error or a missing API key. */
+  disabled?: boolean;
   /** The box grows with its text up to this many lines, then scrolls. */
   maxRows?: number;
   sendLabel?: string;
@@ -37,6 +39,7 @@ export function MessageBox({
   onSend,
   size = "lg",
   sending = false,
+  disabled = false,
   maxRows = 6,
   sendLabel = "Send",
   ...native
@@ -45,7 +48,7 @@ export function MessageBox({
   const area = useCssVars<HTMLTextAreaElement>({
     "--ns-text-area-max-rows": String(Math.max(1, maxRows)),
   });
-  const ready = value.trim() !== "" && !sending;
+  const ready = value.trim() !== "" && !sending && !disabled;
   const send = () => {
     if (ready) onSend(value);
   };
@@ -79,6 +82,7 @@ export function MessageBox({
         rows={1}
         className="ns-field-input ns-text-area ns-message-box-input"
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
       />
@@ -86,7 +90,7 @@ export function MessageBox({
         type="submit"
         variant="primary"
         size={size === "xl" ? "lg" : "md"}
-        disabled={!value.trim() && !sending}
+        disabled={disabled || (!value.trim() && !sending)}
         loading={sending}
       >
         {sendLabel}

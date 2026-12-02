@@ -108,6 +108,27 @@ describe("MessageBox", () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
+  it("locks the box and Send when disabled, even with text in it", () => {
+    const onSend = vi.fn();
+    render(
+      <MessageBox
+        label="Message"
+        value="Still here"
+        onChange={noop}
+        onSend={onSend}
+        disabled
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    expect(box).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Send" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
   it("names the Send button as asked", () => {
     render(
       <MessageBox

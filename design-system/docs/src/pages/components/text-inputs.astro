@@ -84,6 +84,7 @@ const MESSAGE_BOX_PROPS = [
   ["onSend", "(message: string) => void", "Required", "Called by Enter and by Send, never for an empty message or while sending."],
   ["size", "\"xl\" | \"lg\"", "\"lg\"", "Extra large is the Neurosift AI home's one box, with the Extra large Search field's quiet edge and glow. Large is for a conversation and the side panel."],
   ["sending", "boolean", "false", "An answer is coming: Send shows loading and nothing more is sent. The box stays editable for the next message."],
+  ["disabled", "boolean", "false", "Locks the box and Send, for a stopped chat, an error or a missing API key. Say why nearby."],
   ["maxRows", "number", "6", "The box grows with its text up to this many lines, then scrolls."],
   ["sendLabel", "string", "\"Send\"", "The button's name."],
   ["placeholder, aria-describedby, onKeyDown …", "textarea attributes", "—", "Passed to the <textarea>. A caller's onKeyDown runs first and can call preventDefault to keep Enter from sending."],
