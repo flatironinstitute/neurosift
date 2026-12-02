@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  createPlaybackSlots,
+  PlaybackSlotContext,
   ProvideTimeseriesSelection,
   useTimeAxisRef,
   useTimeseriesSelection,
@@ -55,6 +57,34 @@ describe("TimeView playback", () => {
     renderView(false);
     expect(screen.queryByRole("group", { name: "Playback" })).toBeNull();
     expect(screen.queryByLabelText(/Space plays/)).toBeNull();
+  });
+
+  it("shows one Playback in a combined tab, on the first view that plays", () => {
+    const slots = createPlaybackSlots();
+    const { rerender } = render(
+      <ProvideTimeseriesSelection>
+        <PlaybackSlotContext.Provider value={{ slots, order: 0 }}>
+          <Traces playable={false} />
+        </PlaybackSlotContext.Provider>
+        <PlaybackSlotContext.Provider value={{ slots, order: 1 }}>
+          <Traces playable />
+        </PlaybackSlotContext.Provider>
+        <PlaybackSlotContext.Provider value={{ slots, order: 2 }}>
+          <Traces playable />
+        </PlaybackSlotContext.Provider>
+      </ProvideTimeseriesSelection>,
+    );
+    const players = () => screen.getAllByRole("group", { name: "Playback" });
+    expect(players()).toHaveLength(1);
+    expect(screen.getAllByLabelText(/Space plays/)).toHaveLength(1);
+    rerender(
+      <ProvideTimeseriesSelection>
+        <PlaybackSlotContext.Provider value={{ slots, order: 2 }}>
+          <Traces playable />
+        </PlaybackSlotContext.Provider>
+      </ProvideTimeseriesSelection>,
+    );
+    expect(players()).toHaveLength(1);
   });
 });
 

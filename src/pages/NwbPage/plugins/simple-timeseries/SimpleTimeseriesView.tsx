@@ -222,7 +222,7 @@ export const SimpleTimeseriesView: FunctionComponent<
       label={name}
       summary={timeseriesSummary(info)}
       busy={isLoading}
-      playback={condensed ? undefined : playback}
+      playback={playback}
       holding={holding}
       controls={
         <>
