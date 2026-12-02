@@ -25,6 +25,7 @@ const MOVES = [
   ["Tooltip", "Hover after 500ms, or focus", "Appears", "Same"],
   ["Dialog", "Open", "Fades in and rises 4px, 150ms", "Appears at once"],
   ["Overlay drawer", "Open", "Slides in from its side, 200ms", "Appears at once"],
+  ["Home search", "Page load, once", "After a 100ms pause, fades in, rises 8px and its shadow grows, 200ms", "Appears at once"],
   ["Accordion and tree row", "Open, close", "Children appear at once; the chevron turns", "Same"],
   ["Spinner", "Waiting", "Turns at a constant speed", "Stops turning"],
 ];
@@ -121,7 +122,7 @@ const motionCode = `:root {
     status="Updated November 9, 2026 · Foundations · Follows WCAG 2.2: 2.2.2 Pause, Stop, Hide; 2.3.1 Three Flashes; 2.3.3 Animation from Interactions"
     rules={[
       { title: "Data never animates", text: "Zoom, pan and the time cursor follow the pointer directly. A plot never tweens, eases or settles, so what you see is always the data." },
-      { title: "Short and on cue", text: "Motion answers something the person did. Most of it ends within 150ms, and nothing takes longer than 200ms." },
+      { title: "Short and on cue", text: "Motion answers something the person did. The one exception is the home page’s search, which lifts into place on load as an invitation to start. Most motion ends within 150ms, and nothing takes longer than 200ms." },
       { title: "Reduced means still", text: "With reduced motion on, movement becomes an instant change, and the spinner stops." },
     ]}
   />

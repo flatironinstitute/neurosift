@@ -11,6 +11,8 @@ import {
 import { getRecentDatasets, type RecentDataset } from "../util/recentDatasets";
 import { linkTarget } from "./openLink";
 import { BRAIN_URL } from "@shared/brain/brain";
+import { Wordmark } from "@shared/brand/Wordmark";
+import foldMark from "../../assets/logo/fold-mark.svg";
 import "./HomePage.css";
 
 type HomePageProps = {
@@ -24,6 +26,9 @@ const PATHS = {
   OpenNeuro: "openneuro-dataset",
 };
 const base = import.meta.env.BASE_URL;
+
+/** Chat's redesign is on a preview until chat.neurosift.app is redeployed; then this goes back to https://chat.neurosift.app/. */
+const CHAT_URL = "https://jguerrero-prog.github.io/qp/";
 
 /** The live number of datasets across the three archives, once all have answered. */
 function useDatasetCount() {
@@ -106,26 +111,17 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
       <main className="home-main">
         <header className="home-hero">
           <h1 className="home-title">
-            <img
-              className="home-logo"
-              src={`${base}neurosift-logo.png`}
-              alt=""
-            />
-            Neurosift
+            <img className="home-mark" src={foldMark} alt="" />
+            <Wordmark size="lg" />
+            <span className="ns-visually-hidden">Neurosift</span>
           </h1>
-          <p className="home-lead">
-            Browse and visualize neurophysiology data, in your browser.
-          </p>
+          <p className="home-lead">Browse and visualize neurophysiology data</p>
         </header>
-        <div className="home-search" role="search">
+        <div className="home-search">
           <SearchField
             label="Search datasets"
-            placeholder={
-              count
-                ? `Search ${count.toLocaleString("en-US")} datasets in DANDI, EMBER and OpenNeuro`
-                : "Search datasets in DANDI, EMBER and OpenNeuro"
-            }
-            size="lg"
+            placeholder="Try “place cells in rat hippocampus” or “epilepsy”"
+            size="xl"
             value={query}
             onChange={setQuery}
             onSearch={search}
@@ -139,6 +135,9 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
           {/* Written "Brain" so screen readers say the word; the class sets it in capitals. */}
           <a href={BRAIN_URL} className="home-link-brain">
             Brain
+          </a>
+          <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
+            Ask Sift AI
           </a>
           <button
             ref={linkToggle}
@@ -200,25 +199,28 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
         )}
       </main>
       <footer className="home-footer">
-        <a href={`${base}guide`}>NWB viewer guide</a>
-        <a
-          href="https://chat.neurosift.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Neurosift Chat
-        </a>
-        <a href="https://github.com/flatironinstitute/neurosift/tree/main-v2">
-          View source on GitHub
-        </a>
-        <a href="https://github.com/flatironinstitute/neurosift/issues">
-          Report a problem
-        </a>
-        <span className="home-version">
-          {`v${buildInfo.version}`}
-          {buildInfo.buildTime &&
-            ` · built ${new Date(buildInfo.buildTime).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
-        </span>
+        <div className="home-footer-links">
+          <a href={`${base}guide`}>NWB viewer guide</a>
+          <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
+            Neurosift Chat
+          </a>
+          <a href="https://github.com/flatironinstitute/neurosift/tree/main-v2">
+            View source on GitHub
+          </a>
+          <a href="https://github.com/flatironinstitute/neurosift/issues">
+            Report a problem
+          </a>
+          <span className="home-version">
+            {`v${buildInfo.version}`}
+            {buildInfo.buildTime &&
+              ` · built ${new Date(buildInfo.buildTime).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
+          </span>
+        </div>
+        {count !== undefined && (
+          <p className="home-count">
+            {`${count.toLocaleString("en-US")} datasets in DANDI, EMBER and OpenNeuro`}
+          </p>
+        )}
       </footer>
     </div>
   );
@@ -240,7 +242,7 @@ const useRegisterAIComponent = () => {
 
 const aiContextDescription = `
 The user is viewing the Home page.
-They can search DANDI, EMBER and OpenNeuro at once, browse all datasets, open an NWB file by its link,
+They can search DANDI, EMBER and OpenNeuro at once, open Neurosift Chat (Sift AI), browse all datasets, open an NWB file by its link,
 or reopen a recently opened dataset. The footer links to the NWB viewer guide, Neurosift Chat,
 the source code on GitHub, and a place to report problems.
 `;

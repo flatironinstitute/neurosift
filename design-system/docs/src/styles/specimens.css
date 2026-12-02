@@ -755,6 +755,10 @@
   --token: var(--input-height-lg);
 }
 
+.token-input-height-xl {
+  --token: var(--input-height-xl);
+}
+
 .token-elevation-1 {
   --token: var(--elevation-1);
 }

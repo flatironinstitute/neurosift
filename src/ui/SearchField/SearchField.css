@@ -22,6 +22,25 @@
   appearance: none;
 }
 
+/* Extra Large: the home page's one search, a quiet edge lifted off the page. */
+.ns-search--xl {
+  block-size: var(--input-height-xl);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  gap: var(--space-4);
+  border-color: var(--border-subtle);
+  /* The design's soft glow: one wide, faint navy blur, lighter than Elevation 1. */
+  box-shadow: 0 1px 24px 0
+    color-mix(in srgb, var(--color-navy-600) 8%, transparent);
+}
+
+/* Stays white on hover and while selected; its shadow and focus edge already show it's live. */
+.ns-search--xl:hover {
+  background: var(--surface-panel);
+}
+
+.ns-search--xl .ns-search-input {
+  font: var(--type-body-lg);
+
 /* Suggestions hang under the field, as wide as it, eight rows tall before they scroll. */
 .ns-search:has(.ns-search-suggestions) {
   position: relative;

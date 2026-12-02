@@ -149,8 +149,9 @@ const areaCode = `const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>
       <SearchField label="Search Dandisets, with a query" value="hippocampus place cells" onChange={noop} onSearch={noop} />
       <SearchField label="Search Dandisets, loading" value="hippocampus place cells" onChange={noop} onSearch={noop} loading />
       <SearchField label="Search files" value="" onChange={noop} onSearch={noop} size="md" placeholder="Search files in this Dandiset" />
+      <SearchField label="Search datasets" value="" onChange={noop} onSearch={noop} size="xl" placeholder="Try “place cells in rat hippocampus” or “epilepsy”" />
     </div>
-    <p class="doc-note">Large (40px) on archive pages, Medium (32px) inside panels. The label is visually hidden but always there for screen readers.</p>
+    <p class="doc-note">Extra Large (60px) only for the one search on the home page: a subtle edge, a soft shadow and no hover tint. It holds only the search; other actions, such as Ask Sift AI, sit in the links below it. Large (40px) on archive pages, Medium (32px) inside panels. The label is visually hidden but always there for screen readers.</p>
   </DocSection>
 
   <DocSection title="Search field with suggestions" lead="Pass suggestions and the field becomes a combobox: while it has focus, a list as wide as the field hangs under it, eight rows tall before it scrolls. The Files filter uses it for the keys a dataset uses, then a key’s values with their file counts. Click into the field, then type ses: to see values.">

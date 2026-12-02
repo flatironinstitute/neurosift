@@ -46,6 +46,7 @@ code {
   border-top: 1px solid var(--border-subtle);
 }
 
-.app-bar-logo {
-  block-size: 2rem;
+/* Centered on the wordmark's lowercase letters, not its box. */
+.app-bar-mark {
+  translate: 0 calc(18.8448px * var(--wordmark-letters-drop));
 }
