@@ -1,8 +1,16 @@
-# neurosift (v3)
+![Neurosift v3: an NWB file from DANDI open on its LFP spectrogram, among the units table, a time series view, the Dandiset overview and its file tree](.github/showcase.webp)
+
+<p align="center"><a href="https://v3.neurosift.app"><strong>Try v3 (beta)</strong></a></p>
+
+<p align="center">
+  <picture>
+    <img width="192" height="192" alt="image" src="https://github.com/user-attachments/assets/cd96ca05-9340-42a5-83f4-69a3df50e41c" />
+  </picture>
+</p>
+
+# neurosift (v2)
 
 [![DOI](https://joss.theoj.org/papers/10.21105/joss.06590/status.svg)](https://doi.org/10.21105/joss.06590)
-
-![Neurosift v3: an NWB file from DANDI open on its LFP spectrogram, among the units table, a time series view, the Dandiset overview and its file tree](.github/showcase.webp)
 
 Neurosift is a browser-based tool designed for the visualization of neuroscience data with a focus on NWB (Neurodata Without Borders) files, and enables interactive exploration of the [DANDI Archive](https://dandiarchive.org/), [EMBER Archive](https://emberarchive.org/), and [OpenNeuro](https://openneuro.org/) online repositories.
 
@@ -13,12 +21,6 @@ This version is published at [https://main-v3.neurosift.pages.dev](https://main-
 The video below demonstrates how to view the contents of a NWB file that is hosted on [DANDI Archive](https://dandiarchive.org/) in Neurosift.  Please note that this video has no sound.
 
 https://github.com/user-attachments/assets/2d4c1530-f3ac-4090-850d-ff7a5c7528d3
-
-## Earlier versions
-
-<img width="96" height="96" alt="The Neurosift logo used before v3" src="https://github.com/user-attachments/assets/cd96ca05-9340-42a5-83f4-69a3df50e41c" />
-
-The logo Neurosift has used until now. v2, live at [neurosift.app](https://neurosift.app), is on the [main branch](https://github.com/flatironinstitute/neurosift/tree/main), and v1 on the [main-v1 branch](https://github.com/flatironinstitute/neurosift/tree/main-v1).
 
 ## Run locally
 
