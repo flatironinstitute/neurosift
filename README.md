@@ -1,3 +1,7 @@
+![Neurosift v3: an NWB file from DANDI open on its LFP spectrogram, among the units table, a time series view, the Dandiset overview and its file tree](.github/showcase.webp)
+
+<p align="center"><a href="https://v3.neurosift.app"><strong>Try v3 (beta)</strong></a></p>
+
 <p align="center">
   <picture>
     <img width="192" height="192" alt="image" src="https://github.com/user-attachments/assets/cd96ca05-9340-42a5-83f4-69a3df50e41c" />
