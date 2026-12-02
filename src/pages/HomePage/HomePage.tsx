@@ -10,6 +10,7 @@ import {
 } from "../SearchPage/archiveSources";
 import { getRecentDatasets, type RecentDataset } from "../util/recentDatasets";
 import { linkTarget } from "./openLink";
+import { searchPath } from "./searchPath";
 import { BRAIN_URL } from "@shared/brain/brain";
 import { Wordmark } from "@shared/brand/Wordmark";
 import foldMark from "../../assets/logo/fold-mark.svg";
@@ -102,11 +103,7 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
       open(text);
       return;
     }
-    navigate(
-      text.trim()
-        ? `/search?${new URLSearchParams({ q: text.trim() })}`
-        : "/search?sort=newest",
-    );
+    navigate(searchPath(text));
   };
 
   return (
@@ -125,8 +122,8 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
             label="Search datasets"
             placeholder={
               count
-                ? `Search ${count.toLocaleString("en-US")} datasets in DANDI, EMBER and OpenNeuro`
-                : "Search datasets in DANDI, EMBER and OpenNeuro"
+                ? `Search ${count.toLocaleString("en-US")} datasets, or describe what you’re looking for`
+                : "Search datasets, or describe what you’re looking for"
             }
             size="xl"
             value={query}
@@ -259,7 +256,7 @@ const useRegisterAIComponent = () => {
 
 const aiContextDescription = `
 The user is viewing the Home page.
-They can search DANDI, EMBER and OpenNeuro at once, ask Neurosift Chat (Sift AI) about what they typed, browse all datasets, open an NWB file by its link,
+They can search DANDI, EMBER and OpenNeuro at once by keyword, or describe what they need in five or more words to search DANDI by meaning, ask Neurosift Chat (Sift AI) about what they typed, browse all datasets, open an NWB file by its link,
 or reopen a recently opened dataset. The footer links to the NWB viewer guide, Neurosift Chat,
 the source code on GitHub, and a place to report problems.
 `;
