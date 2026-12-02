@@ -10,6 +10,7 @@
   gap: var(--space-6);
   max-inline-size: var(--layout-text-max);
   padding: var(--layout-page-margin);
+  margin-inline: auto;
 }
 
 .ns-page-title {
