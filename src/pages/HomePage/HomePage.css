@@ -99,6 +99,7 @@
   letter-spacing: 0.04em;
 }
 
+/* Opens a form here, not a page, so it stays last and in the regular weight, lighter than the links. */
 .home-link-button {
   padding: 0;
   font: inherit;

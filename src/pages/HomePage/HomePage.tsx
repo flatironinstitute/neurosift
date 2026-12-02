@@ -133,6 +133,13 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
           <a href={BRAIN_URL} className="home-link-brain">
             Brain
           </a>
+          <a
+            href="https://chat.neurosift.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ask Sift AI
+          </a>
           <button
             ref={linkToggle}
             type="button"
@@ -143,13 +150,6 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
           >
             Open a file by link
           </button>
-          <a
-            href="https://chat.neurosift.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Ask Sift AI
-          </a>
         </p>
         {linkOpen && (
           <form
