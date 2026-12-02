@@ -162,3 +162,28 @@ export const fetchDirectoryFiles = async (
     );
   }
 };
+
+/** Every file in a snapshot, in one request, each with its full path; folders aren't listed. */
+export const fetchAllFiles = async (
+  datasetId: string,
+  tag: string,
+): Promise<DatasetFile[]> => {
+  const data = await graphql(
+    "snapshotFiles",
+    { datasetId, tag },
+    `query snapshotFiles($datasetId: ID!, $tag: String!) {
+      snapshot(datasetId: $datasetId, tag: $tag) {
+        files(recursive: true) {
+          ${FILE_FIELDS}
+        }
+      }
+    }`,
+  );
+  return data.snapshot.files
+    .filter((f: FileResponse) => !f.directory)
+    .map((f: FileResponse) => ({
+      // Parent folders' tree ids aren't in this listing; links to these files reopen by path.
+      ...toDatasetFile(f, f.filename, ""),
+      filename: f.filename.split("/").pop() ?? f.filename,
+    }));
+};
