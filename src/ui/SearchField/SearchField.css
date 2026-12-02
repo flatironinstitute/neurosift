@@ -40,6 +40,7 @@
 
 .ns-search--xl .ns-search-input {
   font: var(--type-body-lg);
+}
 
 /* Suggestions hang under the field, as wide as it, eight rows tall before they scroll. */
 .ns-search:has(.ns-search-suggestions) {
