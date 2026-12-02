@@ -1,0 +1,25 @@
+/* The frame grows with the text, and Send stays at its bottom right. */
+.ns-message-box {
+  align-items: flex-end;
+  min-block-size: var(--input-height-lg);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+}
+
+.ns-message-box--xl {
+  gap: var(--space-3);
+  min-block-size: var(--input-height-xl);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+}
+
+/* One line sits level with Send; more lines grow upward from it. */
+.ns-message-box-input {
+  min-block-size: 1lh;
+  max-block-size: calc(var(--ns-text-area-max-rows, 6) * 1lh);
+  margin-block: calc((var(--button-height-md) - 1lh) / 2);
+  font: var(--type-body);
+}
+
+.ns-message-box--xl .ns-message-box-input {
+  margin-block: calc((var(--button-height-lg) - 1lh) / 2);
+  font: var(--type-body-lg);
+}

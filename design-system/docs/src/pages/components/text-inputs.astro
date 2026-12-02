@@ -4,7 +4,7 @@ import FilterSuggestionsDemo from "../../components/FilterSuggestionsDemo";
 import MessageBoxDemo from "../../components/MessageBoxDemo";
 import TextAreaDemo from "../../components/TextAreaDemo";
 import Existing from "../../components/Existing.astro";
-import { SearchField, TextInput } from "@ui";
+import { MessageBox, SearchField, TextInput } from "@ui";
 import CodeSample from "../../components/CodeSample.astro";
 import DoDont from "../../components/DoDont.astro";
 import DocSection from "../../components/DocSection.astro";
@@ -21,7 +21,7 @@ const AREA_PROPS = [
   ["onChange", "(value: string) => void", "Required", "Reports each change as the new text."],
   ["rows", "number", "3", "How many lines the empty field shows."],
   ["maxRows", "number", "rows", "The field grows with its text up to this many lines, then scrolls."],
-  ["size", "\"lg\" | \"md\" | \"sm\"", "\"md\"", "Large for a message box, matching the Large Search field. Small for dense control panels."],
+  ["size", "\"lg\" | \"md\" | \"sm\"", "\"md\"", "Large matches the Large Search field. Small for dense control panels."],
   ["helper", "string", "—", "A sentence below the field, tied to it with aria-describedby."],
   ["error", "string", "—", "Replaces the helper, with the error icon, and marks the field invalid."],
   ["hideLabel", "boolean", "false", "Keeps the label for screen readers only, where something nearby already names the field."],
@@ -72,17 +72,23 @@ const code = `import { SearchField, TextArea, TextInput } from "@ui";
 <TextArea label="Session notes" value={notes} onChange={setNotes}
   rows={2} maxRows={4} helper="Saved with this file in this browser only." />`;
 
-const areaCode = `const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-  event.preventDefault();
-  send();
-};
+const areaCode = `<MessageBox label="Message" placeholder="Ask Neurosift"
+  aria-describedby={helperId}
+  value={text} onChange={setText} onSend={send} sending={answering} />
+<p id={helperId}>Enter to send, Shift+Enter for a new line</p>`;
 
-<TextArea label="Message" hideLabel placeholder="Ask about this Dandiset"
-  helper="Enter to send, Shift+Enter for a new line"
-  value={text} onChange={setText} onKeyDown={sendOnEnter}
-  size="lg" rows={1} maxRows={6} />
-<Button type="submit" variant="primary" size="lg">Send</Button>`;
+const MESSAGE_BOX_PROPS = [
+  ["label", "string", "Required", "Names the box for screen readers. It's visually hidden: the placeholder and Send name it on screen."],
+  ["value", "string", "Required", "The message, line breaks included. The box is controlled."],
+  ["onChange", "(value: string) => void", "Required", "Reports each change as the new text."],
+  ["onSend", "(message: string) => void", "Required", "Called by Enter and by Send, never for an empty message or while sending."],
+  ["size", "\"xl\" | \"lg\"", "\"lg\"", "Extra large is the Neurosift AI home's one box, with the Extra large Search field's quiet edge and glow. Large is for a conversation and the side panel."],
+  ["sending", "boolean", "false", "An answer is coming: Send shows loading and nothing more is sent. The box stays editable for the next message."],
+  ["disabled", "boolean", "false", "Locks the box and Send, for a stopped chat, an error or a missing API key. Say why nearby."],
+  ["maxRows", "number", "6", "The box grows with its text up to this many lines, then scrolls."],
+  ["sendLabel", "string", "\"Send\"", "The button's name."],
+  ["placeholder, aria-describedby, onKeyDown …", "textarea attributes", "—", "Passed to the <textarea>. A caller's onKeyDown runs first and can call preventDefault to keep Enter from sending."],
+];
 ---
 
 <DocsLayout title="Text inputs and search" description="Text input, Text area and Search field: labels, units, helper text and errors in words.">
@@ -129,12 +135,24 @@ const areaCode = `const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>
 
   <DocSection title="Text area" lead="A Text input for text that runs over one line: a chat message, notes on a session, a description. It shares the Text input’s label, helper, error, disabled state, sizes and tokens. It starts at rows lines, grows with its text up to maxRows, then scrolls. Use a Text input for anything that fits on one line, such as a number, a name or a key.">
     <TextAreaDemo client:visible />
-    <p class="doc-note">Empty with an example placeholder, with a helper, with an error, disabled, Small, Large, and grown to its maxRows of 4 with the rest of the text scrolling. Type in any of them to see the growth. Large is the message box on Neurosift Chat’s new chat: one row is as tall as the Large Search field, with the same padding, type and radius, and it grows with the message. The message box below shows the hidden label. Where a browser can’t size fields to their content, the field stays at rows lines and scrolls.</p>
+    <p class="doc-note">Empty with an example placeholder, with a helper, with an error, disabled, Small, Large, and grown to its maxRows of 4 with the rest of the text scrolling. Type in any of them to see the growth. Where a browser can’t size fields to their content, the field stays at rows lines and scrolls.</p>
   </DocSection>
 
-  <DocSection title="Message box" lead="In a chat, Enter sends and Shift+Enter adds a line. The Text area doesn’t decide this: the caller handles Enter in onKeyDown, and leaves Shift+Enter and typing in an input method to the field. The label is hidden because the Send button and the conversation name the field; the helper says which key does what. The box is a Large Text area beside a Large Primary Send button, both 40px tall.">
+  <DocSection title="Message box" lead="Where people type to Sift AI, with Send inside the box. Enter sends and Shift+Enter adds a line; typing in an input method never sends. Send stays off while the box is empty and shows loading while an answer is coming. The box grows with the message, and Send stays at its bottom right. The label is hidden because the placeholder and Send name it; a helper below says which key does what. Type a message here and send it.">
     <MessageBoxDemo client:visible />
+    <div class="field-stack">
+      <MessageBox label="Message, Extra large" placeholder="Ask Neurosift" value="" onChange={noop} onSend={noop} size="xl" />
+      <MessageBox label="Message, Extra large, filled" value={"Which Dandisets have both Units and ElectricalSeries?\nOnly published ones, please, sorted by size."} onChange={noop} onSend={noop} size="xl" />
+      <MessageBox label="Message, Large, sending" placeholder="Ask Neurosift" value="" onChange={noop} onSend={noop} sending />
+    </div>
+    <p class="doc-note">Extra large (60px) is the Neurosift AI home's one box, with the Extra large Search field's quiet edge and soft glow and a Large Send. Large (40px) is for a conversation and the 360px side panel, with a Medium Send. Below: Extra large empty and filled, and Large while an answer is coming.</p>
     <CodeSample label="React" code={areaCode} />
+  </DocSection>
+
+  <DocSection title="Message box props" lead="Everything else a <textarea> takes passes through, except className, style, id and rows: the box starts at one line.">
+    <DocTable caption="Message box props" columns={["Prop", "Type", "Default", "What it does"]}>
+      {MESSAGE_BOX_PROPS.map(([prop, type, fallback, does]) => <tr><th scope="row"><code>{prop}</code></th><td><code>{type}</code></td><td>{fallback}</td><td>{does}</td></tr>)}
+    </DocTable>
   </DocSection>
 
   <DocSection title="Text area props" lead="Everything else a <textarea> takes passes through, except className, style and id: the component links its own label and message.">

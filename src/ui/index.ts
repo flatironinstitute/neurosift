@@ -9,6 +9,7 @@ export { SearchField } from "./SearchField/SearchField";
 export type { SearchSuggestion } from "./SearchField/SearchField";
 export { TextInput } from "./TextInput/TextInput";
 export { TextArea } from "./TextArea/TextArea";
+export { MessageBox } from "./MessageBox/MessageBox";
 export { Menu } from "./Menu/Menu";
 export type { MenuGroup, MenuItem } from "./Menu/Menu";
 export { Select } from "./Select/Select";

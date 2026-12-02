@@ -511,14 +511,6 @@ main {
   margin-block-end: var(--space-4);
 }
 
-.message-box-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2);
-  align-items: end;
-}
-
-/* Under the whole row, as in Figma, so Send lines up with the field's bottom edge. */
 .message-box-helper {
   margin-block: var(--space-2) 0;
   font: var(--type-caption);
