@@ -190,3 +190,9 @@
   margin: calc(var(--space-1) * -1);
   cursor: pointer;
 }
+
+.ns-tree-match {
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+}

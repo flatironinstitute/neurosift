@@ -1,5 +1,6 @@
 ---
 import ApiKeyDemo from "../../components/ApiKeyDemo";
+import FilterSuggestionsDemo from "../../components/FilterSuggestionsDemo";
 import MessageBoxDemo from "../../components/MessageBoxDemo";
 import TextAreaDemo from "../../components/TextAreaDemo";
 import Existing from "../../components/Existing.astro";
@@ -150,6 +151,11 @@ const areaCode = `const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>
       <SearchField label="Search files" value="" onChange={noop} onSearch={noop} size="md" placeholder="Search files in this Dandiset" />
     </div>
     <p class="doc-note">Large (40px) on archive pages, Medium (32px) inside panels. The label is visually hidden but always there for screen readers.</p>
+  </DocSection>
+
+  <DocSection title="Search field with suggestions" lead="Pass suggestions and the field becomes a combobox: while it has focus, a list as wide as the field hangs under it, eight rows tall before it scrolls. The Files filter uses it for the keys a dataset uses, then a key’s values with their file counts. Click into the field, then type ses: to see values.">
+    <FilterSuggestionsDemo client:visible />
+    <p class="doc-note">↓ and ↑ move through the list and Enter picks; with nothing highlighted, Enter still searches. The first Escape closes the list and the second clears the field. Focus stays in the field, and aria-activedescendant names the highlighted option, so screen readers read it as people move. An empty list doesn’t open.</p>
   </DocSection>
 
   <DocSection title="Validation messages" lead="Check when people leave the field or submit, never on each keystroke. Messages are full sentences that name what fits.">

@@ -1,9 +1,12 @@
 import {
   Breadcrumbs,
   Button,
+  EmptyState,
   IconButton,
   InlineMessage,
+  SearchField,
   Tree,
+  type SearchSuggestion,
   type TreeNode,
 } from "@ui";
 import { formatBytes } from "@shared/util/formatBytes";
@@ -16,6 +19,16 @@ import {
 } from "react";
 import { DatasetFile } from "./plugins/pluginInterface";
 import { folderCrumbs, parseLocation } from "./folderLocation";
+import { FileSearch } from "./fileSearch";
+import {
+  FilterItem,
+  filterItems,
+  filterNodes,
+  openFolders,
+} from "./filterTree";
+import { useFilterResults } from "./useFilterResults";
+import { useFilterSuggestions } from "./useFilterSuggestions";
+import { typingValue } from "./fileFilter";
 import "./DatasetMainTab.css";
 
 type Props = {
@@ -31,6 +44,11 @@ type Props = {
   onNavigate: (href: string, options?: { replace?: boolean }) => void;
   onCopyLink: (path: string) => void;
   additionalControls?: JSX.Element;
+  /** Searches the whole dataset; without it there's no filter. */
+  fileSearch?: FileSearch;
+  /** The filter parameter as it is in the URL, "" for none. */
+  filter?: string;
+  onFilterChange?: (filter: string) => void;
 };
 
 type Folder = { status: "loading" | "error" | "ready"; files?: DatasetFile[] };
@@ -45,6 +63,9 @@ const kindOf = (file: DatasetFile): TreeNode["kind"] =>
   file.directory ? "folder" : file.filename.endsWith(".nwb") ? "nwb" : "file";
 
 const count = (n: number) => `${n.toLocaleString()} file${n === 1 ? "" : "s"}`;
+
+/** Typing pauses this long before the filter runs. */
+const FILTER_DELAY_MS = 300;
 
 /** "2 files · 1.34 GB" for a folder, the size for a file. */
 const summary = (file: DatasetFile) =>
@@ -73,6 +94,9 @@ const DatasetMainTab: FunctionComponent<Props> = ({
   onNavigate,
   onCopyLink,
   additionalControls,
+  fileSearch,
+  filter = "",
+  onFilterChange,
 }) => {
   const requested = parseLocation(location);
   const [folders, setFolders] = useState<Map<string, Folder>>(new Map());
@@ -80,6 +104,39 @@ const DatasetMainTab: FunctionComponent<Props> = ({
   const [shown, setShown] = useState<Map<string, number>>(new Map());
   const [missing, setMissing] = useState<{ path: string; failed: boolean }>();
   const [selectedFile, setSelectedFile] = useState<DatasetFile>();
+
+  const [typed, setTyped] = useState(filter);
+  const [attempt, setAttempt] = useState(0);
+  const [shownMatches, setShownMatches] = useState(PAGE);
+  // Folders closed among the results, and folders opened inside them.
+  const [closedInResults, setClosedInResults] = useState<string[]>([]);
+  const [openedInResults, setOpenedInResults] = useState<string[]>([]);
+  const { terms, results } = useFilterResults(fileSearch, filter, attempt);
+  const [filterShown, setFilterShown] = useState(filter);
+  if (filterShown !== filter) {
+    setFilterShown(filter);
+    setTyped(filter);
+    setShownMatches(PAGE);
+    setClosedInResults([]);
+    setOpenedInResults([]);
+  }
+  const [filterFocused, setFilterFocused] = useState(false);
+  const suggestions = useFilterSuggestions(fileSearch, typed, filterFocused);
+  const pickSuggestion = ({ value }: SearchSuggestion) => {
+    const next = typed.replace(/\S*$/, "") + value;
+    if (value.endsWith(":")) return setTyped(next);
+    setTyped(`${next} `);
+    onFilterChange?.(next.trim());
+  };
+  useEffect(() => {
+    // A key still waiting for its value would match nearly everything.
+    if (typed.trim() === filter || typingValue(typed)?.value === "") return;
+    const timer = setTimeout(
+      () => onFilterChange?.(typed.trim()),
+      FILTER_DELAY_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [typed, filter, onFilterChange]);
 
   const setFolder = (path: string, folder: Folder) =>
     setFolders((all) => new Map(all).set(path, folder));
@@ -146,8 +203,9 @@ const DatasetMainTab: FunctionComponent<Props> = ({
     for (const file of topLevelFiles) all.set(file.filepath, file);
     for (const folder of folders.values())
       for (const file of folder.files ?? []) all.set(file.filepath, file);
+    for (const file of results?.files ?? []) all.set(file.filepath, file);
     return all;
-  }, [topLevelFiles, folders]);
+  }, [topLevelFiles, folders, results]);
 
   const nodesIn = (path: string): TreeNode[] => {
     const files = [...(filesIn(path) ?? [])].sort(byName);
@@ -177,6 +235,64 @@ const DatasetMainTab: FunctionComponent<Props> = ({
   };
   const nodes = nodesIn("");
 
+  const items = useMemo(
+    () => (results ? filterItems(results.files, terms) : []),
+    [results, terms],
+  );
+  const shownItems = items.slice(0, shownMatches);
+  const resultFolders = new Set(openFolders(shownItems));
+  const resultsExpanded = [
+    ...[...resultFolders].filter((p) => !closedInResults.includes(p)),
+    ...openedInResults,
+  ];
+  const describe = (item: FilterItem): Pick<TreeNode, "kind" | "size"> =>
+    item.type === "file"
+      ? { kind: kindOf(item.file), size: summary(item.file) }
+      : {
+          kind: "folder",
+          size: [count(item.files), item.size > 0 && formatBytes(item.size)]
+            .filter(Boolean)
+            .join(" · "),
+        };
+  const contentsOf = (path: string): Partial<TreeNode> => {
+    const folder = folders.get(path);
+    if (folder?.status === "loading" || folder?.status === "error")
+      return { status: folder.status };
+    if (!folder?.files) return {};
+    return {
+      children: nodesIn(path),
+      more: {
+        shown: Math.min(shown.get(path) ?? PAGE, folder.files.length),
+        total: folder.files.length,
+      },
+    };
+  };
+  const resultNodes = results
+    ? filterNodes(shownItems, terms, describe, contentsOf)
+    : [];
+  const matchedFiles = items.reduce(
+    (n, item) => n + (item.type === "file" ? 1 : item.files),
+    0,
+  );
+  const onResultsExpandedChange = (next: string[]) => {
+    const opened = next.filter((id) => !resultsExpanded.includes(id));
+    const closed = resultsExpanded.filter((id) => !next.includes(id));
+    setClosedInResults((all) => [
+      ...all.filter((id) => !opened.includes(id)),
+      ...closed.filter((id) => resultFolders.has(id)),
+    ]);
+    setOpenedInResults((all) => [
+      ...all.filter((id) => !closed.includes(id)),
+      ...opened.filter((id) => !resultFolders.has(id)),
+    ]);
+    for (const id of opened)
+      if (!resultFolders.has(id) && !folders.has(id)) load(id).catch(() => {});
+  };
+  const clearFilter = () => {
+    setTyped("");
+    onFilterChange?.("");
+  };
+
   const open = (path: string) => onNavigate(hrefFor(path), { replace: true });
   const onExpandedChange = (next: string[]) => {
     const opened = next.find((id) => !expanded.includes(id));
@@ -192,17 +308,39 @@ const DatasetMainTab: FunctionComponent<Props> = ({
   };
 
   const folder = current ? byPath.get(current) : undefined;
-  const totals = folder
-    ? `${folder.filename}: ${summary(folder) ?? ""}`
-    : (() => {
-        const folderCount = topLevelFiles.filter((f) => f.directory).length;
-        return `${folderCount.toLocaleString()} folder${folderCount === 1 ? "" : "s"} · ${count(topLevelFiles.length - folderCount)}`;
-      })();
+  const folderItems = items.filter((item) => item.type === "folder").length;
+  const totals = results
+    ? `${matchedFiles.toLocaleString()} matching file${matchedFiles === 1 ? "" : "s"}${
+        folderItems > 0 && folderItems === items.length
+          ? ` in ${folderItems.toLocaleString()} folder${folderItems === 1 ? "" : "s"}`
+          : ""
+      }${results.status === "searching" ? " so far" : ""}`
+    : folder
+      ? `${folder.filename}: ${summary(folder) ?? ""}`
+      : (() => {
+          const folderCount = topLevelFiles.filter((f) => f.directory).length;
+          return `${folderCount.toLocaleString()} folder${folderCount === 1 ? "" : "s"} · ${count(topLevelFiles.length - folderCount)}`;
+        })();
   const download =
     selectedFile && !selectedFile.directory ? selectedFile.urls[0] : undefined;
 
   return (
     <div className="dataset-files">
+      {fileSearch && (
+        <SearchField
+          label="Filter files and folders"
+          placeholder="Filter files and folders"
+          size="md"
+          value={typed}
+          onChange={setTyped}
+          onSearch={(text) => onFilterChange?.(text.trim())}
+          loading={results?.status === "searching"}
+          suggestions={suggestions}
+          suggestionsLabel="Filter keys and values"
+          onSuggestion={pickSuggestion}
+          onFocus={() => setFilterFocused(true)}
+        />
+      )}
       <div className="dataset-files-toolbar">
         {additionalControls}
         <span className="dataset-files-count">{totals}</span>
@@ -210,7 +348,7 @@ const DatasetMainTab: FunctionComponent<Props> = ({
           <Button
             size="sm"
             variant="ghost"
-            disabled={expanded.length === 0}
+            disabled={expanded.length === 0 || results !== undefined}
             onClick={collapseOthers}
           >
             Collapse others
@@ -218,7 +356,7 @@ const DatasetMainTab: FunctionComponent<Props> = ({
           <Button
             size="sm"
             variant="ghost"
-            disabled={expanded.length === 0}
+            disabled={expanded.length === 0 || results !== undefined}
             onClick={collapseAll}
           >
             Collapse all
@@ -263,7 +401,47 @@ const DatasetMainTab: FunctionComponent<Props> = ({
             onClick={() => onCopyLink(current)}
           />
         </div>
-        {nodes.length > 0 ? (
+        {results?.status === "error" ? (
+          <InlineMessage status="error">
+            Couldn’t search the files in this dataset.{" "}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setAttempt((n) => n + 1)}
+            >
+              Try again
+            </Button>
+          </InlineMessage>
+        ) : results?.status === "done" && items.length === 0 ? (
+          <EmptyState
+            title="No files or folders match"
+            action={{ label: "Clear filter", onClick: clearFilter }}
+          >
+            {`Nothing in this dataset matches “${filter}”.`}
+          </EmptyState>
+        ) : results ? (
+          <Tree
+            label="Files that match the filter"
+            nodes={resultNodes}
+            more={{ shown: shownItems.length, total: items.length }}
+            expanded={resultsExpanded}
+            onExpandedChange={onResultsExpandedChange}
+            selected={current || undefined}
+            onSelect={(id) => setSelectedFile(byPath.get(id))}
+            onOpen={(node) => {
+              const file = byPath.get(node.id);
+              if (file) onOpenFile(file);
+            }}
+            onShowMore={(node) => {
+              if (!node) return setShownMatches((n) => n + PAGE);
+              setShown((all) =>
+                new Map(all).set(node.id, (all.get(node.id) ?? PAGE) + PAGE),
+              );
+            }}
+            onRetry={(node) => load(node.id).catch(() => {})}
+            guides
+          />
+        ) : nodes.length > 0 ? (
           <Tree
             label="Files in this dataset"
             nodes={nodes}

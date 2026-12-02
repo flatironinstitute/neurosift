@@ -21,6 +21,8 @@ export interface TreeNode {
   /** An open folder whose contents are loading, or failed to load. */
   status?: "loading" | "error";
   more?: TreeMore;
+  /** Parts of the name a filter matched, as [start, end) pairs, shown in bold. */
+  match?: [number, number][];
 }
 
 export interface TreeRowAction {
@@ -80,6 +82,23 @@ const KIND_ICONS: Record<TreeNode["kind"], IconName> = {
   folder: "folder",
   nwb: "data--structured",
   file: "document",
+};
+
+const marked = ({ name, match }: TreeNode): ReactNode => {
+  if (!match?.length) return name;
+  const parts: ReactNode[] = [];
+  let at = 0;
+  for (const [start, end] of match) {
+    parts.push(name.slice(at, start));
+    parts.push(
+      <mark key={start} className="ns-tree-match">
+        {name.slice(start, end)}
+      </mark>,
+    );
+    at = end;
+  }
+  parts.push(name.slice(at));
+  return parts;
 };
 
 /** Folders and files, or HDF5 groups and datasets. The whole row is the target, and it follows the tree view keys. */
@@ -308,7 +327,7 @@ export function Tree({
           {folder && <Icon name={open ? "chevron--down" : "chevron--right"} />}
         </span>
         <Icon name={open ? "folder--open" : KIND_ICONS[node.kind]} />
-        <span className="ns-tree-name">{node.name}</span>
+        <span className="ns-tree-name">{marked(node)}</span>
         {node.size && <span className="ns-tree-size">{node.size}</span>}
         {action && (
           <span
