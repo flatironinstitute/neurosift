@@ -1,8 +1,17 @@
 import { EmptyState, LoadingState, SearchField, Tree } from "@ui";
 import { FunctionComponent, useEffect, useMemo, useRef, useState } from "react";
-import { getHdf5Group } from "../hdf5Interface";
+import { getHdf5DatasetData, getHdf5Group } from "../hdf5Interface";
 import Hdf5Details from "./Hdf5Details";
-import { filterTree, findDataset, treeNodes, type GroupMap } from "./hdf5Tree";
+import {
+  filterTree,
+  findDataset,
+  INLINE,
+  inlineText,
+  treeNodes,
+  valueCount,
+  type GroupMap,
+  type ShortValues,
+} from "./hdf5Tree";
 import "./ReferenceView.css";
 
 type Props = {
@@ -24,7 +33,9 @@ const Hdf5View: FunctionComponent<Props> = ({ nwbUrl, focus }) => {
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [capped, setCapped] = useState(false);
+  const [values, setValues] = useState<ShortValues>({});
   const loaded = useRef<GroupMap>({});
+  const asked = useRef(new Set<string>());
   const walked = useRef(false);
 
   // Reads groups not read yet, so each opened group's children show their counts.
@@ -41,8 +52,10 @@ const Hdf5View: FunctionComponent<Props> = ({ nwbUrl, focus }) => {
 
   useEffect(() => {
     loaded.current = {};
+    asked.current = new Set();
     walked.current = false;
     setGroups({});
+    setValues({});
     setExpanded([]);
     setSelected("/");
     (async () => {
@@ -101,7 +114,27 @@ const Hdf5View: FunctionComponent<Props> = ({ nwbUrl, focus }) => {
     setSearching(false);
   };
 
-  const all = useMemo(() => treeNodes(groups, "/"), [groups]);
+  // Reads the values of short datasets in the groups on screen, once each, for the tree.
+  useEffect(() => {
+    const short = ["/", ...expanded]
+      .flatMap((p) => groups[p]?.datasets ?? [])
+      .filter(
+        (ds) => valueCount(ds.shape) <= INLINE && !asked.current.has(ds.path),
+      );
+    const file = asked.current;
+    short.forEach((ds) => {
+      file.add(ds.path);
+      getHdf5DatasetData(nwbUrl, ds.path, {}).then(
+        (data) =>
+          data !== undefined &&
+          file === asked.current &&
+          setValues((v) => ({ ...v, [ds.path]: inlineText(data) })),
+        () => undefined,
+      );
+    });
+  }, [nwbUrl, groups, expanded]);
+
+  const all = useMemo(() => treeNodes(groups, "/", values), [groups, values]);
   const filtered = useMemo(() => filterTree(all, query), [all, query]);
   const root = groups["/"];
 

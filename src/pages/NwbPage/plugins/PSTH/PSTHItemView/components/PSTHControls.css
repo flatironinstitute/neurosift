@@ -1,8 +1,25 @@
+/* Rows keep their height in the scrolling list, so one never draws over the next. */
 .psth-checklist {
   display: grid;
+  grid-auto-rows: max-content;
   gap: var(--space-1);
   max-block-size: 18rem;
   overflow-y: auto;
+}
+
+/* Sorted, each row ends in two columns: the sort value, then spikes. */
+.psth-checklist--sorted .ns-checkbox-count {
+  display: grid;
+  grid-template-columns: 12ch 7ch;
+  gap: var(--space-2);
+  justify-items: end;
+}
+
+.psth-sort-value {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .psth-charts {

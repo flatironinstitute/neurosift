@@ -64,6 +64,7 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
     loadFileFromPath,
     fetchDirectory,
     fetchFolder,
+    search,
     loading,
   } = useLazyDandisetPaths(
     effectiveDandisetId,
@@ -159,6 +160,7 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
             loadFileFromPath={loadFileFromPath}
             fetchDirectory={fetchDirectory}
             fetchFolder={fetchFolder}
+            fileSearch={search}
             specialOpenFileHandler={specialOpenFileHandler}
             mainTabAdditionalControls={mainTabAdditionalControls}
           />

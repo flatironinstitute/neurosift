@@ -10,7 +10,7 @@ export type Setting = {
 export const changedSettings = (settings: Setting[]): Setting[] =>
   settings.filter((s) => s.value !== s.default);
 
-/** Parameters that name the page, folder and file, and whether its overview is hidden; every other one belongs to a view. */
+/** Parameters that name the page, folder, file and Files filter, and whether its overview is hidden; every other one belongs to a view. */
 export const PAGE_PARAMS = [
   "url",
   "versionId",
@@ -18,6 +18,7 @@ export const PAGE_PARAMS = [
   "dandisetVersion",
   "path",
   "location",
+  "filter",
   "lindi",
   "embedded",
   "overview",
