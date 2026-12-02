@@ -28,6 +28,7 @@ const MOVES = [
   ["Home search", "Page load, once", "After a 100ms pause, fades in, rises 8px and its shadow grows, 200ms", "Appears at once"],
   ["Accordion and tree row", "Open, close", "Children appear at once; the chevron turns", "Same"],
   ["Spinner", "Waiting", "Turns at a constant speed", "Stops turning"],
+  ["Skeleton rows", "A list loading", "A soft light band sweeps across each row, 1.6s", "Stay still"],
 ];
 
 const TIMING = [
@@ -40,7 +41,7 @@ const TIMING = [
 const NEVER = [
   ["Animated data", "Lines that draw themselves, bars that grow, values that count up."],
   ["Inertia and bounce", "Plots that keep sliding after a drag, or overshoot and spring back."],
-  ["Shimmer loading", "A light band sweeping over empty plots. Empty states stay still."],
+  ["Shimmer on plots", "A light band sweeping over empty plots. Plots and empty states stay still; only a loading list’s skeleton rows shimmer."],
   ["Pulsing attention", "Buttons, badges or rows that throb to be noticed."],
   ["Page transitions", "Pages that slide, scale or fade when you navigate."],
   ["Autoplay", "Videos or views that start playing on their own."],

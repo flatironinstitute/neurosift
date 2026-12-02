@@ -82,7 +82,7 @@ export function LoadingState({
   );
 }
 
-/** Still placeholder rows for a list that is loading. No shimmer. */
+/** Placeholder rows for a list that is loading. A slow shimmer says it is still working; it stops under reduced motion. */
 export function SkeletonRows({ rows }: { rows: number }) {
   return (
     <div className="ns-skeleton" aria-hidden="true">

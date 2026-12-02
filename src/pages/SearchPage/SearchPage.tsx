@@ -64,6 +64,9 @@ const fromParam = (value: string | null) =>
   );
 
 /** One search across DANDI, OpenNeuro and EMBER, with the filters and modes they share. */
+/** Enough loading rows to fill a tall window; the page clips the rest while they show. */
+const FILL_ROWS = 60;
+
 const SearchPage: FunctionComponent<Props> = ({ archive }) => {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
@@ -139,16 +142,24 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
     (sum, a) => sum + (catalog.totals[a] ?? 0),
     0,
   );
+  // While results load, say what is being looked for instead of a count of 0.
+  const loading = catalog.loading;
   const heading =
     mode === "types"
       ? types.length > 0
-        ? `${plural(total, "dataset")} contain ${types.join(" and ")}`
+        ? loading
+          ? `Finding datasets that contain ${types.join(" and ")}…`
+          : `${plural(total, "dataset")} contain ${types.join(" and ")}`
         : "Pick the types a dataset should contain"
       : query
-        ? `${plural(total, "dataset")} for “${query}”`
+        ? loading
+          ? `Searching for “${query}”…`
+          : `${plural(total, "dataset")} for “${query}”`
         : mode === "semantic"
           ? "Describe what you’re looking for"
-          : `${plural(total, "dataset")}`;
+          : loading
+            ? "Loading datasets…"
+            : `${plural(total, "dataset")}`;
   const filtersOn =
     (mode === "basic" ? ARCHIVES.length - archives.length : 0) + types.length;
   const single =
@@ -294,7 +305,7 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
             </InlineMessage>
           )}
           {catalog.loading ? (
-            <SkeletonRows rows={6} />
+            <SkeletonRows rows={FILL_ROWS} />
           ) : catalog.items.length === 0 ? (
             query || types.length > 0 ? (
               <EmptyState

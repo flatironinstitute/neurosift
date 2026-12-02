@@ -142,3 +142,24 @@ describe("SearchPage meaning fallback", () => {
     expect(screen.queryByText(NOTE, { exact: false })).toBeNull();
   });
 });
+
+describe("SearchPage while results load", () => {
+  afterEach(() => {
+    catalog.state = { ...catalog.state, loading: false };
+  });
+
+  it("says what it is looking for, not a count of 0", () => {
+    catalog.state = { ...catalog.state, loading: true };
+    open("?q=mouse");
+    expect(screen.getByText("Searching for “mouse”…")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/0 datasets/);
+  });
+
+  it("fills the list's space with skeleton rows", () => {
+    catalog.state = { ...catalog.state, loading: true };
+    open("?q=mouse");
+    expect(
+      document.querySelectorAll(".ns-skeleton-row").length,
+    ).toBeGreaterThan(20);
+  });
+});
