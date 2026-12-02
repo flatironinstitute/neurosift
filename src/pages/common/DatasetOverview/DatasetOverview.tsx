@@ -1,5 +1,4 @@
 import {
-  Badge,
   Breadcrumbs,
   Button,
   DescriptionList,
@@ -38,7 +37,6 @@ export type DatasetOverviewProps = {
   actions?: ReactNode;
   facts: DatasetFact[];
   sections: DatasetSection[];
-  chatHref?: string;
 };
 
 const PREVIEW = 600;
@@ -75,7 +73,6 @@ const DatasetOverview: FunctionComponent<DatasetOverviewProps> = ({
   actions,
   facts,
   sections,
-  chatHref,
 }) => (
   <div className="dataset-overview">
     <Breadcrumbs
@@ -152,15 +149,6 @@ const DatasetOverview: FunctionComponent<DatasetOverviewProps> = ({
         )}
       </section>
     ))}
-
-    {chatHref && (
-      <p className="dataset-chat">
-        <a href={chatHref} target="_blank" rel="noopener noreferrer">
-          Ask about this dataset in Chat
-        </a>
-        <Badge status="info">Experimental</Badge>
-      </p>
-    )}
   </div>
 );
 

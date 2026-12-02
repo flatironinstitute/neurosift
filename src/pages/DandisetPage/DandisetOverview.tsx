@@ -40,7 +40,6 @@ const DandisetOverview: FunctionComponent<DandisetOverviewProps> = ({
       }}
       actions={brain && <ViewInBrain href={brain} />}
       {...dandisetContent(info)}
-      chatHref={`https://dandiset-explorer.neurosift.app/chat?dandisetId=${id}&dandisetVersion=${info.version}`}
     />
   );
 };

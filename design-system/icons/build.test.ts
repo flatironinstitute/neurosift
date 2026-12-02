@@ -69,6 +69,7 @@ const COMPONENT_ICONS = [
   "heat-map",
   "chip",
   "tree-view",
+  "bot",
 ];
 
 const icons = IconSource.load(SOURCE);
