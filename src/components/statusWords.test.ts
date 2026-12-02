@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { statusWords } from "./statusWords";
+import { statusDetails, statusWords } from "./statusWords";
 
 describe("statusWords", () => {
   it("says what has been read, in words, on one line", () => {
@@ -26,5 +26,14 @@ describe("statusWords", () => {
 
   it("says nothing when nothing has been read", () => {
     expect(statusWords({})).toEqual([]);
+  });
+});
+
+describe("statusDetails", () => {
+  it("explains the counts only while some are shown", () => {
+    expect(statusDetails([])).toBeUndefined();
+    expect(
+      statusDetails(["Read 1 group · 0 datasets · 1 data request"]),
+    ).toMatch(/^Counts of the HDF5 groups/);
   });
 });
