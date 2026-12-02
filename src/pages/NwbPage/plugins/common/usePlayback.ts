@@ -1,6 +1,7 @@
 import type { TimeWindowValue } from "@ui";
 import {
   PlaybackOwnerContext,
+  PlaybackSlotContext,
   useTimeseriesSelection,
 } from "@shared/context-timeseries-selection-2";
 import {
@@ -69,6 +70,19 @@ export function usePlaybackOwner(playing: boolean): string | undefined {
     return () => owner.release(id);
   }, [owner, playing, id]);
   return holder !== undefined && holder !== id ? PLAYING_ELSEWHERE : undefined;
+}
+
+/** False when another view higher in the same combined tab shows Play. */
+export function usePlaybackSlot(wanted: boolean): boolean {
+  const slot = useContext(PlaybackSlotContext);
+  const id = useId();
+  const first = useSyncExternalStore(slot?.slots.subscribe ?? noSubscribe, () =>
+    slot?.slots.first(),
+  );
+  useEffect(() => {
+    if (slot && wanted) return slot.slots.register(id, slot.order);
+  }, [slot, wanted, id]);
+  return wanted && (!slot || first === id);
 }
 
 /** Calls `advance` each animation frame with the seconds of recording due; it returns false at the end. */

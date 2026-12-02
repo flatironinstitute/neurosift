@@ -785,7 +785,7 @@ const LfpSpectrogramInner: FunctionComponent<InnerProps> = ({
       }}
     >
       <TimeView
-        playback={condensed ? undefined : playback}
+        playback={playback}
         holding={showComputing}
         label={name}
         summary={summary}
