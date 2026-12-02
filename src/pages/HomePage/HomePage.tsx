@@ -27,6 +27,9 @@ const PATHS = {
 };
 const base = import.meta.env.BASE_URL;
 
+/** Chat's redesign is on a preview until chat.neurosift.app is redeployed; then this goes back to https://chat.neurosift.app/. */
+const CHAT_URL = "https://jguerrero-prog.github.io/qp/";
+
 /** The live number of datasets across the three archives, once all have answered. */
 function useDatasetCount() {
   const [count, setCount] = useState<number>();
@@ -133,11 +136,7 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
           <a href={BRAIN_URL} className="home-link-brain">
             Brain
           </a>
-          <a
-            href="https://chat.neurosift.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
             Ask Sift AI
           </a>
           <button
@@ -202,11 +201,7 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
       <footer className="home-footer">
         <div className="home-footer-links">
           <a href={`${base}guide`}>NWB viewer guide</a>
-          <a
-            href="https://chat.neurosift.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
             Neurosift Chat
           </a>
           <a href="https://github.com/flatironinstitute/neurosift/tree/main-v2">
