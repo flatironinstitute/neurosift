@@ -1,1 +1,5 @@
+# Only built files live under /assets/. A request there for anything else is a
+# chunk from another build (a tab opened before a deploy): answer 404, not the
+# app's HTML, so a browser can't keep that HTML as the file and fail on it later.
+/assets/*  /asset-not-found.txt  404
 /*    /index.html   200
