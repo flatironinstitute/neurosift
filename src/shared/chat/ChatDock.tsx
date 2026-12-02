@@ -69,7 +69,7 @@ export function ChatDock({
               aria-label="Chat about this dataset"
               onClick={() => setOpen(true)}
             >
-              Chat
+              Sift AI
             </Button>
           </Tooltip>
         </div>
