@@ -25,6 +25,7 @@ import {
   loadEventRelatedSnippets,
   plottedRowIndexes,
 } from "./loadEventRelatedSnippets";
+import { channelsSummary } from "./channelsSummary";
 import "./EventRelatedSignalView.css";
 import {
   AccordionItem,
@@ -230,7 +231,7 @@ const EventRelatedSignalInner: FunctionComponent<InnerProps> = ({
     };
   }, [nwbUrl, seriesPath]);
 
-  const numChannels = client ? client.numChannels : 1;
+  const numChannels = client?.numChannels;
 
   // Channel and align-to selections apply live (like the PSTH unit selector).
   const [selectedChannels, setSelectedChannels] = useState<number[]>(() => {
@@ -523,7 +524,7 @@ const EventRelatedSignalInner: FunctionComponent<InnerProps> = ({
   const seriesLabel = seriesLabels[seriesPath] ?? shortName(seriesPath);
   const summary = [
     client
-      ? `${seriesLabel}: ${numChannels} channel${numChannels === 1 ? "" : "s"} at ${client.samplingFrequency.toFixed(1)} Hz`
+      ? `${seriesLabel}: ${client.numChannels} channel${client.numChannels === 1 ? "" : "s"} at ${client.samplingFrequency.toFixed(1)} Hz`
       : seriesLabel,
     alignToVariables.length > 0 &&
       `aligned to ${alignToVariables.join(" and ")}`,
@@ -564,7 +565,7 @@ const EventRelatedSignalInner: FunctionComponent<InnerProps> = ({
           </AccordionItem>
           <AccordionItem
             title="Channels"
-            summary={`${selectedChannels.length} of ${numChannels}`}
+            summary={channelsSummary(selectedChannels.length, numChannels)}
             {...section("channels")}
           >
             <ChannelSelection
@@ -775,7 +776,7 @@ const PlotBox: FunctionComponent<{
 };
 
 type ChannelSelectionProps = {
-  numChannels: number;
+  numChannels: number | undefined;
   selectedChannels: number[];
   setSelectedChannels: (x: number[] | ((prev: number[]) => number[])) => void;
 };
@@ -786,9 +787,11 @@ const ChannelSelection: FunctionComponent<ChannelSelectionProps> = ({
   setSelectedChannels,
 }) => {
   const channels = useMemo(
-    () => Array.from({ length: numChannels }, (_, i) => i),
+    () => Array.from({ length: numChannels ?? 0 }, (_, i) => i),
     [numChannels],
   );
+  if (numChannels === undefined)
+    return <LoadingState label="Reading the channels" phase="loading" />;
   const all =
     channels.length > 0 && selectedChannels.length === channels.length;
   return (
