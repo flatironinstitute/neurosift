@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { CatalogState } from "./useCatalog";
 import SearchPage from "./SearchPage";
 
-const catalog: { state: CatalogState } = {
+const catalog: { state: CatalogState; settled: boolean } = {
+  settled: false,
   state: {
     items: [],
     totals: {},
@@ -17,7 +18,12 @@ const catalog: { state: CatalogState } = {
 };
 
 vi.mock("./useCatalog", () => ({
-  useCatalog: () => ({ ...catalog.state, retry: () => {}, more: () => {} }),
+  useCatalog: () => ({
+    ...catalog.state,
+    settled: catalog.settled,
+    retry: () => {},
+    more: () => {},
+  }),
   useTypesIndex: () => ({ index: undefined, failed: false }),
 }));
 vi.mock("./useRegisterSearchAI", () => ({ default: () => {} }));
@@ -29,6 +35,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   catalog.state = { ...catalog.state, semanticError: undefined };
+  catalog.settled = false;
 });
 
 const open = (search: string) =>
@@ -87,7 +94,7 @@ describe("SearchPage modes", () => {
   });
 
   it("suggests the other modes by name when nothing matches", () => {
-    open("?q=zzzz");
+    open("?q=zzzz&only=keywords");
     expect(
       screen.getByText(
         "Check the spelling, try Meaning, or clear the filters.",
@@ -103,5 +110,56 @@ describe("SearchPage modes", () => {
   it("never uses the old mode names", () => {
     open("?q=zzzz&mode=types");
     expect(document.body.textContent).not.toMatch(/Basic|Semantic|Contains/);
+  });
+});
+
+describe("SearchPage meaning fallback", () => {
+  const NOTE =
+    "No datasets match “sleep spindles” as keywords, so these are the Dandisets closest in meaning. Meaning searches DANDI only.";
+
+  it("switches an empty keyword search to Meaning and says why", async () => {
+    catalog.settled = true;
+    open("?q=sleep+spindles");
+    expect(
+      (await screen.findByRole("radio", { name: "Meaning" })).getAttribute(
+        "aria-checked",
+      ),
+    ).toBe("true");
+    expect(screen.getByText(NOTE, { exact: false })).toBeTruthy();
+  });
+
+  it("stays on Keywords once people choose it", () => {
+    catalog.settled = true;
+    open("?q=sleep+spindles&mode=semantic&from=keywords");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Search keywords only" }),
+    );
+    expect(
+      screen
+        .getByRole("radio", { name: "Keywords" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+    expect(screen.queryByText(NOTE, { exact: false })).toBeNull();
+  });
+});
+
+describe("SearchPage while results load", () => {
+  afterEach(() => {
+    catalog.state = { ...catalog.state, loading: false };
+  });
+
+  it("says what it is looking for, not a count of 0", () => {
+    catalog.state = { ...catalog.state, loading: true };
+    open("?q=mouse");
+    expect(screen.getByText("Searching for “mouse”…")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/0 datasets/);
+  });
+
+  it("fills the list's space with skeleton rows", () => {
+    catalog.state = { ...catalog.state, loading: true };
+    open("?q=mouse");
+    expect(
+      document.querySelectorAll(".ns-skeleton-row").length,
+    ).toBeGreaterThan(20);
   });
 });

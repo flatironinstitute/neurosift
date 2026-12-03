@@ -11,7 +11,7 @@ import { withBase } from "../../navigation";
 const noop = () => {};
 
 const TODAY = [
-  ["Opening the DANDI archive list", "About 17 seconds before results, with no indicator", "Header and search appear at once; still skeleton rows; a count when the list arrives"],
+  ["Opening the DANDI archive list", "About 17 seconds before results, with no indicator", "Header and search appear at once; skeleton rows fill the page; a count when the list arrives"],
   ["Opening a two-photon movie (Dandiset 000728)", "“loading...” for over 3 minutes in a headless browser, with no progress. Needs checking in a normal browser", "The frame size and count appear first; progress for the first frame; after 15 s, what is slow and a way out"],
   ["Any view loading", "“Loading...” in 16 places, plus internals like “Loading timeseries client...”", "“Loading LFPs…”, with chunk progress where it is known"],
   ["The status bar", "Unlabeled numbers such as 19484 / 1267 / 97 and single letters g and d; their meaning is only in a hover tooltip", "Labeled in words, or tucked behind a Details control"],
@@ -30,7 +30,7 @@ const INDICATORS = [
   ["A button’s action", "A 16px spinner inside the button; the label stays", "Copying a link, saving an API key"],
   ["One view", "A spinner and a label in the view, axes already drawn", "Loading LFPs…"],
   ["Known number of chunks", "A progress bar with words", "Loading LFPs, 12 of 40 chunks"],
-  ["A list of Dandisets or files", "Still skeleton rows, no shimmer", "The DANDI archive list"],
+  ["A list of Dandisets or files", "Skeleton rows that fill the list’s space, with a slow shimmer", "The DANDI archive list"],
   ["The whole file’s structure", "Progress in the status bar, labeled", "Reading file structure, 1,267 datasets"],
 ];
 
@@ -96,7 +96,7 @@ const code = `import { LoadingState, useLoadingPhase } from "@ui";\n\nconst phas
     </div>
   </DocSection>
 
-  <DocSection title="Lists while they load" lead="Still skeleton rows hold the space of a list, such as the DANDI archive list, until it arrives. They never shimmer, and screen readers skip them.">
+  <DocSection title="Lists while they load" lead="Skeleton rows hold the space of a list, such as the DANDI archive list, until it arrives. A slow shimmer shows they are still loading, and stops when reduced motion is on. Screen readers skip them.">
     <div class="loading-demo">
       <SkeletonRows rows={4} />
     </div>

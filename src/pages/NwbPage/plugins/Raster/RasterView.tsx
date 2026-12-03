@@ -166,7 +166,7 @@ const RasterViewChild = ({
   const height = condensed ? 200 : 350;
   return (
     <TimeView
-      playback={condensed ? undefined : playback}
+      playback={playback}
       holding={isLoading}
       label="Raster"
       summary={rasterSummary(

@@ -111,6 +111,21 @@ describe("SearchField", () => {
     ).not.toBeNull();
   });
 
+  it("is Extra Large on the home page", () => {
+    render(
+      <SearchField
+        label="Search datasets"
+        value=""
+        onChange={noop}
+        onSearch={noop}
+        size="xl"
+      />,
+    );
+    expect(screen.getByRole("search").className).toBe(
+      "ns-search ns-search--xl",
+    );
+  });
+
   describe("with suggestions", () => {
     const suggestions = [
       { value: "sub:", label: "sub:", meta: "Subject" },

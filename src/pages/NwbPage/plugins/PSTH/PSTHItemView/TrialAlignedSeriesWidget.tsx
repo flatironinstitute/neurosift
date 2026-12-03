@@ -3,6 +3,13 @@ import { FunctionComponent, useEffect, useMemo, useState } from "react";
 import { usePlotColors, usePlotTheme } from "@shared/plotTheme";
 import { faintOn } from "@shared/plotColors";
 import { getTicks } from "./getTicks";
+import {
+  AXIS_TITLE_X,
+  formatTickValue,
+  leftMarginForLabelWidth,
+  measureTickLabels,
+  TICK_FONT,
+} from "./yAxisLabels";
 
 type TrialAlignedSeriesWidgetProps = {
   width: number;
@@ -155,6 +162,9 @@ const TrialAlignedSeriesWidget: FunctionComponent<
   );
 };
 
+const MARGIN_TOP = 40;
+const MARGIN_BOTTOM = 40;
+
 type PlotChildProps = {
   width: number;
   height: number;
@@ -189,10 +199,6 @@ const PlotChild: FunctionComponent<PlotChildProps> = ({
   const [canvasElement, setCanvasElement] = useState<
     HTMLCanvasElement | undefined
   >(undefined);
-  const margins = useMemo(
-    () => ({ left: 50, right: 20, top: 40, bottom: 40 }),
-    [],
-  );
   const { minValue, maxValue } = useMemo(() => {
     // percentiles
     const allValues: number[] = [];
@@ -227,6 +233,24 @@ const PlotChild: FunctionComponent<PlotChildProps> = ({
     }
     return { minValue, maxValue };
   }, [plots, showStdBand, stdMultiple, averageCurves]);
+  const ticks = useMemo(
+    () =>
+      getTicks(minValue, maxValue, height - MARGIN_TOP - MARGIN_BOTTOM, 80).map(
+        (tick) => ({ ...tick, label: formatTickValue(tick.value) }),
+      ),
+    [minValue, maxValue, height],
+  );
+  const margins = useMemo(
+    () => ({
+      left: leftMarginForLabelWidth(
+        measureTickLabels(ticks.map((t) => t.label)),
+      ),
+      right: 20,
+      top: MARGIN_TOP,
+      bottom: MARGIN_BOTTOM,
+    }),
+    [ticks],
+  );
   const coordToPixel = useMemo(
     () => (t: number, v: number) => {
       const x =
@@ -242,11 +266,6 @@ const PlotChild: FunctionComponent<PlotChildProps> = ({
     },
     [width, height, windowRange, minValue, maxValue, margins],
   );
-  const ticks = useMemo(
-    () =>
-      getTicks(minValue, maxValue, height - margins.top - margins.bottom, 80),
-    [minValue, maxValue, height, margins],
-  );
   const plotsSampled = useMemo(
     () => samplePlots(plots, maxNumRois),
     [plots, maxNumRois],
@@ -258,7 +277,17 @@ const PlotChild: FunctionComponent<PlotChildProps> = ({
 
     ctx.clearRect(0, 0, width, height);
 
-    ctx.font = "12px sans-serif";
+    ctx.font = TICK_FONT;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(
+      margins.left,
+      margins.top,
+      width - margins.left - margins.right,
+      height - margins.top - margins.bottom,
+    );
+    ctx.clip();
 
     // plots
     if (showRawTraces) {
@@ -340,6 +369,7 @@ const PlotChild: FunctionComponent<PlotChildProps> = ({
       }
       ctx.restore();
     }
+    ctx.restore();
 
     // y axis
     ctx.strokeStyle = colors.gridMajor;
@@ -354,7 +384,7 @@ const PlotChild: FunctionComponent<PlotChildProps> = ({
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.save();
-    const x0 = margins.left - 25;
+    const x0 = AXIS_TITLE_X;
     const y0 = margins.top + (height - margins.top - margins.bottom) / 2;
     ctx.translate(x0, y0);
     ctx.rotate(-Math.PI / 2);
@@ -372,7 +402,7 @@ const PlotChild: FunctionComponent<PlotChildProps> = ({
       ctx.stroke();
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.fillText(tick.value + "", p0.x - 6, p0.y);
+      ctx.fillText(tick.label, p0.x - 6, p0.y);
     });
 
     // x axis labels

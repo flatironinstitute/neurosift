@@ -1,6 +1,8 @@
 import ErrorBoundary from "@components/ErrorBoundary";
 import StatusBar from "@components/StatusBar";
 import "@css/App.css";
+import foldMarkSm from "./assets/logo/fold-mark-sm.svg";
+import { Wordmark } from "@shared/brand/Wordmark";
 import { useWindowDimensions } from "@fi-sci/misc";
 import { CircularProgress } from "@mui/material";
 import { AppBar } from "@ui";
@@ -162,13 +164,8 @@ const AppContent = () => {
         >
           <AppBar
             homeHref={import.meta.env.BASE_URL}
-            logo={
-              <img
-                src={`${import.meta.env.BASE_URL}neurosift-logo.png`}
-                alt=""
-                className="app-bar-logo"
-              />
-            }
+            logo={<img src={foldMarkSm} alt="" className="app-bar-mark" />}
+            wordmark={<Wordmark size="sm" />}
             actions={[
               {
                 label: "Guide",

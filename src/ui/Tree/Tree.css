@@ -121,8 +121,13 @@
   white-space: nowrap;
 }
 
+/* A long size or value takes at most half the row, so the name keeps the rest. */
 .ns-tree-size {
+  min-inline-size: 0;
+  max-inline-size: 50%;
+  overflow: hidden;
   color: var(--text-secondary);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

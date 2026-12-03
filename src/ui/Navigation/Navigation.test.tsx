@@ -63,6 +63,23 @@ describe("AppBar", () => {
     error.mockRestore();
   });
 
+  it("shows a drawn wordmark in place of the typed name, and the link keeps the name", () => {
+    render(
+      <AppBar
+        homeHref="/"
+        logo={<img src="/mark.svg" alt="" />}
+        wordmark={<span data-testid="wordmark" />}
+        actions={[]}
+      />,
+    );
+    const home = screen.getByRole("link", { name: "Neurosift" });
+    expect(within(home).getByTestId("wordmark")).toBeTruthy();
+    expect(home.querySelector(".ns-app-bar-name")).toBeNull();
+    expect(home.querySelector(".ns-visually-hidden")?.textContent).toBe(
+      "Neurosift",
+    );
+  });
+
   it("gives every action a name, visible or not, and opens external links in a new tab", () => {
     setup();
     expect(

@@ -175,6 +175,7 @@ export function SelectListbox({
         disabled={disabled}
         onClick={() => (open ? hide() : show())}
         onKeyDown={onKeyDown}
+        title={options[selected]?.label}
         {...aria}
       >
         <span className="ns-select-value">{options[selected]?.label}</span>

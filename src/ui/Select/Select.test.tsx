@@ -87,6 +87,49 @@ describe("Select", () => {
     expect(onChange).toHaveBeenCalledWith("trial_type");
   });
 
+  it("names the full chosen value on hover, since a long one ends in an ellipsis", () => {
+    const LONG = [
+      { value: "loads", label: "loads (2 values)" },
+      { value: "accuracy", label: "response_accuracy (2 values)" },
+    ];
+    const { rerender } = render(
+      <Select label="Label by" value="loads" onChange={noop} options={LONG} />,
+    );
+    const select = screen.getByRole("combobox");
+    expect(select.title).toBe("loads (2 values)");
+    rerender(
+      <Select
+        label="Label by"
+        value="accuracy"
+        onChange={noop}
+        options={LONG}
+      />,
+    );
+    expect(select.title).toBe("response_accuracy (2 values)");
+  });
+
+  it("gives customizable selects one slot for the chosen value, kept out of the options", () => {
+    const { rerender } = render(
+      <Select
+        label="Group trials by"
+        value=""
+        onChange={noop}
+        options={GROUPS}
+      />,
+    );
+    const select = screen.getByRole("combobox") as HTMLSelectElement;
+    rerender(
+      <Select
+        label="Group trials by"
+        value="trial_type"
+        onChange={noop}
+        options={GROUPS}
+      />,
+    );
+    expect(select.querySelectorAll("button > selectedcontent")).toHaveLength(1);
+    expect(select.options).toHaveLength(3);
+  });
+
   it("keeps meta text out of the option's name, so the closed field shows only the value", () => {
     render(
       <Select
@@ -204,6 +247,7 @@ describe("Select in browsers without customizable selects", () => {
     const field = screen.getByRole("combobox", { name: "Playback speed" });
     expect(field.tagName).toBe("BUTTON");
     expect(field.textContent).toBe("1×");
+    expect(field.title).toBe("1×");
     expect(field.getAttribute("aria-expanded")).toBe("false");
     expect(
       screen.getByRole("listbox", { hidden: true }).getAttribute("aria-label"),

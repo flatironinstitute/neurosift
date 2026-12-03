@@ -22,6 +22,17 @@
   appearance: none;
 }
 
+/* Extra Large: the home page's one search, a quiet edge lifted off the page. */
+.ns-search--xl {
+  block-size: var(--input-height-xl);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  gap: var(--space-4);
+}
+
+.ns-search--xl .ns-search-input {
+  font: var(--type-body-lg);
+}
+
 /* Suggestions hang under the field, as wide as it, eight rows tall before they scroll. */
 .ns-search:has(.ns-search-suggestions) {
   position: relative;

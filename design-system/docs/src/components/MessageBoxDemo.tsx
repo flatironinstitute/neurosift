@@ -1,32 +1,19 @@
-import { Button, TextArea } from "@ui";
-import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { MessageBox } from "@ui";
+import { useEffect, useId, useState } from "react";
 
-/** A chat message box, Large beside a Large Send: Enter sends, Shift+Enter adds a line, and the sent messages list above it. */
+/** A Large Message box: Enter sends, Shift+Enter adds a line, Send shows loading for a moment, and sent messages list above it. */
 export default function MessageBoxDemo() {
   const [text, setText] = useState("");
-  const helperId = useId();
   const [sent, setSent] = useState<string[]>([]);
-  const send = () => {
-    if (!text.trim()) return;
-    setSent([...sent, text]);
-    setText("");
-  };
-  const sendOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (
-      event.key !== "Enter" ||
-      event.shiftKey ||
-      event.nativeEvent.isComposing
-    )
-      return;
-    event.preventDefault();
-    send();
-  };
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    send();
-  };
+  const [sending, setSending] = useState(false);
+  const helperId = useId();
+  useEffect(() => {
+    if (!sending) return;
+    const done = setTimeout(() => setSending(false), 1500);
+    return () => clearTimeout(done);
+  }, [sending]);
   return (
-    <form className="message-box-demo" onSubmit={submit}>
+    <div className="message-box-demo">
       <ol
         className="message-box-sent"
         aria-label="Sent messages"
@@ -36,26 +23,22 @@ export default function MessageBoxDemo() {
           <li key={index}>{message}</li>
         ))}
       </ol>
-      <div className="message-box-row">
-        <TextArea
-          label="Message"
-          hideLabel
-          placeholder="Ask about this Dandiset"
-          aria-describedby={helperId}
-          value={text}
-          onChange={setText}
-          onKeyDown={sendOnEnter}
-          size="lg"
-          rows={1}
-          maxRows={6}
-        />
-        <Button type="submit" variant="primary" size="lg">
-          Send
-        </Button>
-      </div>
+      <MessageBox
+        label="Message"
+        placeholder="Ask Neurosift"
+        aria-describedby={helperId}
+        value={text}
+        onChange={setText}
+        onSend={(message) => {
+          setSent([...sent, message]);
+          setText("");
+          setSending(true);
+        }}
+        sending={sending}
+      />
       <p id={helperId} className="message-box-helper">
         Enter to send, Shift+Enter for a new line
       </p>
-    </form>
+    </div>
   );
 }

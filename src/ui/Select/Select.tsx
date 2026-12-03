@@ -1,4 +1,10 @@
-import { useId, useSyncExternalStore, type SelectHTMLAttributes } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+  type SelectHTMLAttributes,
+} from "react";
 import { Field } from "../Field/Field";
 import { fieldAria } from "../Field/fieldAria";
 import { Icon } from "../Icon/Icon";
@@ -58,6 +64,20 @@ export function Select({
     () => false,
   );
   const aria = fieldAria(id, helper, error, native["aria-describedby"]);
+  const select = useRef<HTMLSelectElement>(null);
+  useLayoutEffect(() => {
+    // Customizable selects show the value in <selectedcontent>, where it can end in an ellipsis; others
+    // ignore it. Added here because React 18 warns about a button inside a select.
+    const element = select.current;
+    if (!element || element.querySelector("selectedcontent")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ns-select-button";
+    const shown = document.createElement("selectedcontent");
+    shown.className = "ns-select-value";
+    button.append(shown);
+    element.prepend(button);
+  }, [listbox]);
   if (listbox)
     return (
       <Field
@@ -92,10 +112,12 @@ export function Select({
     >
       <select
         {...native}
+        ref={select}
         id={id}
         className="ns-select"
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        title={options.find((option) => option.value === value)?.label}
         {...aria}
       >
         {options.map((option) => (

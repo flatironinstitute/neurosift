@@ -24,7 +24,8 @@ import {
   valueText,
 } from "./hdf5Tree";
 
-const SMALL = 10;
+// Up to 100 values are read and shown in full, as in v2.
+const SMALL = 100;
 const ROWS = 10;
 const COLUMNS = 20;
 const LONG = 500;
