@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchDatasetInfo, fetchDirectoryFiles } from "./openNeuroApi";
+import {
+  fetchAllFiles,
+  fetchDatasetInfo,
+  fetchDirectoryFiles,
+} from "./openNeuroApi";
 
 // The fields of OpenNeuro's DatasetFile type as of October 2026 (API version
 // 5.8.0), from an introspection query. "key" used to be among them.
@@ -52,6 +56,18 @@ const mockOpenNeuro = () => {
             snapshots: [
               { id: "a", created: "2018-07-14T01:16:37.000Z", tag: "00006" },
               { id: "b", created: "2020-05-14T14:56:55.000Z", tag: "1.0.0" },
+            ],
+          },
+        },
+      });
+    }
+    if (operationName === "snapshotFiles") {
+      return json(200, {
+        data: {
+          snapshot: {
+            files: [
+              file("f1", "README"),
+              file("f2", "sub-01/anat/sub-01_T1w.nii.gz"),
             ],
           },
         },
@@ -148,6 +164,26 @@ describe("fetchDirectoryFiles", () => {
         filename: "sub-01_T1w.nii.gz",
         filepath: "sub-01/sub-01_T1w.nii.gz",
         parentId: "d1",
+      }),
+    ]);
+  });
+});
+
+describe("fetchAllFiles", () => {
+  it("lists every file with its full path and its own name", async () => {
+    const requests = mockOpenNeuro();
+    const files = await fetchAllFiles("ds000001", "1.0.0");
+    expect(requests[0].variables).toEqual({
+      datasetId: "ds000001",
+      tag: "1.0.0",
+    });
+    expect(files).toEqual([
+      expect.objectContaining({ filename: "README", filepath: "README" }),
+      expect.objectContaining({
+        id: "f2",
+        filename: "sub-01_T1w.nii.gz",
+        filepath: "sub-01/anat/sub-01_T1w.nii.gz",
+        parentId: "",
       }),
     ]);
   });

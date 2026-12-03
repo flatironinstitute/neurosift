@@ -9,7 +9,7 @@ import DocsLayout from "../../layouts/DocsLayout.astro";
 const noop = () => {};
 
 const SPECS = [
-  ["Page", "surface/page · 24px margins (layout/page-margin) · a 720px column (layout/text-max) · 24px between blocks (space/6) · scrolls inside the main area"],
+  ["Page", "surface/page · 24px margins (layout/page-margin) · a 720px column (layout/text-max), centered · 24px between blocks (space/6) · scrolls inside the main area"],
   ["Page title", "The page’s one h1 · type/h2 · text/default"],
   ["Section", "surface/panel · 1px border/strong · radius/sm · 24px padding (space/6) · 16px between fields (space/4)"],
   ["Section title", "An h2 that names the section as a region · type/h4"],
@@ -37,7 +37,7 @@ const code = `import { Page, Section, TextInput } from "@ui";
     rules={[
       { title: "One title per page", text: "Page holds the page’s one h1, so every page starts the same way for screen readers." },
       { title: "Group by task", text: "A section holds the fields for one thing, such as the DANDI keys, under a short title." },
-      { title: "Read at a comfortable width", text: "The column stops at 720px however wide the window is." },
+      { title: "Read at a comfortable width", text: "The column stops at 720px however wide the window is, and sits centered in it." },
     ]}
   />
 
@@ -50,7 +50,7 @@ const code = `import { Page, Section, TextInput } from "@ui";
     </div>
   </DocSection>
 
-  <DocSection title="Page" lead="The frame of a page in the main area: the page’s one h1, 24px margins and a 720px column, scrolling inside the main area. Sections and alerts go in its content, 24px apart.">
+  <DocSection title="Page" lead="The frame of a page in the main area: the page’s one h1, 24px margins and a 720px column centered in the window, scrolling inside the main area. Sections and alerts go in its content, 24px apart.">
     <p class="doc-note">Page isn’t shown live here because it holds a page’s h1, and this page already has one. The Settings page in the app is a page with one section: Settings, then DANDI API keys.</p>
   </DocSection>
 

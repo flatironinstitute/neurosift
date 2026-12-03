@@ -9,6 +9,8 @@ import { Checkbox, LoadingState } from "@ui";
 import { addRecentDataset } from "../util/recentDatasets";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ResponsiveLayout from "@components/ResponsiveLayout";
+import { ChatDock } from "@shared/chat/ChatDock";
+import KeyRefusedFrame from "./KeyRefusedFrame";
 import DatasetWorkspace from "../common/DatasetWorkspace/DatasetWorkspace";
 import { DatasetFile } from "../common/DatasetWorkspace/plugins/pluginInterface";
 import DandisetOverview from "./DandisetOverview";
@@ -40,11 +42,11 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
   const staging = false;
 
   // Query the dandiset info
-  const { dandiset: dandisetResponse, failure } = useDandisetResult(
-    effectiveDandisetId,
-    staging,
-    false,
-  );
+  const {
+    dandiset: dandisetResponse,
+    failure,
+    keyRefusedUrl,
+  } = useDandisetResult(effectiveDandisetId, staging, false);
   const dandisetVersion = searchParams.get("dandisetVersion") || "";
   const dandisetVersionInfo = useDandisetVersionInfo(
     effectiveDandisetId,
@@ -58,13 +60,19 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
   const [nwbFilesOnly, setNwbFilesOnly] = useState(false);
 
   // Use lazy loading hook
-  const { topLevelFiles, loadFileFromPath, fetchDirectory, loading } =
-    useLazyDandisetPaths(
-      effectiveDandisetId,
-      dandisetVersionInfo,
-      staging,
-      nwbFilesOnly,
-    );
+  const {
+    topLevelFiles,
+    loadFileFromPath,
+    fetchDirectory,
+    fetchFolder,
+    search,
+    loading,
+  } = useLazyDandisetPaths(
+    effectiveDandisetId,
+    dandisetVersionInfo,
+    staging,
+    nwbFilesOnly,
+  );
 
   // Special handler for NWB files
   const specialOpenFileHandler = useCallback(
@@ -130,30 +138,44 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
   const initialSplitterPosition = Math.max(500, Math.min(650, (width * 2) / 5));
 
   return (
-    <ResponsiveLayout
-      width={width}
-      height={height}
-      initialSplitterPosition={initialSplitterPosition}
-      mobileBreakpoint={768}
-    >
-      <DandisetOverview
-        width={0}
-        height={0}
-        dandisetVersionInfo={dandisetVersionInfo}
-        availableVersions={availableVersions}
-        onVersionChange={handleVersionChange}
-      />
-      <DatasetWorkspace
-        width={0}
-        height={0}
-        topLevelFiles={topLevelFiles}
-        initialTab={initialTabId}
-        loadFileFromPath={loadFileFromPath}
-        fetchDirectory={fetchDirectory}
-        specialOpenFileHandler={specialOpenFileHandler}
-        mainTabAdditionalControls={mainTabAdditionalControls}
-      />
-    </ResponsiveLayout>
+    <KeyRefusedFrame url={keyRefusedUrl} height={height}>
+      {(pageHeight) => (
+        <ChatDock
+          width={width}
+          dandisetId={dandisetVersionInfo.dandiset.identifier}
+          version={dandisetVersionInfo.version}
+        >
+          {(pageWidth) => (
+            <ResponsiveLayout
+              width={pageWidth}
+              height={pageHeight}
+              initialSplitterPosition={initialSplitterPosition}
+              mobileBreakpoint={768}
+            >
+              <DandisetOverview
+                width={0}
+                height={0}
+                dandisetVersionInfo={dandisetVersionInfo}
+                availableVersions={availableVersions}
+                onVersionChange={handleVersionChange}
+              />
+              <DatasetWorkspace
+                width={0}
+                height={0}
+                topLevelFiles={topLevelFiles}
+                initialTab={initialTabId}
+                loadFileFromPath={loadFileFromPath}
+                fetchDirectory={fetchDirectory}
+                fetchFolder={fetchFolder}
+                fileSearch={search}
+                specialOpenFileHandler={specialOpenFileHandler}
+                mainTabAdditionalControls={mainTabAdditionalControls}
+              />
+            </ResponsiveLayout>
+          )}
+        </ChatDock>
+      )}
+    </KeyRefusedFrame>
   );
 };
 

@@ -1,11 +1,13 @@
 import ErrorBoundary from "@components/ErrorBoundary";
 import StatusBar from "@components/StatusBar";
 import "@css/App.css";
+import foldMarkSm from "./assets/logo/fold-mark-sm.svg";
+import { Wordmark } from "@shared/brand/Wordmark";
 import { useWindowDimensions } from "@fi-sci/misc";
 import { CircularProgress } from "@mui/material";
 import { AppBar } from "@ui";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import {
   Navigate,
   Route,
@@ -16,8 +18,15 @@ import {
 } from "react-router-dom";
 import { AIComponentRegistryProvider } from "./ai-integration/AIComponentRegistry";
 import { sendUrlUpdate } from "./ai-integration/messaging/windowMessaging";
+import { ADDRESS_CHANGED } from "@shared/shareLink/shareAddress";
 import { logPageLoad } from "./util/sendLog";
-import { v1Url } from "./util/v1Url";
+import { v2Url } from "./util/v2Url";
+import { applyTheme, THEME_OPTIONS, useThemeChoice } from "./theme";
+import {
+  PLOT_THEME_OPTIONS,
+  setPlotTheme,
+  usePlotThemeChoice,
+} from "@shared/plotTheme";
 
 // Each page is its own chunk, so a visit downloads only the page it lands on.
 const DandisetPageContainer = lazy(
@@ -64,6 +73,11 @@ const theme = createTheme({
   },
 });
 
+const subscribeToAddress = (notify: () => void) => {
+  window.addEventListener(ADDRESS_CHANGED, notify);
+  return () => window.removeEventListener(ADDRESS_CHANGED, notify);
+};
+
 const PageLoading = () => (
   <div style={{ padding: 20 }}>
     <CircularProgress />
@@ -100,6 +114,34 @@ const AppContent = () => {
     );
   }, [location]);
 
+  // The query as shown: a file's tabs and their settings rewrite it without the router.
+  const shownSearch = useSyncExternalStore(
+    subscribeToAddress,
+    () => window.location.search,
+  );
+
+  const theme = useThemeChoice();
+  const chartTheme = usePlotThemeChoice();
+  // The same choices as Settings → Display, reachable from any page.
+  const displayMenu = [
+    {
+      label: "Theme",
+      items: THEME_OPTIONS.map(({ value, label }) => ({
+        label,
+        checked: theme === value,
+        onSelect: () => applyTheme(value),
+      })),
+    },
+    {
+      label: "Charts",
+      items: PLOT_THEME_OPTIONS.map(({ value, label }) => ({
+        label,
+        checked: chartTheme === value,
+        onSelect: () => setPlotTheme(value),
+      })),
+    },
+  ];
+
   const { width, height } = useWindowDimensions();
   const hideAppBar = searchParams.get("embedded") === "1";
   const appBarHeight = hideAppBar ? 0 : 48; // layout/appbar-height
@@ -122,18 +164,20 @@ const AppContent = () => {
         >
           <AppBar
             homeHref={import.meta.env.BASE_URL}
-            logo={
-              <img
-                src={`${import.meta.env.BASE_URL}neurosift-logo.png`}
-                alt=""
-                className="app-bar-logo"
-              />
-            }
+            logo={<img src={foldMarkSm} alt="" className="app-bar-mark" />}
+            wordmark={<Wordmark size="sm" />}
             actions={[
               {
                 label: "Guide",
                 href: `${import.meta.env.BASE_URL}guide`,
                 icon: "help",
+                collapses: true,
+              },
+              {
+                label: "Display",
+                icon: "light",
+                collapses: true,
+                menu: displayMenu,
               },
               {
                 label: "Report a problem on GitHub",
@@ -149,9 +193,10 @@ const AppContent = () => {
                 iconOnly: true,
               },
               {
-                label: "Open in Neurosift v1",
-                href: v1Url(location.pathname, location.search),
+                label: "Open in Neurosift v2",
+                href: v2Url(location.pathname, shownSearch),
                 icon: "launch",
+                collapses: true,
               },
             ]}
           />

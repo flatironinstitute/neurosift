@@ -21,3 +21,48 @@
 .ns-search-input::-webkit-search-cancel-button {
   appearance: none;
 }
+
+/* Extra Large: the home page's one search, a quiet edge lifted off the page. */
+.ns-search--xl {
+  block-size: var(--input-height-xl);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  gap: var(--space-4);
+}
+
+.ns-search--xl .ns-search-input {
+  font: var(--type-body-lg);
+}
+
+/* Suggestions hang under the field, as wide as it, eight rows tall before they scroll. */
+.ns-search:has(.ns-search-suggestions) {
+  position: relative;
+}
+
+.ns-search-suggestions {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: calc(var(--border-width-1) * -1);
+  z-index: 10;
+  max-block-size: calc(var(--button-height-md) * 8 + var(--space-2));
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ns-search-suggestion {
+  box-sizing: border-box;
+}
+
+.ns-search-suggestion[aria-selected="true"] {
+  background: var(--action-secondary-hover);
+}
+
+.ns-search-suggestion-label {
+  font: var(--type-code);
+}
+
+@media (forced-colors: active) {
+  .ns-search-suggestion[aria-selected="true"] {
+    outline: var(--border-width-2) solid Highlight;
+    outline-offset: calc(var(--border-width-2) * -1);
+  }
+}

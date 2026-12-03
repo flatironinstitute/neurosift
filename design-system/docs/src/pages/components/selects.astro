@@ -41,23 +41,26 @@ const CHOOSING = [
   ["Two to four, one at a time", "Segmented control or radio buttons", "Sort order (Ascending, Descending) · Notch at 50 Hz or 60 Hz · PSTH height"],
   ["Five or more, one at a time", "Select", "Group trials by · Sort units by · Version · Playback speed (0.1× to 8×)"],
   ["Actions on the current item", "Menu", "Share, export and open-in options"],
+  ["A few settings to change from anywhere", "Menu with groups of choices", "The Display menu in the app bar: Theme and Charts"],
 ];
 
 const BROWSERS = [
   ["Chrome and Edge", "Customizable select", "The list is drawn as the Menu: tokens, the Carbon checkmark, meta text, eight options before it scrolls"],
-  ["Safari and Firefox", "Native list", "The closed field looks the same; the open list is the browser’s own, without meta text, until the browser ships customizable selects"],
+  ["Safari, and Firefox with anchor positioning, on desktop", "Listbox", "The same field and list, drawn by the Select itself as a WAI-ARIA select-only combobox: tokens, the checkmark, meta text, the same keys"],
+  ["Phones and tablets without customizable selects", "Native picker", "The browser’s own picker, which suits touch; the closed field looks the same"],
 ];
 
 const SELECT_KEYS = [
   ["Space or Down arrow", "Opens the list"],
   ["Up and Down arrows, while open", "Move through the options"],
   ["Typing", "Jumps to the first option starting with those letters, open or closed"],
+  ["Home, End, Page Up, Page Down, while open", "First, last, or ten options up or down"],
   ["Enter", "Picks the highlighted option and closes the list"],
   ["Escape", "Closes the list and keeps the last value"],
 ];
 
 const MENU_KEYS = [
-  ["Enter or Space on the button", "Opens the Menu and moves focus to the first item"],
+  ["Enter or Space on the button", "Opens the Menu and moves focus to the first item, or to the current choice in a menu of choices"],
   ["Up and Down arrows", "Move between items, skipping disabled ones, and wrap at the ends"],
   ["Home and End", "Go to the first or last item"],
   ["Enter or Space on an item", "Runs it, closes the Menu and returns focus to the button"],
@@ -82,7 +85,8 @@ const SPECS = [
   ["Highlighted option", "action/secondary-hover", "Same"],
   ["Chosen option", "Carbon checkmark and type/label (SemiBold)", "Same"],
   ["Meta text", "type/caption · text/muted, at the end of the row", "Same"],
-  ["Menu item padding", "12px at both sides · space/3, as there is no check column", "Same"],
+  ["Menu item padding", "12px at both sides · space/3; action items have no check column", "Same"],
+  ["Menu of choices", "Items are menuitemradio with aria-checked; a 16px check column keeps them aligned; groups are titled in type/caption · text/muted and ruled apart with border/subtle", "Same"],
 ];
 
 const code = `import { Menu, Select } from "@ui";
@@ -97,6 +101,11 @@ const code = `import { Menu, Select } from "@ui";
 <Menu label="Share" icon="share" items={[
   { label: "Copy link", onSelect: copyLink },
   { label: "Download NWB file", meta: "1.2 GB", onSelect: download },
+]} />
+
+<Menu label="Display" icon="light" groups={[
+  { label: "Theme", items: THEME_OPTIONS.map(({ value, label }) => ({
+      label, checked: theme === value, onSelect: () => applyTheme(value) })) },
 ]} />`;
 ---
 
@@ -141,14 +150,14 @@ const code = `import { Menu, Select } from "@ui";
     </div>
   </DocSection>
 
-  <DocSection title="Browser support" lead="The Select is a native select, styled with appearance: base-select where the browser supports it. Elsewhere the open list is the browser’s own, still labelled and fully usable.">
+  <DocSection title="Browser support" lead="The Select is a native select, styled with appearance: base-select where the browser supports it. On desktop browsers without it, the Select draws the same list itself as a listbox, so Safari matches Chrome. Touch screens keep the native picker.">
     <div class="field-grid">
       <Select label="Group trials by, styled" value="trial_type" onChange={noop} options={GROUPS} />
       <div class="select-fallback">
         <Select label="Group trials by, fallback" value="trial_type" onChange={noop} options={GROUPS} />
       </div>
     </div>
-    <p class="doc-note">The second field turns the styling off, so it opens the list Safari and Firefox show. The tests run Playwright’s Chromium 158, Firefox 159 and WebKit 27.2; that WebKit is ahead of shipping Safari and already draws the styled list, while Safari 26.6 still shows its own.</p>
+    <p class="doc-note">The second field turns the styling off, so it opens the browser’s own list, as phones and tablets show it. Desktop Safari 26 draws the listbox for both. The tests run Playwright’s Chromium 158, Firefox 159 and WebKit 27.2; that WebKit is ahead of shipping Safari and already draws the styled list.</p>
     <DocTable caption="What each browser shows" columns={["Browsers", "Open list", "What people see"]}>
       {BROWSERS.map(([browsers, list, see]) => <tr><th scope="row">{browsers}</th><td>{list}</td><td>{see}</td></tr>)}
     </DocTable>
@@ -192,6 +201,7 @@ const code = `import { Menu, Select } from "@ui";
       <li><strong>Descriptions add up.</strong> A description the caller links with aria-describedby stays, and the helper or error is read after it, in the Select and the Multi-select.</li>
       <li><strong>Native semantics.</strong> The browser announces the select, its options and the chosen one; nothing is rebuilt with ARIA.</li>
       <li><strong>Menus say what they are.</strong> The button has aria-haspopup and aria-expanded, the list is role="menu", and focus never gets lost when it closes.</li>
+      <li><strong>Long values stay whole somewhere.</strong> A chosen value too long for the field stays on one line and ends in an ellipsis; hovering the field shows it in full, and the open list never cuts it.</li>
       <li><strong>Not by color alone.</strong> The chosen option has a check and SemiBold text as well as its position.</li>
       <li><strong>Targets.</strong> Medium options and items are 32px tall and Small are 24px; the whole row is the target.</li>
     </ul>

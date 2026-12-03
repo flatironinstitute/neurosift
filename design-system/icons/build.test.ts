@@ -15,6 +15,9 @@ const MUI_REPLACEMENTS = [
   "reset",
   "chevron--left",
   "chevron--right",
+  // The overview toggle in HorizontalSplitter.
+  "side-panel--close",
+  "side-panel--open",
   "play",
   "pause",
   "stop",
@@ -22,8 +25,11 @@ const MUI_REPLACEMENTS = [
   "logo--github",
 ];
 
-// Icons the components draw themselves: status icons, checkbox marks, chevrons, carets, the info button, the app bar, tree and sort icons, time controls, show and hide, and neurodata types.
+// Icons the components draw themselves: status icons, checkbox marks, chevrons, carets, the info button, the app bar, tree and sort icons, time controls and the drag mode, show and hide, and neurodata types.
 const COMPONENT_ICONS = [
+  // The chart Light/Dark switch in ViewPanel.
+  "light",
+  "asleep",
   "error",
   "checkmark",
   "subtract",
@@ -43,6 +49,8 @@ const COMPONENT_ICONS = [
   "arrow--down",
   "zoom--in",
   "zoom--out",
+  "zoom--area",
+  "pan--horizontal",
   "add",
   "chevron--up",
   "view",
@@ -61,6 +69,7 @@ const COMPONENT_ICONS = [
   "heat-map",
   "chip",
   "tree-view",
+  "bot",
 ];
 
 const icons = IconSource.load(SOURCE);

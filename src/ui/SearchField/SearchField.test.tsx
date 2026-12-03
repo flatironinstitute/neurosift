@@ -110,4 +110,99 @@ describe("SearchField", () => {
       screen.getByRole("search").querySelector(".ns-spinner"),
     ).not.toBeNull();
   });
+
+  it("is Extra Large on the home page", () => {
+    render(
+      <SearchField
+        label="Search datasets"
+        value=""
+        onChange={noop}
+        onSearch={noop}
+        size="xl"
+      />,
+    );
+    expect(screen.getByRole("search").className).toBe(
+      "ns-search ns-search--xl",
+    );
+  });
+
+  describe("with suggestions", () => {
+    const suggestions = [
+      { value: "sub:", label: "sub:", meta: "Subject" },
+      { value: "ses:", label: "ses:", meta: "Session" },
+    ];
+    const renderWith = (props: Partial<Parameters<typeof SearchField>[0]>) =>
+      render(
+        <SearchField
+          label="Filter files"
+          value=""
+          onChange={noop}
+          onSearch={noop}
+          suggestions={suggestions}
+          suggestionsLabel="Filter keys"
+          onSuggestion={noop}
+          {...props}
+        />,
+      );
+
+    it("is a combobox that lists them while it has focus", () => {
+      renderWith({});
+      const input = screen.getByRole("combobox", { name: "Filter files" });
+      expect(input.getAttribute("aria-expanded")).toBe("false");
+      fireEvent.focus(input);
+      expect(input.getAttribute("aria-expanded")).toBe("true");
+      const list = screen.getByRole("listbox", { name: "Filter keys" });
+      expect(input.getAttribute("aria-controls")).toBe(list.id);
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+        "sub:Subject",
+        "ses:Session",
+      ]);
+    });
+
+    it("moves with the arrow keys and picks with Enter, without searching", () => {
+      const onSuggestion = vi.fn();
+      const onSearch = vi.fn();
+      renderWith({ onSuggestion, onSearch });
+      const input = screen.getByRole("combobox");
+      fireEvent.focus(input);
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      const active = input.getAttribute("aria-activedescendant");
+      expect(document.getElementById(active!)?.textContent).toBe("ses:Session");
+      expect(
+        document.getElementById(active!)?.getAttribute("aria-selected"),
+      ).toBe("true");
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(onSuggestion).toHaveBeenCalledWith(suggestions[1]);
+      expect(onSearch).not.toHaveBeenCalled();
+    });
+
+    it("picks one on click", () => {
+      const onSuggestion = vi.fn();
+      renderWith({ onSuggestion });
+      fireEvent.focus(screen.getByRole("combobox"));
+      fireEvent.click(screen.getByRole("option", { name: /sub:/ }));
+      expect(onSuggestion).toHaveBeenCalledWith(suggestions[0]);
+    });
+
+    it("closes the list on the first Escape and clears on the second", () => {
+      const onChange = vi.fn();
+      renderWith({ onChange, value: "ses" });
+      const input = screen.getByRole("combobox");
+      fireEvent.focus(input);
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(input.getAttribute("aria-expanded")).toBe("false");
+      expect(onChange).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(onChange).toHaveBeenCalledWith("");
+    });
+
+    it("doesn't open with nothing to suggest", () => {
+      renderWith({ suggestions: [] });
+      const input = screen.getByRole("combobox");
+      fireEvent.focus(input);
+      expect(input.getAttribute("aria-expanded")).toBe("false");
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+  });
 });

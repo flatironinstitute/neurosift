@@ -6,6 +6,7 @@ import {
   filterTree,
   findDataset,
   groupMeta,
+  inlineText,
   itemBytes,
   treeNodes,
   valueText,
@@ -86,5 +87,39 @@ describe("hdf5Tree", () => {
     expect(valueText(new Float64Array([1, 2.5]))).toBe("1, 2.5");
     expect(valueText(BigInt(3))).toBe("3");
     expect(valueText({ a: BigInt(1) })).toBe('{"a":"1"}');
+  });
+});
+
+describe("short values", () => {
+  it("shows a reference as its path", () => {
+    const ref = {
+      _REFERENCE: {
+        object_id: "abc",
+        path: "/general/extracellular_ephys/electrodes",
+        source: ".",
+      },
+    };
+    expect(valueText(ref)).toBe("/general/extracellular_ephys/electrodes");
+    expect(valueText([ref, ref])).toBe(
+      "/general/extracellular_ephys/electrodes, /general/extracellular_ephys/electrodes",
+    );
+  });
+
+  it("cuts a long inline value at 40 characters", () => {
+    expect(inlineText("1.0")).toBe("1.0");
+    const text = inlineText("x".repeat(60));
+    expect(text).toHaveLength(40);
+    expect(text.endsWith("…")).toBe(true);
+  });
+
+  it("shows a read value in place of type and shape", () => {
+    const groups: GroupMap = {
+      "/": group("/", [], ["formatVersion"]),
+    };
+    const [node] = treeNodes(groups, "/", { "/formatVersion": "1.0" });
+    expect(node.size).toBe("1.0");
+    expect(treeNodes(groups, "/")[0].size).toBe(
+      datasetMeta(groups["/"].datasets[0]),
+    );
   });
 });

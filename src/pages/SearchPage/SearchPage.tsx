@@ -17,6 +17,11 @@ import type { Archive, Order } from "./catalogFeed";
 import { useCatalog, useTypesIndex, type Mode } from "./useCatalog";
 import useRegisterSearchAI from "./useRegisterSearchAI";
 import { metaLine, n, plural } from "./metaLine";
+import {
+  FROM_KEYWORDS,
+  KEYWORDS_ONLY,
+  fallsBackToMeaning,
+} from "./meaningFallback";
 import "./SearchPage.css";
 
 type Props = {
@@ -59,6 +64,9 @@ const fromParam = (value: string | null) =>
   );
 
 /** One search across DANDI, OpenNeuro and EMBER, with the filters and modes they share. */
+/** Enough loading rows to fill a tall window; the page clips the rest while they show. */
+const FILL_ROWS = 60;
+
 const SearchPage: FunctionComponent<Props> = ({ archive }) => {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
@@ -101,21 +109,57 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
   const catalog = useCatalog({ query, archives, mode, types, order }, index);
   useRegisterSearchAI();
 
+  const keywordsOnly = params.get("only") === KEYWORDS_ONLY;
+  const fromKeywords =
+    mode === "semantic" && params.get("from") === FROM_KEYWORDS;
+  const fallBack =
+    catalog.settled &&
+    fallsBackToMeaning({
+      mode,
+      query,
+      loading: catalog.loading,
+      found: catalog.items.length,
+      failed: catalog.failed.length,
+      allArchives: archives.length === ARCHIVES.length,
+      keywordsOnly,
+    });
+  useEffect(() => {
+    if (!fallBack) return;
+    // Replaces the empty keyword page, so Back skips it.
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("mode", "semantic");
+        next.set("from", FROM_KEYWORDS);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [fallBack, setParams]);
+
   const shownArchives: Archive[] = mode === "basic" ? archives : ["DANDI"];
   const total = shownArchives.reduce(
     (sum, a) => sum + (catalog.totals[a] ?? 0),
     0,
   );
+  // While results load, say what is being looked for instead of a count of 0.
+  const loading = catalog.loading;
   const heading =
     mode === "types"
       ? types.length > 0
-        ? `${plural(total, "dataset")} contain ${types.join(" and ")}`
+        ? loading
+          ? `Finding datasets that contain ${types.join(" and ")}…`
+          : `${plural(total, "dataset")} contain ${types.join(" and ")}`
         : "Pick the types a dataset should contain"
       : query
-        ? `${plural(total, "dataset")} for “${query}”`
+        ? loading
+          ? `Searching for “${query}”…`
+          : `${plural(total, "dataset")} for “${query}”`
         : mode === "semantic"
           ? "Describe what you’re looking for"
-          : `${plural(total, "dataset")}`;
+          : loading
+            ? "Loading datasets…"
+            : `${plural(total, "dataset")}`;
   const filtersOn =
     (mode === "basic" ? ARCHIVES.length - archives.length : 0) + types.length;
   const single =
@@ -131,7 +175,7 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
         source={
           mode === "basic"
             ? undefined
-            : "Search by meaning and Contains search DANDI only"
+            : "Meaning and Neurodata types search DANDI only"
         }
         options={ARCHIVES.map((a) => ({
           value: a,
@@ -154,7 +198,7 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
       />
       {mode === "types" && (
         <MultiSelect
-          label="Contains · DANDI"
+          label="Neurodata types · DANDI"
           helper={
             indexFailed
               ? "The types index didn’t load."
@@ -187,16 +231,39 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
       <SearchRow
         query={draft}
         onQueryChange={setDraft}
-        onSearch={(q) => update({ q: q.trim() || undefined })}
+        onSearch={(q) =>
+          update({ q: q.trim() || undefined, from: undefined, only: undefined })
+        }
         mode={mode}
-        onModeChange={(m) => update({ mode: m === "basic" ? undefined : m })}
+        onModeChange={(m) =>
+          update({
+            mode: m === "basic" ? undefined : m,
+            from: undefined,
+            only: m === "basic" ? KEYWORDS_ONLY : undefined,
+          })
+        }
         total={catalog.loading ? undefined : plural(total, "dataset")}
         loading={catalog.loading}
       />
-      {mode !== "basic" && (
+      {fromKeywords ? (
         <InlineMessage status="info">
-          Searching DANDI only. OpenNeuro and EMBER are hidden.
+          {`No datasets match “${query}” as keywords, so these are the Dandisets closest in meaning. Meaning searches DANDI only. `}
+          <button
+            type="button"
+            className="catalog-retry"
+            onClick={() =>
+              update({ mode: undefined, from: undefined, only: KEYWORDS_ONLY })
+            }
+          >
+            Search keywords only
+          </button>
         </InlineMessage>
+      ) : (
+        mode !== "basic" && (
+          <InlineMessage status="info">
+            Searching DANDI only. OpenNeuro and EMBER are hidden.
+          </InlineMessage>
+        )
       )}
       <div className="catalog-layout">
         <aside className="catalog-aside" aria-label="Filters">
@@ -233,12 +300,12 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
           )}
           {catalog.semanticError && (
             <InlineMessage status="error">
-              Search by meaning is unavailable right now, often because of API
-              quota limits. Try Basic search.
+              Searching by meaning is unavailable right now, often because of
+              API quota limits. Try Keywords.
             </InlineMessage>
           )}
           {catalog.loading ? (
-            <SkeletonRows rows={6} />
+            <SkeletonRows rows={FILL_ROWS} />
           ) : catalog.items.length === 0 ? (
             query || types.length > 0 ? (
               <EmptyState
@@ -254,8 +321,8 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
                 }
               >
                 {mode === "basic"
-                  ? "Check the spelling, try Semantic search, or clear the filters."
-                  : "Try fewer words or types, or Basic search."}
+                  ? "Check the spelling, try Meaning, or clear the filters."
+                  : "Try fewer words or types, or Keywords."}
               </EmptyState>
             ) : null
           ) : (

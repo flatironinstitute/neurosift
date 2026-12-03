@@ -1,10 +1,18 @@
 import ScrollY from "@components/ScrollY";
-import { ProvideTimeseriesSelection } from "@shared/context-timeseries-selection-2/ProvideTimeseriesSelection";
-import React from "react";
+import {
+  ShareSettingsPrefix,
+  ShareSettingsProvider,
+} from "@shared/shareLink/ShareSettingsProvider";
+import { objectPrefixes } from "@shared/shareLink/linkSettings";
+import {
+  createPlaybackSlots,
+  PlaybackSlotContext,
+  ProvideTimeseriesSelection,
+} from "@shared/context-timeseries-selection-2";
+import React, { useMemo, useState } from "react";
 import NwbObjectView from "../NwbObjectView";
 import { NwbObjectViewPlugin } from "../plugins/pluginInterface";
 import TabToolbar, { TOOLBAR_HEIGHT } from "../TabToolbar";
-import ObjectHeaderBar from "./ObjectHeaderBar";
 import { ObjectType } from "../Types";
 
 interface MultiTabViewProps {
@@ -34,50 +42,64 @@ const MultiTabView: React.FC<MultiTabViewProps> = ({
   secondaryPathsList,
   onOpenObjectInNewTab,
 }) => {
+  const prefixes = objectPrefixes(
+    paths,
+    plugins.map((p) => p?.name),
+  );
+  const [slots] = useState(createPlaybackSlots);
+  const places = useMemo(
+    () => paths.map((_, order) => ({ slots, order })),
+    [slots, paths],
+  );
   return (
-    <ProvideTimeseriesSelection>
-      <div>
-        <TabToolbar
-          tabId={tabId}
-          nwbUrl={nwbUrl}
-          type="Combined view"
-          path={`${paths.length} objects: ${paths.join(", ")}`}
-        />
-        <ScrollY
-          width={width - 20}
-          height={height - TOOLBAR_HEIGHT}
-          top={TOOLBAR_HEIGHT}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              padding: 0,
-            }}
+    <ShareSettingsProvider tab={tabId}>
+      <ProvideTimeseriesSelection>
+        <div>
+          <TabToolbar
+            tabId={tabId}
+            nwbUrl={nwbUrl}
+            type="Combined view"
+            path={`${paths.length} objects: ${paths.join(", ")}`}
+          />
+          <ScrollY
+            width={width - 20}
+            height={height - TOOLBAR_HEIGHT}
+            top={TOOLBAR_HEIGHT}
           >
-            {paths.map((path, index) => (
-              <div
-                key={plugins[index] ? plugins[index].name + ":" + path : path}
-                style={{ marginBottom: 8 }}
-              >
-                <ObjectHeaderBar path={path} />
-                <NwbObjectView
-                  nwbUrl={nwbUrl}
-                  path={path}
-                  objectType={objectTypes[index]}
-                  onOpenObjectInNewTab={onOpenObjectInNewTab}
-                  width={width - 40} // leave space for the scrollbar
-                  height={undefined}
-                  inMultiView={true}
-                  plugin={plugins[index]}
-                  secondaryPaths={secondaryPathsList[index]}
-                />
-              </div>
-            ))}
-          </div>
-        </ScrollY>
-      </div>
-    </ProvideTimeseriesSelection>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                padding: 0,
+              }}
+            >
+              {paths.map((path, index) => (
+                <div
+                  key={plugins[index] ? plugins[index].name + ":" + path : path}
+                  style={{ marginBottom: 8 }}
+                >
+                  <ShareSettingsPrefix prefix={prefixes[index]}>
+                    <PlaybackSlotContext.Provider value={places[index]}>
+                      <NwbObjectView
+                        nwbUrl={nwbUrl}
+                        path={path}
+                        objectType={objectTypes[index]}
+                        onOpenObjectInNewTab={onOpenObjectInNewTab}
+                        width={width - 40} // leave space for the scrollbar
+                        height={undefined}
+                        inMultiView={true}
+                        plugin={plugins[index]}
+                        secondaryPaths={secondaryPathsList[index]}
+                      />
+                    </PlaybackSlotContext.Provider>
+                  </ShareSettingsPrefix>
+                </div>
+              ))}
+            </div>
+          </ScrollY>
+        </div>
+      </ProvideTimeseriesSelection>
+    </ShareSettingsProvider>
   );
 };
 

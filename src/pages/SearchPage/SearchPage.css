@@ -9,6 +9,11 @@
   overflow-y: auto;
 }
 
+/* Loading rows run to the bottom of the window; there is nothing to scroll to yet. */
+.catalog-page:has(.ns-skeleton) {
+  overflow-y: hidden;
+}
+
 .catalog-layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);

@@ -36,6 +36,19 @@
   inline-size: auto;
 }
 
+/* With a wordmark, the mark and lettering keep their drawn sizes. */
+.ns-app-bar-home--wordmark .ns-app-bar-logo {
+  block-size: auto;
+}
+
+.ns-app-bar-home--wordmark .ns-app-bar-logo > * {
+  block-size: auto;
+}
+
+.ns-app-bar-wordmark {
+  display: flex;
+}
+
 .ns-app-bar-name {
   font: var(--type-h4);
   letter-spacing: var(--type-h4-letter-spacing);
@@ -46,6 +59,12 @@
   flex-wrap: wrap;
   gap: var(--space-1);
   align-items: center;
+}
+
+/* 8px from the edge to the icon or text, as an icon-only action has (its border included),
+   so every action sits the same distance apart. */
+.ns-app-bar-actions .ns-button {
+  padding-inline: calc(var(--space-2) - var(--border-width-1));
 }
 
 .ns-app-bar-actions .ns-button:has(.ns-visually-hidden) {
@@ -164,4 +183,14 @@
   color: var(--text-default);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Several paths: a 24px target, and focus shows the full list in a tooltip. */
+.ns-object-path-path[tabindex] {
+  padding-block: var(--space-1);
+}
+
+.ns-object-path-path:focus-visible {
+  outline: var(--border-width-2) solid var(--border-focus);
+  outline-offset: calc(-1 * var(--border-width-2));
 }

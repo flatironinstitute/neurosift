@@ -74,6 +74,37 @@
     var(--space-3) center / 40% var(--space-3) no-repeat;
 }
 
+/* A soft band sweeps across each row, 1.6 s. Under reduced motion the rows stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  .ns-skeleton-row {
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--surface-panel) 80%, transparent),
+        transparent
+      ),
+      linear-gradient(var(--surface-row-hover), var(--surface-row-hover));
+    background-size:
+      40% 100%,
+      40% var(--space-3);
+    background-position:
+      -70% 0,
+      var(--space-3) center;
+    background-repeat: no-repeat;
+    animation: ns-skeleton-sweep 1.6s ease-in-out infinite;
+  }
+}
+
+/* From fully off the left edge to fully off the right (the band is 40% wide). */
+@keyframes ns-skeleton-sweep {
+  to {
+    background-position:
+      170% 0,
+      var(--space-3) center;
+  }
+}
+
 @media (forced-colors: active) {
   .ns-progress-bar {
     border: 1px solid CanvasText;

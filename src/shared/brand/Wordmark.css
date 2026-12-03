@@ -1,0 +1,26 @@
+:root {
+  /* The lowercase letters' center sits this share of the wordmark's height below its box center; the mark drops by it. */
+  --wordmark-letters-drop: 0.1315;
+}
+
+.wordmark {
+  display: flex;
+}
+
+.wordmark--lg {
+  --wordmark: url("../../assets/logo/wordmark.svg");
+}
+
+.wordmark--sm {
+  --wordmark: url("../../assets/logo/wordmark-sm.svg");
+}
+
+/* The drawn letters are near black, so dark themes fill the same shape with the text color. */
+:root:is([data-theme="dark"], [data-theme="high-contrast"]) .wordmark {
+  background: var(--text-default);
+  mask: var(--wordmark) no-repeat center / contain;
+}
+
+:root:is([data-theme="dark"], [data-theme="high-contrast"]) .wordmark > img {
+  visibility: hidden;
+}

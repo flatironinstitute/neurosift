@@ -1,6 +1,7 @@
 import type { TimeWindowValue } from "@ui";
 import {
   PlaybackOwnerContext,
+  PlaybackSlotContext,
   useTimeseriesSelection,
 } from "@shared/context-timeseries-selection-2";
 import {
@@ -13,6 +14,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import {
+  useLinkedSettings,
+  useShareSettings,
+} from "@shared/shareLink/useShareSettings";
+import { parseNumber } from "@shared/shareLink/linkSettings";
 import {
   advanceWindow,
   isPlaybackKey,
@@ -66,12 +72,32 @@ export function usePlaybackOwner(playing: boolean): string | undefined {
   return holder !== undefined && holder !== id ? PLAYING_ELSEWHERE : undefined;
 }
 
+/** False when another view higher in the same combined tab shows Play. */
+export function usePlaybackSlot(wanted: boolean): boolean {
+  const slot = useContext(PlaybackSlotContext);
+  const id = useId();
+  const first = useSyncExternalStore(slot?.slots.subscribe ?? noSubscribe, () =>
+    slot?.slots.first(),
+  );
+  useEffect(() => {
+    if (slot && wanted) return slot.slots.register(id, slot.order);
+  }, [slot, wanted, id]);
+  return wanted && (!slot || first === id);
+}
+
 /** Calls `advance` each animation frame with the seconds of recording due; it returns false at the end. */
 export function usePlaybackClock(
   advance: (seconds: number) => boolean,
 ): PlaybackClock {
   const [playing, setPlayingState] = useState(false);
-  const [speed, setSpeed] = useState("1");
+  const linked = useLinkedSettings();
+  const [speed, setSpeed] = useState(() => {
+    const value = parseNumber(linked.get("speed"));
+    return value && value > 0 && value <= 8 ? String(value) : "1";
+  });
+  useShareSettings([
+    { key: "speed", value: speed, default: "1", label: "speed" },
+  ]);
   const disabledReason = usePlaybackOwner(playing);
   const setPlaying = useCallback(
     (next: boolean) => {

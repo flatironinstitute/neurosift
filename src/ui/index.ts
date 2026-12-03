@@ -6,10 +6,12 @@ export { IconButton } from "./IconButton/IconButton";
 export { Spinner } from "./Spinner/Spinner";
 export { Checkbox } from "./Checkbox/Checkbox";
 export { SearchField } from "./SearchField/SearchField";
+export type { SearchSuggestion } from "./SearchField/SearchField";
 export { TextInput } from "./TextInput/TextInput";
 export { TextArea } from "./TextArea/TextArea";
+export { MessageBox } from "./MessageBox/MessageBox";
 export { Menu } from "./Menu/Menu";
-export type { MenuItem } from "./Menu/Menu";
+export type { MenuGroup, MenuItem } from "./Menu/Menu";
 export { Select } from "./Select/Select";
 export type { SelectOption } from "./Select/Select";
 export { Toggletip } from "./Toggletip/Toggletip";
@@ -31,14 +33,20 @@ export { ChannelWindow } from "./TimeControls/ChannelWindow";
 export type { ChannelRange } from "./TimeControls/ChannelWindow";
 export { TimeOverview } from "./TimeControls/TimeOverview";
 export { Playback } from "./TimeControls/Playback";
-export { timeKey, formatSeconds } from "./TimeControls/timeMath";
+export { timeKey, formatSeconds, clampWindow } from "./TimeControls/timeMath";
 export type { Session, TimeWindowValue } from "./TimeControls/timeMath";
 
 export { Slider } from "./Slider/Slider";
 export { RangeSlider } from "./Slider/RangeSlider";
 
 export { DataTable } from "./Table/DataTable";
-export type { Column, Sort, SortDirection } from "./Table/DataTable";
+export type {
+  Cell,
+  Column,
+  ListCell,
+  Sort,
+  SortDirection,
+} from "./Table/DataTable";
 export { Tree } from "./Tree/Tree";
 export type { TreeNode } from "./Tree/Tree";
 
@@ -72,6 +80,7 @@ export { EmptyState } from "./EmptyState/EmptyState";
 export { DescriptionList } from "./DescriptionList/DescriptionList";
 export type { Description } from "./DescriptionList/DescriptionList";
 export { SettingPair, TooMuchData, ViewPanel } from "./ViewPanel/ViewPanel";
+export { PlotThemeSwitch } from "./PlotThemeSwitch/PlotThemeSwitch";
 
 export { OverviewPanel } from "./OverviewPanel/OverviewPanel";
 export { StatusBar } from "./StatusBar/StatusBar";
