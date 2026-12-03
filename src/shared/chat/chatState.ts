@@ -3,9 +3,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 /** The link parameter that keeps the Chat panel open: ?chat=open. */
 export const CHAT_PARAM = "chat";
 
-/** --layout-panel-wide in pixels, for the layouts that size themselves in script. */
-export const CHAT_PANEL_WIDTH = 360;
-
 /** From this window width the panel docks beside the page; narrower, it slides over it. */
 export const CHAT_DOCK_MIN = 1280;
 

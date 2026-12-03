@@ -1536,6 +1536,38 @@ main {
   background: var(--surface-page);
 }
 
+.resize-demo {
+  position: relative;
+  display: flex;
+  block-size: 12rem;
+  border: 1px solid var(--border-subtle);
+}
+
+.resize-demo-page,
+.resize-demo-panel {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  color: var(--text-muted);
+}
+
+.resize-demo-page {
+  flex: 1;
+  background: var(--surface-page);
+}
+
+.resize-demo-panel {
+  flex: none;
+  inline-size: var(--resize-demo-width);
+  background: var(--surface-panel);
+}
+
+.resize-demo-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--resize-demo-width) - var(--space-2) / 2);
+}
+
 .catalog-demo {
   display: grid;
   gap: var(--space-6);

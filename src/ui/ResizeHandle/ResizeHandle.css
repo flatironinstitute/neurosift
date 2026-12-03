@@ -1,0 +1,17 @@
+/* 8px to grab, a 1px border/subtle line down the middle to see; filled with border/strong while dragging. */
+.ns-resize-handle {
+  inline-size: var(--space-2);
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(var(--border-subtle), var(--border-subtle))
+    center / var(--border-width-1) 100% no-repeat;
+}
+
+.ns-resize-handle[data-dragging] {
+  background-color: var(--border-strong);
+}
+
+.ns-resize-handle:focus-visible {
+  outline: var(--border-width-2) solid var(--border-focus);
+  outline-offset: calc(var(--space-0-5) * -1);
+}

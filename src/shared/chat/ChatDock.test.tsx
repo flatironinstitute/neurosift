@@ -14,6 +14,7 @@ import { chatEmbedSrc, linkFolder, useChatOpen } from "./chatState";
 afterEach(() => {
   cleanup();
   sessionStorage.clear();
+  localStorage.clear();
 });
 
 // jsdom has no modal dialogs or popovers; these stand in for them, as in Dialog.test.
@@ -185,6 +186,41 @@ describe("ChatDock", () => {
       (screen.getByRole("button", { name: "New chat" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
+  });
+});
+
+describe("Resizing Sift AI", () => {
+  const handle = () =>
+    screen.getByRole("separator", { name: "Resize Sift AI" });
+
+  it("widens with the keyboard, narrowing the page, and remembers the width", () => {
+    const { widths } = setup("?chat=open");
+    expect(handle().getAttribute("aria-valuenow")).toBe("360");
+    // 1440px less the 320px the page keeps by default.
+    expect(handle().getAttribute("aria-valuemax")).toBe("1120");
+    fireEvent.keyDown(handle(), { key: "ArrowLeft" });
+    expect(handle().getAttribute("aria-valuenow")).toBe("376");
+    expect(widths[widths.length - 1]).toBe(1440 - 376);
+    expect(localStorage.getItem("neurosift-sift-ai-width")).toBe("376");
+    cleanup();
+    setup("?chat=open");
+    expect(handle().getAttribute("aria-valuenow")).toBe("376");
+  });
+
+  it("goes back to 360px on double-click", () => {
+    localStorage.setItem("neurosift-sift-ai-width", "560");
+    const { widths } = setup("?chat=open");
+    expect(widths[widths.length - 1]).toBe(1440 - 560);
+    fireEvent.doubleClick(handle());
+    expect(handle().getAttribute("aria-valuenow")).toBe("360");
+    expect(localStorage.getItem("neurosift-sift-ai-width")).toBe("360");
+  });
+
+  it("slides over narrow windows at 360px, with no handle", () => {
+    localStorage.setItem("neurosift-sift-ai-width", "560");
+    const { widths } = setup("?chat=open", 1024);
+    expect(screen.queryByRole("separator")).toBeNull();
+    expect(widths[widths.length - 1]).toBe(1024);
   });
 });
 

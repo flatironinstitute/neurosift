@@ -10,6 +10,7 @@ import { addRecentDataset } from "../util/recentDatasets";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ResponsiveLayout from "@components/ResponsiveLayout";
 import { ChatDock } from "@shared/chat/ChatDock";
+import { PAGE_MIN_WIDTH } from "@shared/chat/chatWidth";
 import KeyRefusedFrame from "./KeyRefusedFrame";
 import DatasetWorkspace from "../common/DatasetWorkspace/DatasetWorkspace";
 import { DatasetFile } from "../common/DatasetWorkspace/plugins/pluginInterface";
@@ -58,6 +59,8 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
 
   // State for NWB files filter
   const [nwbFilesOnly, setNwbFilesOnly] = useState(false);
+  // Sift AI widens only as far as leaves the overview its width and the files list 320px.
+  const [overviewWidth, setOverviewWidth] = useState(0);
 
   // Use lazy loading hook
   const {
@@ -144,6 +147,7 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
           width={width}
           dandisetId={dandisetVersionInfo.dandiset.identifier}
           version={dandisetVersionInfo.version}
+          pageMinWidth={overviewWidth + PAGE_MIN_WIDTH}
         >
           {(pageWidth) => (
             <ResponsiveLayout
@@ -151,6 +155,7 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
               height={pageHeight}
               initialSplitterPosition={initialSplitterPosition}
               mobileBreakpoint={768}
+              onLeftWidthChange={setOverviewWidth}
             >
               <DandisetOverview
                 width={0}

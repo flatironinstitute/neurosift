@@ -5,6 +5,7 @@ import DocSection from "../../components/DocSection.astro";
 import DocTable from "../../components/DocTable.astro";
 import Intro from "../../components/Intro.astro";
 import OverviewDemo from "../../components/OverviewDemo";
+import ResizeDemo from "../../components/ResizeDemo";
 import DocsLayout from "../../layouts/DocsLayout.astro";
 import { withBase } from "../../navigation";
 
@@ -16,6 +17,27 @@ const SPECS = [
   ["Rail", "24px wide, layout/target-min · one Show overview button"],
   ["Smaller screens", "At 768px and below, the same content opens in a Drawer, closed by default"],
 ];
+
+const HANDLE_SPECS = [
+  ["Size", "8px to grab, space/2 · a 1px border/subtle line down the middle · the resize pointer"],
+  ["Dragging", "Fills with border/strong"],
+  ["Focus", "2px border/focus ring, inset 2px"],
+  ["Keyboard", "← and → move the line 16px · Home and End jump to the narrowest and widest"],
+  ["Double-click", "Puts the panel back to its default width"],
+  ["Role", "A vertical separator named for the panel, such as Resize Sift AI; its value is the panel’s width"],
+];
+
+const handleCode = `import { ResizeHandle } from "@ui";
+
+<ResizeHandle
+  label="Resize Sift AI"
+  value={width}
+  min={360}
+  max={maxWidth}
+  side="after"
+  onChange={setWidth}
+  onReset={() => setWidth(360)}
+/>`;
 
 const code = `import { OverviewPanel } from "@ui";
 
@@ -53,5 +75,14 @@ const code = `import { OverviewPanel } from "@ui";
 
   <DocSection title="In code" lead="Import from @ui. The panel is controlled: the file viewer holds its width and whether it’s collapsed.">
     <CodeSample label="Overview panel" code={code} />
+  </DocSection>
+
+  <DocSection title="Resize handle" lead="The line between the Dandiset page’s overview and its files, and on Sift AI’s left edge. Drag it, or focus it and use the arrow keys, Home and End; double-click it to reset.">
+    <ResizeDemo client:visible />
+    <DocTable caption="Resize handle specs" columns={["Property", "Value"]}>
+      <DocRows rows={HANDLE_SPECS} />
+    </DocTable>
+    <p class="doc-note">Sift AI opens at 360px and widens until the files list beside it is 320px. This browser remembers its width. Below 1,280px it slides over the page at 360px, with no handle. On Sift AI the panel’s own border is the line to see.</p>
+    <CodeSample label="Resize handle" code={handleCode} />
   </DocSection>
 </DocsLayout>
