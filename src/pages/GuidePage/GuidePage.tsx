@@ -42,7 +42,6 @@ export default function GuidePage() {
           <Topic title="Exploring DANDI Archive">
             <Steps>
               <li>Search from Home, or open Browse DANDI datasets</li>
-              <li>Browse available datasets or use the search functionality</li>
               <li>Select a Dandiset to view its details and files</li>
               <li>Click on any NWB file to visualize its contents</li>
             </Steps>
@@ -56,8 +55,7 @@ export default function GuidePage() {
               <li>
                 Search from Home. One search covers DANDI, EMBER and OpenNeuro
               </li>
-              <li>Browse available datasets or use the search functionality</li>
-              <li>Select a EMBER Dandiset to view its details and files</li>
+              <li>Select an EMBER Dandiset to view its details and files</li>
               <li>Click on any NWB file to visualize its contents</li>
             </Steps>
           </Topic>
@@ -84,16 +82,14 @@ export default function GuidePage() {
               <li>
                 Use the URL format:{" "}
                 <InlineCode>
-                  https://neurosift2.vercel.app/nwb?url=YOUR_FILE_URL
+                  https://neurosift.app/nwb?url=YOUR_FILE_URL
                 </InlineCode>
               </li>
             </Steps>
             <p>
               You may run into CORS issues if the server hosting the file does
               not allow cross-origin requests. In that case, you must give{" "}
-              <a href="https://neurosift2.vercel.app">
-                https://neurosift2.vercel.app
-              </a>{" "}
+              <a href="https://neurosift.app">https://neurosift.app</a>{" "}
               permission to issue GET and HEAD requests to your server.
             </p>
           </Topic>

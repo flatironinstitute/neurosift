@@ -53,8 +53,6 @@ describe("GuidePage", () => {
     const links: [string, string][] = [
       ["DANDI Archive", "https://dandiarchive.org/"],
       ["OpenNeuro", "https://openneuro.org/"],
-      ["https://neurosift.app", "https://neurosift.app"],
-      ["https://neurosift2.vercel.app", "https://neurosift2.vercel.app"],
       [
         "GitHub issue tracker",
         "https://github.com/flatironinstitute/neurosift/issues",
@@ -64,6 +62,12 @@ describe("GuidePage", () => {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(
         href,
       );
+    // The stable version, and the address file hosts allow for CORS.
+    expect(
+      screen
+        .getAllByRole("link", { name: "https://neurosift.app" })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["https://neurosift.app", "https://neurosift.app"]);
   });
 
   it("shows the commands as copyable shell code and the URL format as inline code", () => {
@@ -80,8 +84,7 @@ describe("GuidePage", () => {
       "neurosift view-nwb /path/to/file.nwb",
     ]);
     expect(
-      screen.getByText("https://neurosift2.vercel.app/nwb?url=YOUR_FILE_URL")
-        .tagName,
+      screen.getByText("https://neurosift.app/nwb?url=YOUR_FILE_URL").tagName,
     ).toBe("CODE");
   });
 });
