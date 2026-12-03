@@ -68,9 +68,12 @@
   overflow: hidden;
 }
 
+/* flex-basis auto, not 0: Safari 26 sizes the dialog from the basis and
+   squashes the body to a sliver. The body still shrinks and scrolls at the
+   height cap. */
 .ns-dialog-body {
   display: grid;
-  flex: 1;
+  flex: 1 1 auto;
   gap: var(--space-3);
   align-content: start;
   padding: var(--space-4);
