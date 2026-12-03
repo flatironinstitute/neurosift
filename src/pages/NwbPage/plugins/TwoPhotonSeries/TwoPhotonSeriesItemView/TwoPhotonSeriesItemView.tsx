@@ -5,6 +5,8 @@ import {
   steppedFrameIndex,
 } from "./frameStepping";
 import { FrameBlocks } from "./frameBlocks";
+import { frameSize } from "./frameSize";
+import { useElementSize } from "../../../useElementSize";
 import {
   IconButton,
   ImageZoom,
@@ -15,7 +17,7 @@ import {
   ViewPanel,
   type ImageZoomValue,
 } from "@ui";
-import { TIME_VIEW_CHROME, TIME_VIEW_INSET } from "../../common/TimeView";
+import { TIME_VIEW_INSET } from "../../common/TimeView";
 import { framesDue } from "../../common/playback";
 import { onSpace, usePlaybackClock } from "../../common/usePlayback";
 import "../../common/TimeView.css";
@@ -27,7 +29,15 @@ import TimeseriesSelectionBar, {
   timeSelectionBarHeight,
 } from "@shared/TimeseriesSelectionBar/TimeseriesSelectionBar";
 import { useTimeseriesTimestampsClient } from "@shared/TimeseriesTimestampsClient/TimeseriesTimestampsClient";
-import { FunctionComponent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FunctionComponent,
+  RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import PlaneTransformSelector from "../../ImageSegmentation/ImageSegmentationItemView/PlaneTransformSelector";
 import {
   defaultPlaneTransform,
@@ -57,7 +67,6 @@ type ImageData = {
 
 export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
   width,
-  height,
   nwbUrl,
   path,
   rgb,
@@ -314,8 +323,17 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
   ]
     .filter(Boolean)
     .join(" · ");
-  const plotHeight = height - timeSelectionBarHeight - TIME_VIEW_CHROME;
-  const imageSize = Math.max(Math.min(plotHeight, width / 2), 200);
+  const [row, rowSize] = useElementSize<HTMLDivElement>();
+  const [side, sideSize] = useElementSize<HTMLDivElement>();
+  const maxHeight = useFrameMaxHeight(row, rowSize.width);
+  const view = frameSize({
+    rowWidth: rowSize.width || width - TIME_VIEW_INSET,
+    sideWidth:
+      showOrientationControls !== false ? sideSize.width + FRAME_GAP : 0,
+    maxHeight,
+    imageWidth: currentImage?.width ?? frameW ?? 0,
+    imageHeight: currentImage?.height ?? frameH ?? 0,
+  });
 
   return (
     <ViewPanel
@@ -394,7 +412,7 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
         </div>
       }
     >
-      <div className="imaging-frame">
+      <div ref={row} className="imaging-frame">
         {currentImage ? (
           <ImageZoom
             label={`${path.split("/").pop() || path}. Space plays and pauses`}
@@ -402,8 +420,8 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
             height={currentImage.height}
             value={zoom}
             onChange={setZoom}
-            viewWidth={imageSize}
-            viewHeight={imageSize}
+            viewWidth={view.width}
+            viewHeight={view.height + ZOOM_TOOLBAR}
             onKeyDown={onSpace(() => play(!playing))}
           >
             <ImageDataView
@@ -420,15 +438,68 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
           />
         )}
         {showOrientationControls !== false && (
-          <PlaneTransformSelector
-            planeTransform={planeTransform}
-            setPlaneTransform={setPlaneTransform}
-          />
+          <div ref={side}>
+            <PlaneTransformSelector
+              planeTransform={planeTransform}
+              setPlaneTransform={setPlaneTransform}
+            />
+          </div>
         )}
       </div>
     </ViewPanel>
   );
 };
+
+/** The gap between the frame and Orientation: space/5. */
+const FRAME_GAP = 20;
+/** The zoom buttons above the frame and the space/2 gap below them. */
+const ZOOM_TOOLBAR = 42;
+/** Space kept between the frame and the bottom of the column. */
+const FRAME_BOTTOM = 20;
+/**
+ * The least share of the column the frame takes when it starts low, as in a
+ * combined view: small enough to see whole once scrolled to.
+ */
+const MIN_COLUMN_SHARE = 0.85;
+
+/**
+ * Height the frame may take. The views sit in a scrolling column and are given
+ * estimated heights, so measure instead: reach the bottom of the column from
+ * where the frame starts, and take at least 85% of the column when it starts low.
+ */
+function useFrameMaxHeight(
+  row: RefObject<HTMLDivElement | null>,
+  rowWidth: number,
+) {
+  const [windowHeight, setWindowHeight] = useState(window.innerHeight);
+  useEffect(() => {
+    const onResize = () => setWindowHeight(window.innerHeight);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const [room, setRoom] = useState({ column: windowHeight, below: 0 });
+  // Controls wrap with the width, which moves the frame down.
+  useLayoutEffect(() => {
+    const element = row.current;
+    if (!element) return;
+    const column = scrollColumn(element);
+    const columnTop = column ? column.getBoundingClientRect().top : 0;
+    const height = column ? column.clientHeight : window.innerHeight;
+    const scrolled = column ? column.scrollTop : window.scrollY;
+    const top = element.getBoundingClientRect().top - columnTop + scrolled;
+    setRoom({ column: height, below: height - top - FRAME_BOTTOM });
+  }, [row, rowWidth, windowHeight]);
+  return Math.max(room.below, room.column * MIN_COLUMN_SHARE) - ZOOM_TOOLBAR;
+}
+
+/** The nearest scrolling ancestor; undefined when the page itself scrolls. */
+function scrollColumn(element: HTMLElement) {
+  for (let e = element.parentElement; e; e = e.parentElement) {
+    const { overflowY } = getComputedStyle(e);
+    if (overflowY === "auto" || overflowY === "scroll") return e;
+  }
+  return undefined;
+}
 
 type ImageDataViewProps = {
   imageData: ImageData;
