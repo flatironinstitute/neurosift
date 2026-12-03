@@ -1565,7 +1565,7 @@ main {
 .resize-demo-handle {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: calc(var(--resize-demo-width) - var(--space-2) / 2);
+  inset-inline-end: calc(var(--resize-demo-width) - var(--space-6) / 2);
 }
 
 .catalog-demo {

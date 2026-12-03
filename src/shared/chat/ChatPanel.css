@@ -54,7 +54,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-end: calc(
-    var(--chat-dock-panel-width, var(--layout-panel-wide)) - var(--space-2) / 2
+    var(--chat-dock-panel-width, var(--layout-panel-wide)) - var(--space-6) / 2
   );
   z-index: 2;
 }

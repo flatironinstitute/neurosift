@@ -16,7 +16,7 @@
   position: absolute;
   inset-block: 0;
   inset-inline-start: calc(
-    var(--horizontal-splitter-position) - var(--space-2) / 2
+    var(--horizontal-splitter-position) - var(--space-6) / 2
   );
   z-index: 1000;
 }
