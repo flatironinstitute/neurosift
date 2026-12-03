@@ -55,7 +55,7 @@ const code = `import { ResultRow, SearchRow, ShowMore } from "@ui";
 
 <DocsLayout title="Catalog" description="Search, filters and result rows for one catalog across DANDI, EMBER and OpenNeuro.">
   <Intro
-    lead="Home and Archive search share one catalog of datasets from DANDI, EMBER and OpenNeuro. These pieces build it: the search row with its three modes, filter groups that say where their values come from, the results head, result rows, Show more, the Recently opened list on Home, and the Prompt list that shares its rows."
+    lead="Home and Archive search share one catalog of datasets from DANDI, EMBER and OpenNeuro. These pieces build it: the search row with its three modes, filter groups that say where their values come from, the results head, result rows, Show more, the Recently opened list, and the Prompt list that shares its rows."
     status="Updated November 11, 2026 · Components · Every example on this page is the component the app imports from @ui"
     rules={[
       { title: "One catalog, three archives", text: "Each result names its archive, so one list can hold all three." },
@@ -68,16 +68,16 @@ const code = `import { ResultRow, SearchRow, ShowMore } from "@ui";
     <CatalogDemo client:visible />
   </DocSection>
 
-  <DocSection title="Recently opened" lead="On Home, the datasets opened in this browser, newest first.">
+  <DocSection title="Recently opened" lead="The datasets opened in this browser, newest first, as links. Home shows them in its search field’s list instead (see Text inputs, Recently opened in the search).">
     <div class="section-demo">
       <RecentlyOpened items={[{ archive: "DANDI", id: "000673", title: "Data for: Control of working memory by phase–amplitude coupling of human hippocampal neurons", href: "#dandiset-000673" }, { archive: "DANDI", id: "000041", title: "Network Homeostasis and State Dynamics of Neocortical Sleep", href: "#dandiset-000041" }]} />
     </div>
-    <p class="doc-note">Each row is a link that opens the dataset. The page shows the “Recently opened” heading; the list carries the same words as its accessible name.</p>
+    <p class="doc-note">Each row is a link that opens the dataset. Rules sit between rows, not under the last one. The page shows the “Recently opened” heading; the list carries the same words as its accessible name.</p>
   </DocSection>
 
   <DocSection title="Prompt list" lead="Rows that do something when chosen, such as Neurosift Chat’s suggested prompts, which send at once. It uses Recently opened’s rows, so the two read as one family. Use Recently opened, or any list of links, when a row goes somewhere; use a Prompt list when a row sends or runs something here.">
     <PromptListDemo client:visible />
-    <p class="doc-note">Each row is a &lt;button type="button"&gt; inside a list item, so Tab reaches every prompt and Enter or Space sends it. The heading belongs to the page, as on Home; the list repeats it as its accessible name.</p>
+    <p class="doc-note">Each row is a &lt;button type="button"&gt; inside a list item, so Tab reaches every prompt and Enter or Space sends it. The heading belongs to the page; the list repeats it as its accessible name.</p>
   </DocSection>
 
   <DocSection title="Prompt list states" lead="The same states as a Recently opened link.">

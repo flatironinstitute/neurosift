@@ -6,6 +6,7 @@ import {
   type InputHTMLAttributes,
   type KeyboardEvent,
 } from "react";
+import { Badge } from "../Badge/Badge";
 import { Icon } from "../Icon/Icon";
 import { IconButton } from "../IconButton/IconButton";
 import { Spinner } from "../Spinner/Spinner";
@@ -19,6 +20,10 @@ export interface SearchSuggestion {
   value: string;
   label: string;
   meta?: string;
+  /** A short code in a fixed column before the label, such as a dataset ID; the label then reads as wrapping text. */
+  code?: string;
+  /** A tag at the row's end, such as an archive. */
+  tag?: string;
 }
 
 interface SearchFieldProps extends Omit<
@@ -36,6 +41,8 @@ interface SearchFieldProps extends Omit<
   suggestions?: SearchSuggestion[];
   /** Names the list of suggestions. */
   suggestionsLabel?: string;
+  /** A heading shown over the list, which also names it. */
+  suggestionsTitle?: string;
   onSuggestion?: (suggestion: SearchSuggestion) => void;
 }
 
@@ -50,11 +57,13 @@ export function SearchField({
   loading = false,
   suggestions,
   suggestionsLabel,
+  suggestionsTitle,
   onSuggestion,
   ...native
 }: SearchFieldProps) {
   const id = useId();
   const listId = `${id}-suggestions`;
+  const titleId = `${id}-suggestions-title`;
   const optionId = (index: number) => `${id}-suggestion-${index}`;
   const input = useRef<HTMLInputElement>(null);
   const [listOpen, setListOpen] = useState(false);
@@ -162,32 +171,68 @@ export function SearchField({
         )
       )}
       {open && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label={suggestionsLabel ?? label}
+        <div
           className="ns-menu-list ns-search-suggestions"
+          // Keeps focus in the field, which closes the list on blur.
+          onMouseDown={(event) => event.preventDefault()}
         >
-          {suggestions.map((suggestion, index) => (
-            <li
-              key={suggestion.value}
-              id={optionId(index)}
-              role="option"
-              aria-selected={index === active}
-              className="ns-menu-item ns-search-suggestion"
-              // Keeps focus in the field, which closes the list on blur.
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => pick(suggestion)}
-            >
-              <span className="ns-search-suggestion-label">
-                {suggestion.label}
-              </span>
-              {suggestion.meta && (
-                <span className="ns-menu-meta">{suggestion.meta}</span>
-              )}
-            </li>
-          ))}
-        </ul>
+          {suggestionsTitle && (
+            <p id={titleId} className="ns-search-suggestions-title">
+              {suggestionsTitle}
+            </p>
+          )}
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={
+              suggestionsTitle ? undefined : (suggestionsLabel ?? label)
+            }
+            aria-labelledby={suggestionsTitle ? titleId : undefined}
+            className="ns-search-suggestion-list"
+          >
+            {suggestions.map((suggestion, index) => (
+              <li
+                key={suggestion.value}
+                id={optionId(index)}
+                role="option"
+                aria-selected={index === active}
+                // A coded row reads its label first, then the code and the tag.
+                aria-label={
+                  suggestion.code
+                    ? [
+                        ...new Set([
+                          suggestion.label,
+                          suggestion.code,
+                          suggestion.tag,
+                        ]),
+                      ]
+                        .filter(Boolean)
+                        .join(", ")
+                    : undefined
+                }
+                className={`ns-menu-item ns-search-suggestion${suggestion.code ? " ns-search-suggestion--coded" : ""}`}
+                onClick={() => pick(suggestion)}
+              >
+                {suggestion.code && (
+                  <span className="ns-search-suggestion-code">
+                    {suggestion.code}
+                  </span>
+                )}
+                <span className="ns-search-suggestion-label">
+                  {suggestion.label}
+                </span>
+                {suggestion.meta && (
+                  <span className="ns-menu-meta">{suggestion.meta}</span>
+                )}
+                {suggestion.tag && (
+                  <span className="ns-search-suggestion-tag">
+                    <Badge status="neutral">{suggestion.tag}</Badge>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </form>
   );

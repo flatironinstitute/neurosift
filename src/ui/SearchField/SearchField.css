@@ -48,8 +48,60 @@
   list-style: none;
 }
 
+.ns-search-suggestion-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ns-search-suggestions-title {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font: var(--type-label);
+  color: var(--text-default);
+}
+
 .ns-search-suggestion {
   box-sizing: border-box;
+}
+
+/* On the home page's field, the list takes the field's quiet edge and glow. */
+.ns-search--xl .ns-search-suggestions {
+  border-color: var(--border-subtle);
+  box-shadow: var(--ns-field-glow);
+}
+
+/* On the home page's field, the list's text starts under the search icon. */
+.ns-search--xl :is(.ns-search-suggestions-title, .ns-search-suggestion) {
+  padding-inline: var(--space-5);
+}
+
+/* A coded row: the code in a fixed column so labels line up, the label wraps, rules sit between rows. */
+.ns-search-suggestion--coded {
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  white-space: normal;
+}
+
+.ns-search-suggestion--coded:not(:last-child) {
+  border-block-end: var(--border-width-1) solid var(--border-subtle);
+}
+
+.ns-search-suggestion-code {
+  flex: none;
+  inline-size: 8ch;
+  font: var(--type-code-sm);
+}
+
+.ns-search-suggestion--coded .ns-search-suggestion-label {
+  flex: 1;
+  min-inline-size: 0;
+  font: var(--type-body-sm);
+}
+
+.ns-search-suggestion-tag {
+  flex: none;
+  margin-inline-start: auto;
 }
 
 .ns-search-suggestion[aria-selected="true"] {

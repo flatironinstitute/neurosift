@@ -1,5 +1,5 @@
-import { Button, RecentlyOpened, SearchField, TextInput } from "@ui";
-import { FunctionComponent, useEffect, useRef, useState } from "react";
+import { Button, SearchField, TextInput, type SearchSuggestion } from "@ui";
+import { FunctionComponent, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AIRegisteredComponent, useAIComponentRegistry } from "../../AIContext";
 import buildInfo from "../../build-info.json";
@@ -67,6 +67,21 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
   const count = useDatasetCount();
   const recent = useRecent();
   const [query, setQuery] = useState("");
+  // Recently opened waits in the empty field's list, so the page never shifts when it loads.
+  const recentSuggestions = useMemo<SearchSuggestion[] | undefined>(
+    () =>
+      recent.length === 0
+        ? undefined
+        : query
+          ? []
+          : recent.map((r) => ({
+              value: `/${PATHS[r.archive]}/${r.id}`,
+              label: r.title || r.id,
+              code: r.id,
+              tag: r.archive,
+            })),
+    [recent, query],
+  );
   const [linkOpen, setLinkOpen] = useState(false);
   const linkToggle = useRef<HTMLButtonElement>(null);
   const linkForm = useRef<HTMLFormElement>(null);
@@ -125,6 +140,9 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
             value={query}
             onChange={setQuery}
             onSearch={search}
+            suggestions={recentSuggestions}
+            suggestionsTitle="Recently opened"
+            onSuggestion={({ value }) => navigate(value)}
           />
         </div>
         <p className="home-links">
@@ -181,21 +199,6 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
               Cancel
             </Button>
           </form>
-        )}
-        {recent.length > 0 && (
-          <section className="home-recent" aria-labelledby="home-recent-title">
-            <h2 id="home-recent-title" className="home-recent-title">
-              Recently opened
-            </h2>
-            <RecentlyOpened
-              items={recent.map((r) => ({
-                archive: r.archive,
-                id: r.id,
-                title: r.title || r.id,
-                href: `${base}${PATHS[r.archive]}/${r.id}`,
-              }))}
-            />
-          </section>
         )}
       </main>
       <footer className="home-footer">

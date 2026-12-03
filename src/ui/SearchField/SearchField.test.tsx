@@ -197,6 +197,57 @@ describe("SearchField", () => {
       expect(onChange).toHaveBeenCalledWith("");
     });
 
+    it("shows a title that names the list, and coded rows with a tag", () => {
+      const recent = [
+        {
+          value: "/dandiset/000409",
+          label: "IBL - Brain Wide Map",
+          code: "000409",
+          tag: "DANDI",
+        },
+        {
+          value: "/openneuro-dataset/ds000117",
+          label: "Multisubject, multimodal face processing",
+          code: "ds000117",
+          tag: "OpenNeuro",
+        },
+      ];
+      const onSuggestion = vi.fn();
+      renderWith({
+        suggestions: recent,
+        suggestionsLabel: undefined,
+        suggestionsTitle: "Recently opened",
+        onSuggestion,
+      });
+      fireEvent.focus(screen.getByRole("combobox"));
+      expect(screen.getByText("Recently opened").tagName).toBe("P");
+      screen.getByRole("listbox", { name: "Recently opened" });
+      const options = screen.getAllByRole("option");
+      expect(options[1].getAttribute("aria-label")).toBe(
+        "Multisubject, multimodal face processing, ds000117, OpenNeuro",
+      );
+      expect(options[1].className).toContain("ns-search-suggestion--coded");
+      expect(
+        options[1].querySelector(".ns-search-suggestion-code")?.textContent,
+      ).toBe("ds000117");
+      expect(
+        options[1].querySelector(".ns-search-suggestion-tag")?.textContent,
+      ).toBe("OpenNeuro");
+      fireEvent.click(options[0]);
+      expect(onSuggestion).toHaveBeenCalledWith(recent[0]);
+    });
+
+    it("keeps focus in the field when the title is pressed", () => {
+      renderWith({ suggestionsTitle: "Recently opened" });
+      fireEvent.focus(screen.getByRole("combobox"));
+      const press = new MouseEvent("mousedown", {
+        bubbles: true,
+        cancelable: true,
+      });
+      screen.getByText("Recently opened").dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(true);
+    });
+
     it("doesn't open with nothing to suggest", () => {
       renderWith({ suggestions: [] });
       const input = screen.getByRole("combobox");

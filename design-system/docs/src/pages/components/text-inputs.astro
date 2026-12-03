@@ -1,6 +1,7 @@
 ---
 import ApiKeyDemo from "../../components/ApiKeyDemo";
 import FilterSuggestionsDemo from "../../components/FilterSuggestionsDemo";
+import RecentSuggestionsDemo from "../../components/RecentSuggestionsDemo";
 import MessageBoxDemo from "../../components/MessageBoxDemo";
 import TextAreaDemo from "../../components/TextAreaDemo";
 import Existing from "../../components/Existing.astro";
@@ -175,6 +176,11 @@ const MESSAGE_BOX_PROPS = [
   <DocSection title="Search field with suggestions" lead="Pass suggestions and the field becomes a combobox: while it has focus, a list as wide as the field hangs under it, eight rows tall before it scrolls. The Files filter uses it for the keys a dataset uses, then a key’s values with their file counts. Click into the field, then type ses: to see values.">
     <FilterSuggestionsDemo client:visible />
     <p class="doc-note">↓ and ↑ move through the list and Enter picks; with nothing highlighted, Enter still searches. The first Escape closes the list and the second clears the field. Focus stays in the field, and aria-activedescendant names the highlighted option, so screen readers read it as people move. An empty list doesn’t open.</p>
+  </DocSection>
+
+  <DocSection title="Recently opened in the search" lead="Home’s search lists the datasets opened in this browser while the field is empty and has focus, under a “Recently opened” title. Typing hides the list and the search works as usual, so the page never shifts when the history loads. Click into the field to see it.">
+    <RecentSuggestionsDemo client:visible />
+    <p class="doc-note">A row with a code sets it in a fixed column, so the titles line up, and ends with a tag. Rules sit between rows, not under the last one. The highlight runs the full width of the list, and on the Extra Large field the text starts under the search icon. The title names the listbox, and each option reads its title, then its ID and archive.</p>
   </DocSection>
 
   <DocSection title="Validation messages" lead="Check when people leave the field or submit, never on each keystroke. Messages are full sentences that name what fits.">
