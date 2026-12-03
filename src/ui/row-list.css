@@ -15,6 +15,11 @@
   border-block-end: var(--border-width-1) solid var(--border-subtle);
 }
 
+/* Rules sit between rows; the last row has none under it. */
+.ns-row-list-row:last-child {
+  border-block-end: 0;
+}
+
 /* The inline padding gives the focus ring room; the margin keeps the text on the row's edge. */
 .ns-row-list-action {
   display: flex;

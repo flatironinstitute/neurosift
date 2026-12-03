@@ -109,19 +109,6 @@
   cursor: pointer;
 }
 
-.home-recent {
-  display: grid;
-  gap: var(--space-2);
-  inline-size: min(100%, 690px);
-  margin-block-start: var(--space-12);
-}
-
-.home-recent-title {
-  margin: 0;
-  font: var(--type-label);
-  color: var(--text-default);
-}
-
 .home-footer {
   display: grid;
   justify-items: center;
