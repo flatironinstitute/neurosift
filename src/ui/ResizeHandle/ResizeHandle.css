@@ -1,0 +1,25 @@
+/* 24px to grab (the minimum target size), drawn 8px wide: a 1px border/subtle
+   line down the middle, filled with border/strong while dragging. The grab area
+   reaches 8px into the panel on each side. */
+.ns-resize-handle {
+  --resize-handle-drawn: var(--space-2);
+
+  inline-size: var(--space-6);
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(var(--border-subtle), var(--border-subtle))
+    center / var(--border-width-1) 100% no-repeat;
+}
+
+.ns-resize-handle[data-dragging] {
+  background: linear-gradient(var(--border-strong), var(--border-strong))
+    center / var(--resize-handle-drawn) 100% no-repeat;
+}
+
+.ns-resize-handle:focus-visible {
+  outline: var(--border-width-2) solid var(--border-focus);
+  /* Rings the drawn 8px, inset 2px, not the whole grab area. */
+  outline-offset: calc(
+    (var(--space-6) - var(--resize-handle-drawn)) / -2 - var(--space-0-5)
+  );
+}

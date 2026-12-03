@@ -83,6 +83,8 @@ export { SettingPair, TooMuchData, ViewPanel } from "./ViewPanel/ViewPanel";
 export { PlotThemeSwitch } from "./PlotThemeSwitch/PlotThemeSwitch";
 
 export { OverviewPanel } from "./OverviewPanel/OverviewPanel";
+export { ResizeHandle } from "./ResizeHandle/ResizeHandle";
+export { useCssVars } from "./useCssVars";
 export { StatusBar } from "./StatusBar/StatusBar";
 export { ColorBar, Legend } from "./Legend/Legend";
 export type { LegendItem } from "./Legend/Legend";

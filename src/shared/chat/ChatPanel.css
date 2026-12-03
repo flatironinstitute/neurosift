@@ -38,6 +38,27 @@
 /* The dock's height comes from the page beside it, so the panel stretches to it. */
 .chat-dock .ns-drawer--docked {
   flex: none;
+  box-sizing: border-box;
   block-size: auto;
-  inline-size: var(--layout-panel-wide);
+  inline-size: var(--chat-dock-panel-width, var(--layout-panel-wide));
+}
+
+/* Over the page on narrow windows, Sift AI keeps its default width. */
+.chat-dock .ns-drawer--overlay {
+  box-sizing: border-box;
+  inline-size: min(var(--layout-panel-wide), 100vw);
+}
+
+/* The Resize handle, centered on the docked panel's left edge. The panel's border is the line to see. */
+.chat-dock-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(
+    var(--chat-dock-panel-width, var(--layout-panel-wide)) - var(--space-6) / 2
+  );
+  z-index: 2;
+}
+
+.chat-dock-handle:not([data-dragging]) {
+  background: none;
 }

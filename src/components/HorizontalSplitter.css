@@ -11,13 +11,12 @@
   border-inline-end: var(--border-width-1) solid var(--border-subtle);
 }
 
+/* The Resize handle, centered on the splitter's position. */
 .horizontal-splitter-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(
+    var(--horizontal-splitter-position) - var(--space-6) / 2
+  );
   z-index: 1000;
-  cursor: col-resize;
-  background: linear-gradient(var(--border-subtle), var(--border-subtle))
-    center / var(--border-width-1) 100% no-repeat;
-}
-
-.horizontal-splitter-handle[data-dragging] {
-  background-color: var(--border-strong);
 }

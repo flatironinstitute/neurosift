@@ -1,11 +1,5 @@
-import React, {
-  FunctionComponent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { IconButton } from "@ui";
+import React, { FunctionComponent, useEffect, useState } from "react";
+import { IconButton, ResizeHandle, useCssVars } from "@ui";
 import "./HorizontalSplitter.css";
 
 export interface HorizontalSplitterProps {
@@ -16,10 +10,14 @@ export interface HorizontalSplitterProps {
   /** Whether the left panel is folded to a rail; left out, the splitter keeps it itself. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** Hears where the right panel starts: the left panel's width, or the rail's, and the splitter's. */
+  onLeftWidthChange?: (width: number) => void;
 }
 
 const SPLITTER_WIDTH = 8; // Width of the splitter handle area in pixels
 export const RAIL_WIDTH = 40;
+// The splitter stays at least this far from either edge.
+const EDGE = 100;
 
 const HorizontalSplitter: FunctionComponent<HorizontalSplitterProps> = ({
   width,
@@ -28,54 +26,17 @@ const HorizontalSplitter: FunctionComponent<HorizontalSplitterProps> = ({
   children,
   collapsed: collapsedProp,
   onCollapsedChange,
+  onLeftWidthChange,
 }) => {
   const [splitterPosition, setSplitterPosition] = useState(
     initialSplitterPosition,
   );
-  const [isDragging, setIsDragging] = useState(false);
   const [ownCollapsed, setOwnCollapsed] = useState(false);
   const collapsed = collapsedProp ?? ownCollapsed;
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseDown = useCallback(() => {
-    setIsDragging(true);
-  }, []);
-
-  useEffect(() => {
-    if (!isDragging) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const relativeX = e.clientX - containerRect.left;
-      // Constrain position to reasonable bounds (minimum 100px from either edge)
-      const constrainedPosition = Math.max(
-        100,
-        Math.min(width - 100, relativeX),
-      );
-      setSplitterPosition(constrainedPosition);
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-    };
-
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-
-    // Add a class to the body to prevent text selection during drag
-    document.body.style.userSelect = "none";
-
-    return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-      document.body.style.userSelect = "";
-    };
-  }, [isDragging, width]);
 
   // Ensure splitter stays within bounds if width changes
   useEffect(() => {
-    setSplitterPosition((prev) => Math.max(100, Math.min(width - 100, prev)));
+    setSplitterPosition((prev) => Math.max(EDGE, Math.min(width - EDGE, prev)));
   }, [width]);
 
   const setCollapsed = (next: boolean) => {
@@ -90,10 +51,17 @@ const HorizontalSplitter: FunctionComponent<HorizontalSplitterProps> = ({
     ? RAIL_WIDTH
     : splitterPosition + SPLITTER_WIDTH / 2;
   const rightPanelWidth = width - rightPanelLeft;
+  const container = useCssVars<HTMLDivElement>({
+    "--horizontal-splitter-position": splitterPosition,
+  });
+
+  useEffect(() => {
+    onLeftWidthChange?.(rightPanelLeft);
+  }, [onLeftWidthChange, rightPanelLeft]);
 
   return (
     <div
-      ref={containerRef}
+      ref={container}
       style={{
         position: "relative",
         width,
@@ -130,17 +98,15 @@ const HorizontalSplitter: FunctionComponent<HorizontalSplitterProps> = ({
         </div>
       </div>
       {!collapsed && (
-        <div
+        <ResizeHandle
           className="horizontal-splitter-handle"
-          data-dragging={isDragging || undefined}
-          style={{
-            position: "absolute",
-            left: splitterPosition - SPLITTER_WIDTH / 2,
-            top: 0,
-            width: SPLITTER_WIDTH,
-            height,
-          }}
-          onMouseDown={handleMouseDown}
+          label="Resize overview"
+          value={leftPanelWidth}
+          min={EDGE - SPLITTER_WIDTH / 2}
+          max={width - EDGE - SPLITTER_WIDTH / 2}
+          side="before"
+          onChange={(next) => setSplitterPosition(next + SPLITTER_WIDTH / 2)}
+          onReset={() => setSplitterPosition(initialSplitterPosition)}
         />
       )}
       <div

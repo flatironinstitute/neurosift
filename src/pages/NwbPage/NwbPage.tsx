@@ -15,7 +15,7 @@ import MainWorkspace from "./MainWorkspace";
 import FileOverview from "./FileOverview";
 import "./FileViewer.css";
 import { useElementSize } from "./useElementSize";
-import { useStoredState } from "./useStoredState";
+import { useStoredState } from "@shared/useStoredState";
 import { useAssetPath } from "./useAssetPath";
 import { fileCrumbs } from "./fileCrumbs";
 import { assetIdFromUrl, useBrainLink } from "@shared/brain/brain";
@@ -28,6 +28,7 @@ import { useNwbFileOverview } from "./useNwbFileOverview";
 import { setCurrentDandisetId, setTryUsingLindi } from "@hdf5Interface";
 import { toWithCurrentHash } from "./urlHash";
 import { ChatDock } from "@shared/chat/ChatDock";
+import { PAGE_MIN_WIDTH } from "@shared/chat/chatWidth";
 
 type NwbPageProps = {
   width: number;
@@ -173,6 +174,9 @@ type FileViewerProps = {
 };
 
 /** The overview panel beside the workspace; the panel’s width and state are kept in this browser. */
+/** The folded overview's rail, --layout-target-min, in pixels. */
+const OVERVIEW_RAIL = 24;
+
 const FileViewer: FunctionComponent<FileViewerProps> = ({
   nwbUrl,
   nwbFileOverview,
@@ -303,6 +307,7 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
             dandisetId={dandisetId}
             version={dandisetVersionInfo?.version ?? dandisetVersion}
             assetPath={assetPath}
+            pageMinWidth={(panelOpen ? width : OVERVIEW_RAIL) + PAGE_MIN_WIDTH}
           >
             {() => viewer}
           </ChatDock>

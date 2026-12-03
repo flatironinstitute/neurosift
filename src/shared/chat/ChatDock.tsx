@@ -1,16 +1,23 @@
-import { Button, Tooltip } from "@ui";
+import { useStoredState } from "@shared/useStoredState";
+import { Button, ResizeHandle, Tooltip, useCssVars } from "@ui";
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChatPanel } from "./ChatPanel";
 import {
   CHAT_DOCK_MIN,
-  CHAT_PANEL_WIDTH,
   CHAT_PARAM,
   chatSrc,
   linkFolder,
   rememberChat,
   useChatOpen,
 } from "./chatState";
+import {
+  CHAT_PANEL_WIDTH,
+  CHAT_WIDTH_KEY,
+  PAGE_MIN_WIDTH,
+  chatMaxWidth,
+  chatWidth,
+} from "./chatWidth";
 
 type ChatDockProps = {
   width: number;
@@ -18,6 +25,8 @@ type ChatDockProps = {
   version: string;
   /** On an NWB file's page, the file's path in the Dandiset: a new chat starts from it. */
   assetPath?: string;
+  /** The narrowest the page may get beside a widened panel, such as the overview plus the files list. */
+  pageMinWidth?: number;
   /** The page, laid out at the width the panel leaves it. */
   children: (width: number) => ReactNode;
 };
@@ -31,12 +40,24 @@ export function ChatDock({
   dandisetId,
   version,
   assetPath,
+  pageMinWidth = PAGE_MIN_WIDTH,
   children,
 }: ChatDockProps) {
   const [open, setOpen] = useChatOpen();
   const { search } = useLocation();
   const navigate = useNavigate();
   const docked = width >= CHAT_DOCK_MIN;
+  // Docked, the panel takes the width last dragged to; over the page it stays at its default.
+  const [saved, setSaved] = useStoredState<number>(
+    CHAT_WIDTH_KEY,
+    CHAT_PANEL_WIDTH,
+  );
+  const panelWidth = docked
+    ? chatWidth(saved, width, pageMinWidth)
+    : CHAT_PANEL_WIDTH;
+  const dock = useCssVars<HTMLDivElement>({
+    "--chat-dock-panel-width": panelWidth,
+  });
   const about = assetPath ? "Chat about this file" : "Chat about this dataset";
   // Read once each time the panel opens, so a new message never reloads it.
   const src = useMemo(
@@ -84,9 +105,9 @@ export function ChatDock({
   );
 
   return (
-    <div className="chat-dock">
+    <div ref={dock} className="chat-dock">
       <div className="chat-dock-page">
-        {children(open && docked ? width - CHAT_PANEL_WIDTH : width)}
+        {children(open && docked ? width - panelWidth : width)}
       </div>
       {!open && (
         <div ref={launcher} className="chat-launcher">
@@ -101,6 +122,18 @@ export function ChatDock({
             </Button>
           </Tooltip>
         </div>
+      )}
+      {open && docked && (
+        <ResizeHandle
+          className="chat-dock-handle"
+          label="Resize Sift AI"
+          value={panelWidth}
+          min={CHAT_PANEL_WIDTH}
+          max={chatMaxWidth(width, pageMinWidth)}
+          side="after"
+          onChange={setSaved}
+          onReset={() => setSaved(CHAT_PANEL_WIDTH)}
+        />
       )}
       {open && (
         <ChatPanel

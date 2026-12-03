@@ -11,6 +11,8 @@ export interface ResponsiveLayoutProps {
   initialSplitterPosition: number;
   mobileBreakpoint?: number;
   children: [React.ReactNode, React.ReactNode]; // Exactly two children required
+  /** Hears the left panel's width on desktop. */
+  onLeftWidthChange?: (width: number) => void;
 }
 
 const ResponsiveLayout: FunctionComponent<ResponsiveLayoutProps> = ({
@@ -19,6 +21,7 @@ const ResponsiveLayout: FunctionComponent<ResponsiveLayoutProps> = ({
   initialSplitterPosition,
   mobileBreakpoint = 768, // Common mobile breakpoint
   children,
+  onLeftWidthChange,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
   const { search, hash } = useLocation();
@@ -88,6 +91,7 @@ const ResponsiveLayout: FunctionComponent<ResponsiveLayoutProps> = ({
       initialSplitterPosition={initialSplitterPosition}
       collapsed={collapsed}
       onCollapsedChange={setCollapsed}
+      onLeftWidthChange={onLeftWidthChange}
     >
       {children}
     </HorizontalSplitter>

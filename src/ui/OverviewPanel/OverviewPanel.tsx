@@ -10,12 +10,12 @@ import {
   type Description,
 } from "../DescriptionList/DescriptionList";
 import { IconButton } from "../IconButton/IconButton";
+import { clampWidth, keyWidth } from "../ResizeHandle/resize";
 import "../base.css";
 import "./OverviewPanel.css";
 
 const PANEL_MIN = 240;
 const PANEL_MAX = 480;
-const STEP = 16;
 
 interface OverviewPanelProps {
   title: string;
@@ -28,8 +28,7 @@ interface OverviewPanelProps {
   onCollapsedChange: (collapsed: boolean) => void;
 }
 
-const clamp = (width: number) =>
-  Math.min(PANEL_MAX, Math.max(PANEL_MIN, width));
+const clamp = (width: number) => clampWidth(width, PANEL_MIN, PANEL_MAX);
 const lower = (title: string) => title[0].toLowerCase() + title.slice(1);
 
 /** The panel on the left of the file viewer: what the session is, resizable and collapsible to a rail. */
@@ -65,15 +64,10 @@ export function OverviewPanel({
     );
 
   const onKey = (event: KeyboardEvent) => {
-    const next = {
-      ArrowLeft: width - STEP,
-      ArrowRight: width + STEP,
-      Home: PANEL_MIN,
-      End: PANEL_MAX,
-    }[event.key];
+    const next = keyWidth(event.key, width, PANEL_MIN, PANEL_MAX, "before");
     if (next === undefined) return;
     event.preventDefault();
-    onWidthChange(clamp(next));
+    onWidthChange(next);
   };
 
   const onDrag = (event: PointerEvent<HTMLDivElement>) => {
