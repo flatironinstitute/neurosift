@@ -7,7 +7,12 @@ import { DatasetFile } from "../common/DatasetWorkspace/plugins/pluginInterface"
 import DatasetWorkspace from "../common/DatasetWorkspace/DatasetWorkspace";
 import useRegisterOpenNeuroAIComponent from "./useRegisterOpenNeuroAIComponent";
 import { OpenNeuroDatasetInfo } from "./types";
-import { fetchDatasetInfo, fetchDirectoryFiles } from "./openNeuroApi";
+import {
+  fetchAllFiles,
+  fetchDatasetInfo,
+  fetchDirectoryFiles,
+} from "./openNeuroApi";
+import { listedFileSearch } from "../common/DatasetWorkspace/fileSearch";
 import ViewError from "@components/ViewError/ViewError";
 import { EmptyState, LoadingState } from "@ui";
 
@@ -53,14 +58,31 @@ const OpenNeuroDatasetPage: FunctionComponent<OpenNeuroDatasetPageProps> = ({
     fetchData();
   }, [datasetId, version]);
 
+  const snapshotTag = datasetInfo?.snapshot.tag;
+  // The whole snapshot's files, listed once, for the Files filter and for links to filtered files.
+  const listAll = useMemo(() => {
+    if (!datasetId || !snapshotTag) return undefined;
+    let all: Promise<DatasetFile[]> | undefined;
+    return () => {
+      all ??= fetchAllFiles(datasetId, snapshotTag).catch((error) => {
+        all = undefined;
+        throw error;
+      });
+      return all;
+    };
+  }, [datasetId, snapshotTag]);
+  const fileSearch = useMemo(
+    () => (listAll ? listedFileSearch(listAll) : undefined),
+    [listAll],
+  );
+
   const loadFileFromPath = useMemo(
     () =>
       async (
         filePath: string,
         parentId: string,
       ): Promise<DatasetFile | null> => {
-        const snapshotTag = datasetInfo?.snapshot.tag;
-        if (!datasetId || !snapshotTag) return null;
+        if (!datasetId || !snapshotTag || !listAll) return null;
         try {
           const files = await fetchDirectoryFiles(datasetId, snapshotTag, {
             id: parentId,
@@ -68,24 +90,25 @@ const OpenNeuroDatasetPage: FunctionComponent<OpenNeuroDatasetPageProps> = ({
           });
           const fileName = filePath.split("/").pop();
           const matchingFile = files.find((f) => f.filename === fileName);
-          if (!matchingFile) return null;
-          return { ...matchingFile, filepath: filePath };
+          if (matchingFile) return { ...matchingFile, filepath: filePath };
+          // A file opened from the filter has no parent tree id, so look it up by path.
+          const all = await listAll();
+          return all.find((f) => f.filepath === filePath) ?? null;
         } catch (error) {
           console.error("Error loading file:", error);
           return null;
         }
       },
-    [datasetId, datasetInfo?.snapshot.tag],
+    [datasetId, snapshotTag, listAll],
   );
 
   const fetchDirectory = useMemo(
     () =>
       async (parent: DatasetFile): Promise<DatasetFile[]> => {
-        const snapshotTag = datasetInfo?.snapshot.tag;
         if (!datasetId || !snapshotTag) return [];
         return fetchDirectoryFiles(datasetId, snapshotTag, parent);
       },
-    [datasetId, datasetInfo?.snapshot.tag],
+    [datasetId, snapshotTag],
   );
 
   // Register AI component
@@ -127,6 +150,7 @@ const OpenNeuroDatasetPage: FunctionComponent<OpenNeuroDatasetPageProps> = ({
         initialTab={tabFilePath}
         loadFileFromPath={loadFileFromPath}
         fetchDirectory={fetchDirectory}
+        fileSearch={fileSearch}
       />
     </ResponsiveLayout>
   );
