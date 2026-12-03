@@ -27,6 +27,7 @@ import { NwbFileOverview } from "./Types";
 import { useNwbFileOverview } from "./useNwbFileOverview";
 import { setCurrentDandisetId, setTryUsingLindi } from "@hdf5Interface";
 import { toWithCurrentHash } from "./urlHash";
+import { ChatDock } from "@shared/chat/ChatDock";
 
 type NwbPageProps = {
   width: number;
@@ -184,6 +185,7 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [workspace, size] = useElementSize<HTMLDivElement>();
+  const [dock, dockSize] = useElementSize<HTMLDivElement>();
   const [width, setWidth] = useStoredState("neurosift-overview-width", 320);
   const [collapsed, setCollapsed] = useStoredState(
     "neurosift-overview-collapsed",
@@ -240,6 +242,47 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
   });
 
   const panelOpen = narrow ? narrowOpen : !collapsed;
+  // Sift AI comes with DANDI files, as on the Dandiset page. The dock is there from the start, so the
+  // workspace never remounts; the file's path, looked up after load, scopes the chat once it arrives.
+  const sifted = !!dandisetId && !useEmber;
+  const viewer = (
+    <div
+      className={
+        narrow && panelOpen
+          ? "file-viewer file-viewer--panel-only"
+          : "file-viewer"
+      }
+    >
+      <FileOverview
+        nwbUrl={nwbUrl}
+        nwbFileOverview={nwbFileOverview}
+        dandisetInfo={dandisetVersionInfo}
+        dandisetPath={
+          dandisetId
+            ? `/${useEmber ? "ember-dandiset" : "dandiset"}/${dandisetId}`
+            : "/"
+        }
+        availableVersions={availableVersions}
+        onVersionChange={handleVersionChange}
+        width={width}
+        onWidthChange={setWidth}
+        collapsed={!panelOpen}
+        onCollapsedChange={(c) =>
+          narrow ? setNarrowOpen(!c) : setCollapsed(c)
+        }
+      />
+      <div ref={workspace} className="file-viewer-workspace">
+        {size.width > 0 && (
+          <MainWorkspace
+            nwbUrl={nwbUrl}
+            width={size.width}
+            height={size.height}
+            initialTabId={initialTabId}
+          />
+        )}
+      </div>
+    </div>
+  );
   return (
     <div className="file-viewer-frame">
       <div className="file-viewer-crumbs">
@@ -253,42 +296,20 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
           authError={authError}
         />
       )}
-      <div
-        className={
-          narrow && panelOpen
-            ? "file-viewer file-viewer--panel-only"
-            : "file-viewer"
-        }
-      >
-        <FileOverview
-          nwbUrl={nwbUrl}
-          nwbFileOverview={nwbFileOverview}
-          dandisetInfo={dandisetVersionInfo}
-          dandisetPath={
-            dandisetId
-              ? `/${useEmber ? "ember-dandiset" : "dandiset"}/${dandisetId}`
-              : "/"
-          }
-          availableVersions={availableVersions}
-          onVersionChange={handleVersionChange}
-          width={width}
-          onWidthChange={setWidth}
-          collapsed={!panelOpen}
-          onCollapsedChange={(c) =>
-            narrow ? setNarrowOpen(!c) : setCollapsed(c)
-          }
-        />
-        <div ref={workspace} className="file-viewer-workspace">
-          {size.width > 0 && (
-            <MainWorkspace
-              nwbUrl={nwbUrl}
-              width={size.width}
-              height={size.height}
-              initialTabId={initialTabId}
-            />
-          )}
+      {sifted ? (
+        <div ref={dock} className="file-viewer-dock">
+          <ChatDock
+            width={dockSize.width || window.innerWidth}
+            dandisetId={dandisetId}
+            version={dandisetVersionInfo?.version ?? dandisetVersion}
+            assetPath={assetPath}
+          >
+            {() => viewer}
+          </ChatDock>
         </div>
-      </div>
+      ) : (
+        viewer
+      )}
     </div>
   );
 };

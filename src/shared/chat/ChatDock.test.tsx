@@ -11,7 +11,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ChatDock } from "./ChatDock";
 import { chatEmbedSrc, linkFolder, useChatOpen } from "./chatState";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
 
 // jsdom has no modal dialogs or popovers; these stand in for them, as in Dialog.test.
 beforeAll(() => {
@@ -25,7 +28,12 @@ beforeAll(() => {
   };
 });
 
-const Search = () => <output>{useLocation().search}</output>;
+const Search = () => {
+  const { pathname, search } = useLocation();
+  return (
+    <output>{pathname.startsWith("/nwb") ? pathname + search : search}</output>
+  );
+};
 const Toggle = () => {
   const [open, setOpen] = useChatOpen();
   return (
@@ -35,11 +43,19 @@ const Toggle = () => {
   );
 };
 
-const setup = (search: string, width = 1440) => {
+const FILE = "sub-1/sub-1_ses-1_ecephys+image.nwb";
+
+const setup = (search: string, width = 1440, assetPath?: string) => {
   const widths: number[] = [];
+  const page = assetPath ? "/nwb" : "/dandiset/000673";
   render(
-    <MemoryRouter initialEntries={[`/dandiset/000673${search}`]}>
-      <ChatDock width={width} dandisetId="000673" version="draft">
+    <MemoryRouter initialEntries={[`${page}${search}`]}>
+      <ChatDock
+        width={width}
+        dandisetId="000673"
+        version="draft"
+        assetPath={assetPath}
+      >
         {(pageWidth) => {
           widths.push(pageWidth);
           return <Toggle />;
@@ -52,10 +68,8 @@ const setup = (search: string, width = 1440) => {
 };
 
 const ORIGIN = new URL(chatEmbedSrc("000673", "draft")).origin;
-const fromChat = (data: object) => {
-  const frame = screen.getByTitle(
-    "Chat about Dandiset 000673",
-  ) as HTMLIFrameElement;
+const fromChat = (data: object, title = "Chat about Dandiset 000673") => {
+  const frame = screen.getByTitle(title) as HTMLIFrameElement;
   act(() => {
     window.dispatchEvent(
       new MessageEvent("message", {
@@ -171,6 +185,69 @@ describe("ChatDock", () => {
       (screen.getByRole("button", { name: "New chat" }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
+  });
+});
+
+describe("ChatDock on an NWB file's page", () => {
+  const fileTitle = "Chat about sub-1_ses-1_ecephys+image.nwb";
+
+  it("offers Sift AI about this file, and starts a new chat from the file", () => {
+    setup("", 1440, FILE);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Chat about this file" }),
+    );
+    const src = screen.getByTitle(fileTitle).getAttribute("src")!;
+    expect(new URL(src).searchParams.get("assetPath")).toBe(FILE);
+    expect(new URL(src).searchParams.get("dandisetId")).toBe("000673");
+  });
+
+  it("carries the conversation from the Dandiset page to its files", () => {
+    setup("?chat=open");
+    fromChat({
+      type: "chat",
+      href: `${ORIGIN}/qp/chat/abc?app=dandiset-explorer&dandisetId=000673`,
+      empty: false,
+    });
+    cleanup();
+    setup("?chat=open", 1440, FILE);
+    const src = new URL(screen.getByTitle(fileTitle).getAttribute("src")!);
+    expect(src.pathname).toBe("/qp/chat/abc");
+    expect(src.searchParams.get("embed")).toBe("1");
+  });
+
+  it("forgets the conversation after New chat, so the file starts its own", () => {
+    setup("?chat=open");
+    fromChat({ type: "chat", href: `${ORIGIN}/qp/chat/abc`, empty: false });
+    fromChat({ type: "chat", href: `${ORIGIN}/qp/chat`, empty: true });
+    cleanup();
+    setup("?chat=open", 1440, FILE);
+    const src = new URL(screen.getByTitle(fileTitle).getAttribute("src")!);
+    expect(src.searchParams.get("assetPath")).toBe(FILE);
+  });
+
+  it("never opens a remembered address from anywhere but the chat", () => {
+    sessionStorage.setItem(
+      "neurosift-sift-ai-chat:000673@draft",
+      "https://example.org/qp/chat/abc",
+    );
+    setup("?chat=open", 1440, FILE);
+    const src = new URL(screen.getByTitle(fileTitle).getAttribute("src")!);
+    expect(src.origin).toBe(ORIGIN);
+    expect(src.searchParams.get("assetPath")).toBe(FILE);
+  });
+
+  it("opens another file of this Dandiset with Sift AI still open", () => {
+    setup("?chat=open", 1440, FILE);
+    fromChat(
+      {
+        type: "open-link",
+        href: "https://neurosift.app/nwb?dandisetId=000673&dandisetVersion=draft&path=sub-3/sub-3_ses-1_ecephys+image.nwb",
+      },
+      fileTitle,
+    );
+    expect(screen.getByRole("status").textContent).toBe(
+      "/nwb?dandisetId=000673&dandisetVersion=draft&path=sub-3/sub-3_ses-1_ecephys+image.nwb&chat=open",
+    );
   });
 });
 

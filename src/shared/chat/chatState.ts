@@ -14,16 +14,64 @@ const CHAT_EMBED_URL =
   import.meta.env.VITE_CHAT_EMBED_URL ||
   "https://jguerrero-prog.github.io/qp/chat";
 
-/** The Dandiset explorer for one Dandiset version, embedded. */
-export const chatEmbedSrc = (dandisetId: string, version: string) => {
+/** The Dandiset explorer for one Dandiset version, embedded; with a file, a new chat starts from it. */
+export const chatEmbedSrc = (
+  dandisetId: string,
+  version: string,
+  assetPath?: string,
+) => {
   const params = new URLSearchParams({
     app: "dandiset-explorer",
     dandisetId,
     dandisetVersion: version,
+    ...(assetPath && { assetPath }),
     embed: "1",
   });
   return `${CHAT_EMBED_URL}?${params}`;
 };
+
+const chatKey = (dandisetId: string, version: string) =>
+  `neurosift-sift-ai-chat:${dandisetId}@${version}`;
+
+/** Keeps the conversation open for this Dandiset version, so its file pages pick it up; an empty chat is forgotten. */
+export function rememberChat(
+  dandisetId: string,
+  version: string,
+  chat: { href: string; empty: boolean },
+) {
+  try {
+    if (chat.empty) sessionStorage.removeItem(chatKey(dandisetId, version));
+    else sessionStorage.setItem(chatKey(dandisetId, version), chat.href);
+  } catch {
+    // Storage can be unavailable; the panel then starts a new chat.
+  }
+}
+
+/** The address to open in the panel: this Dandiset's conversation if there is one, else a new chat. */
+export function chatSrc(
+  dandisetId: string,
+  version: string,
+  assetPath?: string,
+) {
+  let href: string | null = null;
+  try {
+    href = sessionStorage.getItem(chatKey(dandisetId, version));
+  } catch {
+    href = null;
+  }
+  const fresh = chatEmbedSrc(dandisetId, version, assetPath);
+  if (!href) return fresh;
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return fresh;
+  }
+  // Only the chat's own pages, reported by the chat itself.
+  if (url.origin !== new URL(fresh).origin) return fresh;
+  url.searchParams.set("embed", "1");
+  return url.toString();
+}
 
 /** Whether the Chat panel is open, kept in the address so a shared link opens it too. */
 export function useChatOpen(): [boolean, (open: boolean) => void] {

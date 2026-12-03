@@ -125,4 +125,11 @@ describe("Tooltip on an icon button", () => {
     );
     expect(document.querySelector(".ns-tooltip")).toBeNull();
   });
+
+  it("does nothing when its button goes away before the hover delay ends", () => {
+    const view = render(<IconButton icon="settings" label="Settings" />);
+    hover(screen.getByRole("button", { name: "Settings" }));
+    view.unmount();
+    expect(() => wait(500)).not.toThrow();
+  });
 });
