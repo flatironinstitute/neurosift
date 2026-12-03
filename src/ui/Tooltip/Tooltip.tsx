@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import "./Tooltip.css";
 
 export type TooltipPlacement = "top" | "bottom" | "left" | "right";
@@ -34,15 +34,18 @@ export function Tooltip({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const shown = useRef(false);
 
+  // A trigger that goes away mid-hover, such as a button that opens a panel in its place, leaves nothing to show.
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   const later = (action: () => void, ms: number) => {
     clearTimeout(timer.current);
     timer.current = setTimeout(action, ms);
   };
   const show = () => {
     clearTimeout(timer.current);
-    if (shown.current) return;
-    const source = tip.current!.parentElement!.firstElementChild as HTMLElement;
-    tip.current!.showPopover({ source });
+    if (shown.current || !tip.current?.parentElement) return;
+    const source = tip.current.parentElement.firstElementChild as HTMLElement;
+    tip.current.showPopover({ source });
     shown.current = true;
   };
   const hide = () => {

@@ -11,6 +11,8 @@ type ChatPanelProps = {
   onClose: () => void;
   /** A link to Neurosift in an answer. */
   onOpenLink: (href: string) => void;
+  /** The conversation the chat is showing, as a full-page address, and whether it's still empty. */
+  onChat?: (chat: { href: string; empty: boolean }) => void;
 };
 
 /** Messages the embedded chat sends (qp's embed.ts). */
@@ -25,6 +27,7 @@ export function ChatPanel({
   mode,
   onClose,
   onOpenLink,
+  onChat,
 }: ChatPanelProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [chat, setChat] = useState<{ href?: string; empty: boolean }>({
@@ -37,13 +40,15 @@ export function ChatPanel({
       if (event.source !== frame.current?.contentWindow) return;
       if (event.origin !== origin || event.data?.source !== "neurosift-chat")
         return;
-      if (event.data.type === "chat")
+      if (event.data.type === "chat") {
         setChat({ href: event.data.href, empty: event.data.empty });
+        onChat?.({ href: event.data.href, empty: event.data.empty });
+      }
       if (event.data.type === "open-link") onOpenLink(event.data.href);
     };
     window.addEventListener("message", listener);
     return () => window.removeEventListener("message", listener);
-  }, [origin, onOpenLink]);
+  }, [origin, onOpenLink, onChat]);
 
   const newChat = () =>
     frame.current?.contentWindow?.postMessage(

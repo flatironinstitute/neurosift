@@ -136,7 +136,7 @@
   border-block-end: var(--border-width-1) solid var(--border-subtle);
 }
 
-.file-viewer-frame > .file-viewer {
+.file-viewer-frame > :is(.file-viewer, .file-viewer-dock) {
   flex: 1;
   min-block-size: 0;
 }
