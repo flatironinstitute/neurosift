@@ -216,6 +216,12 @@ const TimeScrollView2: FunctionComponent<Props> = ({
     "--tsv-canvas-height": canvasHeight,
     "--tsv-bar-height": timeSelectionBarHeight,
   });
+  // Without the toolbar the chart is absolutely placed, so this box holds its
+  // size on the page and content below it doesn't slide up behind the chart.
+  const frameRef = useCssVars<HTMLDivElement>({
+    "--tsv-width": width,
+    "--tsv-height": height,
+  });
   useEffect(() => {
     const allowWheelZoom = requireClickToZoom === false || isViewClicked;
     if (allowWheelZoom) {
@@ -376,8 +382,10 @@ const TimeScrollView2: FunctionComponent<Props> = ({
 
   if (hideToolbar) {
     return (
-      <div ref={divRef} className="tsv tsv--bare" data-plot-theme={plotTheme}>
-        {content2}
+      <div ref={frameRef} className="tsv-frame">
+        <div ref={divRef} className="tsv tsv--bare" data-plot-theme={plotTheme}>
+          {content2}
+        </div>
       </div>
     );
   }

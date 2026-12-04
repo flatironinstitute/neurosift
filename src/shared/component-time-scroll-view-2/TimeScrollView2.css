@@ -9,6 +9,13 @@
   position: absolute;
 }
 
+/* Holds the bare chart's size in the page flow. */
+.tsv-frame {
+  position: relative;
+  inline-size: var(--tsv-width);
+  block-size: var(--tsv-height);
+}
+
 .tsv-content {
   position: relative;
   overflow: hidden;
