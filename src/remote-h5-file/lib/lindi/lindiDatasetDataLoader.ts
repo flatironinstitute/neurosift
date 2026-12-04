@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { bigIntArrayToFloat64 } from "../bigIntArrayToFloat64";
 import ReferenceFileSystemClient from "./ReferenceFileSystemClient";
+import { MAX_CONCURRENT_CHUNK_READS, mapWithConcurrency } from "./concurrency";
 import { ZarrFileSystemClient, ZMetaDataZArray } from "./RemoteH5FileLindi";
 
 const lindiDatasetDataLoader = async (o: {
@@ -344,7 +345,10 @@ const lindiDatasetDataLoader = async (o: {
     }
   };
 
-  const promises: Promise<void>[] = [];
+  const chunkSlices: {
+    slice1: [number, number];
+    slice2: [number, number];
+  }[] = [];
   for (let i1Chunk = i1StartChunk; i1Chunk <= i1EndChunk; i1Chunk++) {
     let slice1: [number, number];
     if (i1Chunk === i1StartChunk && i1Chunk === i1EndChunk) {
@@ -368,10 +372,15 @@ const lindiDatasetDataLoader = async (o: {
         slice2 = [i2Chunk * chunkShape2, (i2Chunk + 1) * chunkShape2];
       }
 
-      promises.push(handleChunk({ slice1, slice2 }));
+      chunkSlices.push({ slice1, slice2 });
     }
   }
-  await Promise.all(promises);
+  // A long series can span thousands of chunks, so read them a few at a time.
+  await mapWithConcurrency(
+    chunkSlices,
+    MAX_CONCURRENT_CHUNK_READS,
+    handleChunk,
+  );
   return ret;
 };
 

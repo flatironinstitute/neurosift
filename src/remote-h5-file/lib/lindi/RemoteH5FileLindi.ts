@@ -21,6 +21,7 @@ import ReferenceFileSystemClient, {
 import { addRequestWatermark } from "../../../util/requestWatermark";
 import lindiDatasetDataLoader from "./lindiDatasetDataLoader";
 import zarrDecodeChunkArray from "./zarrDecodeChunkArray";
+import { limitChunkRead } from "./concurrency";
 
 type ZMetaDataZAttrs = { [key: string]: any };
 
@@ -128,15 +129,17 @@ export class ZarrFileSystemClient {
       if (o.startByte !== undefined && o.endByte !== undefined) {
         buf = await fetchByteRange(url, o.startByte, o.endByte - o.startByte);
       } else {
-        const r = await fetch(addRequestWatermark(url));
-        if (!r.ok) {
-          if (r.status === 404) {
-            this.#fileContentCache[kk] = { content: undefined, found: false };
-            return undefined; // file not found
-          }
-          throw Error(`Failed to fetch ${url}: ${r.statusText}`);
+        const result = await limitChunkRead(async () => {
+          const r = await fetch(addRequestWatermark(url));
+          if (r.status === 404) return undefined;
+          if (!r.ok) throw Error(`Failed to fetch ${url}: ${r.statusText}`);
+          return await r.arrayBuffer();
+        });
+        if (!result) {
+          this.#fileContentCache[kk] = { content: undefined, found: false };
+          return undefined; // file not found
         }
-        buf = await r.arrayBuffer();
+        buf = result;
       }
       if (o.decodeArray) {
         const parentPath = path.split("/").slice(0, -1).join("/");
@@ -575,18 +578,19 @@ const fetchRfsFromRemoteLindi = async (
   }
 };
 
-const fetchByteRange = async (url: string, startByte: number, size: number) => {
-  const r = await fetch(addRequestWatermark(url), {
-    headers: {
-      Range: `bytes=${startByte}-${startByte + size - 1}`,
-    },
+const fetchByteRange = (url: string, startByte: number, size: number) =>
+  limitChunkRead(async () => {
+    const r = await fetch(addRequestWatermark(url), {
+      headers: {
+        Range: `bytes=${startByte}-${startByte + size - 1}`,
+      },
+    });
+    if (!r.ok)
+      throw Error(
+        `Failed to fetch byte range ${startByte}-${startByte + size - 1} of ${url}`,
+      );
+    return await r.arrayBuffer();
   });
-  if (!r.ok)
-    throw Error(
-      `Failed to fetch byte range ${startByte}-${startByte + size - 1} of ${url}`,
-    );
-  return await r.arrayBuffer();
-};
 
 const isTarHeader = (buf: ArrayBuffer) => {
   if (buf.byteLength < 512) {

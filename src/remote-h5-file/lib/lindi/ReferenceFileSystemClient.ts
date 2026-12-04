@@ -1,6 +1,7 @@
 import { ZMetaDataZArray } from "./RemoteH5FileLindi";
 import zarrDecodeChunkArray from "./zarrDecodeChunkArray";
 import { addRequestWatermark } from "../../../util/requestWatermark";
+import { limitChunkRead } from "./concurrency";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type ReferenceFileSystemObject = {
@@ -158,13 +159,15 @@ export class ReferenceFileSystemClient {
         if (o.disableCache) {
           url0 += `${url0.includes("?") ? "&" : "?"}cacheBust=${Date.now()}`;
         }
-        const r = await fetch(url0, {
-          headers: {
-            Range: `bytes=${start}-${start + numBytes - 1}`,
-          },
+        buf = await limitChunkRead(async () => {
+          const r = await fetch(url0, {
+            headers: {
+              Range: `bytes=${start}-${start + numBytes - 1}`,
+            },
+          });
+          if (!r.ok) throw Error("Failed to fetch " + refUrl);
+          return await r.arrayBuffer();
         });
-        if (!r.ok) throw Error("Failed to fetch " + refUrl);
-        buf = await r.arrayBuffer();
       } else if (typeof ref === "object") {
         buf = new TextEncoder().encode(JSON.stringify(ref)).buffer;
       } else {
