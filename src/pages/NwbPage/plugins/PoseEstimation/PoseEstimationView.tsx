@@ -66,6 +66,7 @@ import {
   VideoCandidate,
   videoTimeToSessionTime,
 } from "./poseEstimationUtils";
+import { videoAlignmentText } from "./videoAlignment";
 import "./PoseEstimationView.css";
 
 type Props = {
@@ -869,7 +870,10 @@ const PoseEstimationView: FunctionComponent<Props> = ({
     sourceSoftware,
     poseOnlyMode
       ? ["pose only", sizeText].filter(Boolean).join(", ")
-      : videoName && ["over " + videoName, sizeText].filter(Boolean).join(", "),
+      : videoName &&
+        ["over " + videoName, video && videoAlignmentText(video), sizeText]
+          .filter(Boolean)
+          .join(", "),
   ]
     .filter(Boolean)
     .join(" · ");

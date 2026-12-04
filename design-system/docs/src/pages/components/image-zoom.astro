@@ -11,13 +11,13 @@ const STATES = [
   ["Fit", "The whole image, centered; the readout says “Fit · 63%”. Fit is disabled. It follows the viewport as it resizes."],
   ["Zoomed", "The readout says the percentage; Fit is enabled. Pan keeps the image over the viewport, never past its edges."],
   ["Past 100%", "Pixels are drawn as crisp squares, image-rendering: pixelated, so single pixels stay readable."],
-  ["At the limits", "Zoom out is disabled at fit, or at 100% for an image smaller than the viewport. Zoom in is disabled at 3,200%. 100% is disabled at 100%."],
+  ["At the limits", "Zoom out is disabled at fit, or at 100% for an image smaller than the viewport. Zoom in is disabled at 3,200%. Actual size is disabled at 100%."],
 ];
 
 const BEHAVIOR = [
   ["Zoom in, Zoom out", "1.5× per press, around the viewport’s center."],
   ["Fit", "The whole image in the viewport."],
-  ["100%", "One image pixel per screen pixel, around the center."],
+  ["Actual size", "One image pixel per screen pixel (100%), around the center. Named in words so the bar shows one percentage, the readout."],
   ["Readout", "The scale in percent, with Fit when fitted. A status, so screen readers hear it."],
   ["Wheel", "Zooms around the pointer; the page doesn’t scroll while the pointer is over the image."],
   ["Drag", "Pans. Two fingers pinch to zoom around their midpoint."],
@@ -34,7 +34,7 @@ const KEYS = [
 
 const SPECS = [
   ["Zoom bar", "Same group as the Time window: surface/panel · 1px border/subtle · radius/sm"],
-  ["Buttons", "Icon button, Small (Carbon zoom--out, zoom--in) · Button, Small, Ghost for Fit and 100%"],
+  ["Buttons", "Icon button, Small (Carbon zoom--out, zoom--in) · Button, Small, Ghost for Fit and Actual size"],
   ["Readout", "type/code-sm · text/secondary · 80px wide, so the bar doesn’t jump"],
   ["Viewport", "surface/row-hover behind the image · the size the view gives it, narrower on small screens · focus ring border/focus, 2px"],
   ["Gap", "8px between the bar and the viewport · space/2"],
