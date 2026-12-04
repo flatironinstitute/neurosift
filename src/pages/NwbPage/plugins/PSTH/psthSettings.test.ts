@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { encodeStateToString } from "./PSTHItemView/utils/stateEncoding";
-import { psthSettings, psthStateFromSettings } from "./psthSettings";
+import {
+  CHART_HEIGHT,
+  psthSettings,
+  psthStateFromSettings,
+} from "./psthSettings";
 
 const DEFAULTS = {
   selectedUnitIds: [],
@@ -65,5 +69,11 @@ describe("PSTH settings", () => {
 
   it("opens with no state when the link has no PSTH settings", () => {
     expect(psthStateFromSettings(new URLSearchParams("url=x"))).toBeUndefined();
+  });
+});
+
+describe("CHART_HEIGHT", () => {
+  it("gives each Chart height setting its own size", () => {
+    expect(CHART_HEIGHT).toEqual({ small: 300, medium: 600, large: 900 });
   });
 });

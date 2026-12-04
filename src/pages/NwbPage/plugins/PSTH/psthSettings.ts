@@ -6,6 +6,13 @@ import {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+/**
+ * Each unit's chart height for the Chart height setting. Not capped by the
+ * view's height: the charts stack in a list that scrolls, and a combined view
+ * hands every object a guessed 300px, which made the three settings look alike.
+ */
+export const CHART_HEIGHT = { small: 300, medium: 600, large: 900 } as const;
+
 /** The PSTH state a link's settings describe, or undefined when it has none. */
 export const psthStateFromSettings = (
   p: URLSearchParams,
