@@ -17,6 +17,7 @@ type VersionOption = {
 type NwbOverviewProps = {
   nwbFileOverview: NwbFileOverviewResult;
   nwbUrl: string | null;
+  filePath?: string;
   dandisetInfo: DandisetVersionInfo | null;
   width: number;
   availableVersions?: VersionOption[];
@@ -29,6 +30,7 @@ const MAX_CONTRIBUTORS_LENGTH = 100;
 export const NwbOverview = ({
   nwbFileOverview,
   nwbUrl,
+  filePath,
   dandisetInfo,
   width,
   availableVersions,
@@ -76,6 +78,18 @@ export const NwbOverview = ({
 
   return (
     <div>
+      {filePath && (
+        <div
+          style={{
+            marginBottom: 10,
+            fontSize: "0.8em",
+            overflowWrap: "anywhere",
+          }}
+          title={filePath}
+        >
+          <span style={{ fontWeight: "bold" }}>File:</span> {filePath}
+        </div>
+      )}
       {dandisetInfo && (
         <div style={{ marginBottom: 15, fontSize: "0.8em" }}>
           <h3 style={{ marginBottom: 8 }}>
