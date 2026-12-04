@@ -11,6 +11,10 @@ const CHAT_EMBED_URL =
   import.meta.env.VITE_CHAT_EMBED_URL ||
   "https://jguerrero-prog.github.io/qp/chat";
 
+/** The theme the page is drawn in, from <html data-theme>; light sets none. */
+export const pageTheme = () =>
+  document.documentElement.dataset.theme || "light";
+
 /** The Dandiset explorer for one Dandiset version, embedded; with a file, a new chat starts from it. */
 export const chatEmbedSrc = (
   dandisetId: string,
@@ -23,6 +27,7 @@ export const chatEmbedSrc = (
     dandisetVersion: version,
     ...(assetPath && { assetPath }),
     embed: "1",
+    theme: pageTheme(),
   });
   return `${CHAT_EMBED_URL}?${params}`;
 };
@@ -67,6 +72,8 @@ export function chatSrc(
   // Only the chat's own pages, reported by the chat itself.
   if (url.origin !== new URL(fresh).origin) return fresh;
   url.searchParams.set("embed", "1");
+  // The chat is on another origin, so it can't read the theme itself.
+  url.searchParams.set("theme", pageTheme());
   return url.toString();
 }
 

@@ -1,5 +1,6 @@
 import { Badge, Drawer, IconButton } from "@ui";
 import { useEffect, useRef, useState } from "react";
+import { pageTheme } from "./chatState";
 import "./ChatPanel.css";
 
 type ChatPanelProps = {
@@ -49,6 +50,21 @@ export function ChatPanel({
     window.addEventListener("message", listener);
     return () => window.removeEventListener("message", listener);
   }, [origin, onOpenLink, onChat]);
+
+  // The theme goes in the address at load; later changes go by message, so the
+  // conversation isn't reloaded.
+  useEffect(() => {
+    const send = () =>
+      frame.current?.contentWindow?.postMessage(
+        { source: "neurosift-host", type: "theme", theme: pageTheme() },
+        origin,
+      );
+    const observer = new MutationObserver(send);
+    observer.observe(document.documentElement, {
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, [origin]);
 
   const newChat = () =>
     frame.current?.contentWindow?.postMessage(
