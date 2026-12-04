@@ -52,7 +52,7 @@ describe("ImageZoom", () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
     expect(readout()).toBe("38%");
-    fireEvent.click(screen.getByRole("button", { name: "100%" }));
+    fireEvent.click(screen.getByRole("button", { name: "Actual size" }));
     expect(readout()).toBe("100%");
     expect(content().style.getPropertyValue("--zoom-scale")).toBe("1");
     fireEvent.click(screen.getByRole("button", { name: "Fit" }));

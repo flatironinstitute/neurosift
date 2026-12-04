@@ -167,7 +167,7 @@ export function ImageZoom({
             commit(zoomTo(view, 1, center(measured), image, measured))
           }
         >
-          100%
+          Actual size
         </Button>
         <span className="ns-time-value ns-image-zoom-readout" role="status">
           {zoomReadout(value, view.scale)}
