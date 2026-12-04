@@ -1,11 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ImageZoom, LoadingState, ViewPanel, type ImageZoomValue } from "@ui";
+import { LoadingState, ViewPanel, type ImageZoomValue } from "@ui";
 import { FunctionComponent, ReactNode, useEffect, useState } from "react";
 import { usePlotTheme } from "@shared/plotTheme";
 import { TIME_VIEW_CHROME } from "../../common/TimeView";
 import "./PlaneSegmentationView.css";
 import PlaneTransformSelector from "./PlaneTransformSelector";
 import type { PlaneTransform } from "./planeTransform";
+import RoiMasks from "./RoiMasks";
+import { RoiHitMap } from "./roiSelection";
+import SelectedRoi from "./SelectedRoi";
+import { roiId, useRoiIds } from "./useRoiIds";
 import {
   getHdf5Dataset,
   getHdf5DatasetData,
@@ -239,6 +243,8 @@ const PlaneSegmentationView: FunctionComponent<Props> = ({
       height={height}
       client={client}
       name={selectedSegmentationName}
+      nwbUrl={nwbUrl}
+      tablePath={`${imageSegmentationGroup.path}/${selectedSegmentationName}`}
       picker={picker}
     />
   );
@@ -267,8 +273,10 @@ const Test1: FunctionComponent<{
   width: number;
   height: number;
   name: string;
+  nwbUrl: string;
+  tablePath: string;
   picker?: ReactNode;
-}> = ({ client, width, height, name, picker }) => {
+}> = ({ client, width, height, name, nwbUrl, tablePath, picker }) => {
   const themeProps = usePlotTheme();
   const [canvasElement, setCanvasElement] = useState<
     HTMLCanvasElement | undefined
@@ -294,6 +302,18 @@ const Test1: FunctionComponent<{
   const [zoom, setZoom] = useState<ImageZoomValue>("fit");
 
   const [loadingMessage, setLoadingMessage] = useState("");
+  const [hitMap, setHitMap] = useState<RoiHitMap>();
+  const ids = useRoiIds(nwbUrl, tablePath);
+  // A selection belongs to one segmentation; picking another clears it.
+  const [selection, setSelection] = useState<{
+    client: PlaneSegmentationClient;
+    roi: number;
+  }>();
+  const selected = selection?.client === client ? selection.roi : undefined;
+  const select = (roi: number | undefined) =>
+    setSelection(roi === undefined ? undefined : { client, roi });
+  const selectedStats =
+    selected === undefined ? undefined : hitMap?.stats(selected);
 
   useEffect(() => {
     setLoadingMessage("Loading...");
@@ -301,6 +321,8 @@ const Test1: FunctionComponent<{
     if (!canvasElement) return;
     const ctx = canvasElement.getContext("2d");
     if (!ctx) return;
+    setHitMap(undefined);
+    const map = new RoiHitMap(N1, N2);
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvasElement.width, canvasElement.height);
     const load = async () => {
@@ -312,6 +334,7 @@ const Test1: FunctionComponent<{
           timer = Date.now();
         }
         const color = distinctColors[j % distinctColors.length];
+        const roi = j;
         if (client.hasImageMask) {
           // NOTE: xy flip is not handled properly in this branch. My brain hurts. Any assistance appreciated.
           const aa = await client.getImageMask(j);
@@ -333,6 +356,7 @@ const Test1: FunctionComponent<{
               imageData.data[index + 1] = color[1] * v;
               imageData.data[index + 2] = color[2] * v;
               imageData.data[index + 3] = v ? v * 255 : 0;
+              if (v) map.add(roi, x0 + i, y0 + j, x0a + i2, y0a + h0 - 1 - j2);
             }
           }
           const offscreenCanvas = document.createElement("canvas");
@@ -364,6 +388,7 @@ const Test1: FunctionComponent<{
             imageData.data[index + 1] = (color[1] * v) / maxval;
             imageData.data[index + 2] = (color[2] * v) / maxval;
             imageData.data[index + 3] = v ? v * 255 : 0;
+            if (v) map.add(roi, x2, N2 - 1 - y2, xa, ya);
           }
           const offscreenCanvas = document.createElement("canvas");
           offscreenCanvas.width = N1;
@@ -374,6 +399,7 @@ const Test1: FunctionComponent<{
           ctx.drawImage(offscreenCanvas, 0, 0);
         }
       }
+      setHitMap(map);
       setLoadingMessage(`Loaded ${N0} regions`);
     };
     load();
@@ -385,7 +411,7 @@ const Test1: FunctionComponent<{
   return (
     <ViewPanel
       label={name}
-      summary={`${name} · ${N0.toLocaleString("en-US")} ROI${N0 === 1 ? "" : "s"}`}
+      summary={`${name} · ${N0.toLocaleString("en-US")} ROI${N0 === 1 ? "" : "s"}${selected === undefined ? "" : ` · ROI ${roiId(ids, selected)} selected`}`}
       busy={
         loadingMessage.startsWith("Loaded") &&
         !loadingMessage.endsWith("regions")
@@ -393,26 +419,40 @@ const Test1: FunctionComponent<{
       controls={picker}
       {...themeProps}
     >
-      <div className="segmentation-view">
-        <ImageZoom
-          label={`${name} masks`}
+      <div
+        className="segmentation-view"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || selected === undefined) return;
+          select(undefined);
+          event.preventDefault();
+        }}
+      >
+        <RoiMasks
+          label={name}
           width={N1}
           height={N2}
-          value={zoom}
-          onChange={setZoom}
+          zoom={zoom}
+          onZoomChange={setZoom}
           viewWidth={area.w}
           viewHeight={area.h}
-        >
-          <canvas
-            ref={(elmt) => elmt && setCanvasElement(elmt)}
-            width={N1}
-            height={N2}
-          />
-        </ImageZoom>
+          canvasRef={(elmt) => elmt && setCanvasElement(elmt)}
+          hitMap={hitMap}
+          ids={ids}
+          selected={selected}
+          onSelect={select}
+        />
         <div className="segmentation-side">
           <PlaneTransformSelector
             planeTransform={planeTransform}
             setPlaneTransform={setPlaneTransform}
+          />
+          <SelectedRoi
+            selected={
+              selected === undefined || !selectedStats
+                ? undefined
+                : { id: roiId(ids, selected), ...selectedStats }
+            }
+            onClear={() => select(undefined)}
           />
           <p className="segmentation-status" role="status">
             {loadingMessage}

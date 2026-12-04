@@ -19,3 +19,44 @@
 .segmentation-picker {
   inline-size: 16rem;
 }
+
+.segmentation-masks {
+  position: relative;
+  inline-size: min(100%, var(--segmentation-view-width, 100%));
+}
+
+.segmentation-layers {
+  position: relative;
+}
+
+.segmentation-layers--over-roi {
+  cursor: pointer;
+}
+
+.segmentation-layers > canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Read by the selection layer: the dim over other masks and the ring around the selected one. */
+.segmentation-overlay {
+  --roi-dim: var(--data-mask-dim);
+  --roi-ring: var(--data-mask-ring);
+}
+
+.segmentation-hover-label {
+  position: absolute;
+  inset-block-start: calc(var(--roi-label-y, 0) - var(--space-8));
+  inset-inline-start: calc(var(--roi-label-x, 0) + var(--space-3));
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  font: var(--type-code-sm);
+  color: var(--text-default);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--surface-panel);
+  border: var(--border-width-1) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}

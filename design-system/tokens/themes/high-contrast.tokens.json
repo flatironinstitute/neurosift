@@ -199,6 +199,14 @@
     }
   },
   "data": {
+    "mask-dim": {
+      "$type": "color",
+      "$value": "{color.black-a60}"
+    },
+    "mask-ring": {
+      "$type": "color",
+      "$value": "{color.white}"
+    },
     "selection": {
       "$type": "color",
       "$value": "{color.white-a10}"

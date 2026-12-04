@@ -133,6 +133,8 @@
   --status-info-bg: var(--color-blue-50);
   --status-info-border: var(--color-blue-200);
   --status-info-text: var(--color-blue-600);
+  --data-mask-dim: var(--color-black-a60);
+  --data-mask-ring: var(--color-white);
   --data-selection: var(--color-navy-600-a08);
   --data-series-other: var(--color-neutral-500);
   --overlay-backdrop: var(--color-navy-600-a40);
@@ -277,6 +279,8 @@
   --status-info-bg: var(--color-blue-900);
   --status-info-border: var(--color-blue-500);
   --status-info-text: var(--color-blue-200);
+  --data-mask-dim: var(--color-black-a60);
+  --data-mask-ring: var(--color-white);
   --data-selection: var(--color-white-a10);
   --overlay-backdrop: var(--color-black-a60);
   --code-surface: var(--color-navy-900);
@@ -334,6 +338,8 @@
   --status-info-bg: var(--color-black);
   --status-info-border: var(--color-blue-200);
   --status-info-text: var(--color-blue-200);
+  --data-mask-dim: var(--color-black-a60);
+  --data-mask-ring: var(--color-white);
   --data-selection: var(--color-white-a10);
   --overlay-backdrop: var(--color-black-a60);
   --code-surface: var(--color-black);
@@ -391,6 +397,8 @@
   --status-info-bg: var(--color-blue-900);
   --status-info-border: var(--color-blue-500);
   --status-info-text: var(--color-blue-200);
+  --data-mask-dim: var(--color-black-a60);
+  --data-mask-ring: var(--color-white);
   --data-selection: var(--color-white-a10);
   --overlay-backdrop: var(--color-black-a60);
   --code-surface: var(--color-navy-900);
@@ -462,6 +470,8 @@
   --status-info-bg: var(--color-blue-50);
   --status-info-border: var(--color-blue-200);
   --status-info-text: var(--color-blue-600);
+  --data-mask-dim: var(--color-black-a60);
+  --data-mask-ring: var(--color-white);
   --data-selection: var(--color-navy-600-a08);
   --overlay-backdrop: var(--color-navy-600-a40);
   --code-surface: var(--color-base-page);

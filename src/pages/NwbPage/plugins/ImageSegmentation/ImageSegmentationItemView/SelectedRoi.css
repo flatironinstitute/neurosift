@@ -1,0 +1,21 @@
+.selected-roi {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.selected-roi-heading {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--text-default);
+}
+
+.selected-roi > .ns-dl {
+  inline-size: 100%;
+}
+
+.selected-roi-hint {
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--text-muted);
+}
