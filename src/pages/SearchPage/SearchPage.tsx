@@ -343,6 +343,7 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
                     }
                     types={item.types}
                     status={item.status}
+                    match={mode === "basic" ? query : undefined}
                   />
                 ))}
               </ul>

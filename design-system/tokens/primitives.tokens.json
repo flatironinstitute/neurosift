@@ -1050,6 +1050,25 @@
         }
       }
     },
+    "yellow-300-a30": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.8667,
+          0.2
+        ],
+        "hex": "#ffdd33",
+        "alpha": 0.3
+      },
+      "$extensions": {
+        "com.figma": {
+          "collection": "Primitives",
+          "scopes": []
+        }
+      }
+    },
     "yellow-600-a40": {
       "$type": "color",
       "$value": {

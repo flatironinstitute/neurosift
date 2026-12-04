@@ -25,6 +25,10 @@
       "$type": "color",
       "$value": "{color.navy.700}"
     },
+    "match": {
+      "$type": "color",
+      "$value": "{color.yellow-300-a14}"
+    },
     "row-selected": {
       "$type": "color",
       "$value": "{color.navy.100}"

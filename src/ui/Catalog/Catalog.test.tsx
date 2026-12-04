@@ -16,6 +16,7 @@ import {
   SearchRow,
   ShowMore,
 } from "./Catalog";
+import { markTerms, searchTerms } from "./markTerms";
 
 afterEach(cleanup);
 
@@ -193,6 +194,71 @@ describe("ResultRow", () => {
     expect(screen.getByText("ElectricalSeries").className).toBe(
       "ns-tag ns-tag--static",
     );
+  });
+});
+
+describe("ResultRow with a keyword search", () => {
+  it("marks each search word in the title, ignoring case", () => {
+    const { container } = render(
+      <ul>
+        <ResultRow
+          archive="OpenNeuro"
+          id="ds002041"
+          title="Mesolimbic Dopamine D2 receptors and dopamine value"
+          href="/openneuro-dataset/ds002041"
+          meta=""
+          modified=""
+          match="dopamine receptors"
+        />
+      </ul>,
+    );
+    const marks = [...container.querySelectorAll("mark.ns-catalog-match")];
+    expect(marks.map((m) => m.textContent)).toEqual([
+      "Dopamine",
+      "receptors",
+      "dopamine",
+    ]);
+    expect(
+      screen.getByRole("link", {
+        name: "Mesolimbic Dopamine D2 receptors and dopamine value",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("marks nothing without a search", () => {
+    const { container } = render(
+      <ul>
+        <ResultRow
+          archive="DANDI"
+          id="000673"
+          title="Control of working memory"
+          href="/dandiset/000673"
+          meta=""
+          modified=""
+        />
+      </ul>,
+    );
+    expect(container.querySelector("mark")).toBeNull();
+  });
+});
+
+describe("searchTerms", () => {
+  it("splits on spaces and quotes, drops 1-letter words, and puts longer words first", () => {
+    expect(searchTerms("“place cells” in a rat")).toEqual([
+      "place",
+      "cells",
+      "rat",
+      "in",
+    ]);
+  });
+
+  it("treats regex characters as plain text", () => {
+    const { container } = render(
+      <p>{markTerms("Anxa1+ neurons (mice)", "anxa1+ (mice)")}</p>,
+    );
+    expect(
+      [...container.querySelectorAll("mark")].map((m) => m.textContent),
+    ).toEqual(["Anxa1+", "(mice)"]);
   });
 });
 

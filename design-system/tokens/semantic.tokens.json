@@ -78,6 +78,20 @@
         }
       }
     },
+    "match": {
+      "$type": "color",
+      "$value": "{color.yellow-300-a50}",
+      "$description": "Behind a search word matched in a result's title.",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Semantic",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
     "row-selected": {
       "$type": "color",
       "$value": "{color.navy.600}",

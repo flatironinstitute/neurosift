@@ -227,6 +227,10 @@
   --token: var(--color-yellow-300-a14);
 }
 
+.token-color-yellow-300-a30 {
+  --token: var(--color-yellow-300-a30);
+}
+
 .token-color-yellow-600-a40 {
   --token: var(--color-yellow-600-a40);
 }
@@ -365,6 +369,10 @@
 
 .token-surface-row-hover {
   --token: var(--surface-row-hover);
+}
+
+.token-surface-match {
+  --token: var(--surface-match);
 }
 
 .token-surface-row-selected {
@@ -779,6 +787,7 @@
   --surface-overlay: var(--color-white);
   --surface-inverse: var(--color-navy-600);
   --surface-row-hover: var(--color-navy-50);
+  --surface-match: var(--color-yellow-300-a50);
   --surface-row-selected: var(--color-navy-600);
   --text-default: var(--color-neutral-900);
   --text-secondary: var(--color-neutral-700);
@@ -835,6 +844,7 @@
   --surface-overlay: var(--color-navy-800);
   --surface-inverse: var(--color-navy-50);
   --surface-row-hover: var(--color-navy-700);
+  --surface-match: var(--color-yellow-300-a14);
   --surface-row-selected: var(--color-navy-100);
   --text-default: var(--color-navy-50);
   --text-secondary: var(--color-navy-100);
@@ -891,6 +901,7 @@
   --surface-overlay: var(--color-black);
   --surface-inverse: var(--color-white);
   --surface-row-hover: var(--color-neutral-800);
+  --surface-match: var(--color-yellow-300-a30);
   --surface-row-selected: var(--color-white);
   --text-default: var(--color-white);
   --text-secondary: var(--color-white);
