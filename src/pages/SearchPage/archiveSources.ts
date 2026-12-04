@@ -44,7 +44,9 @@ export function dandisetItem(
     title: version?.name ?? d.identifier,
     path: `${DANDI_LIKE[archive].path}/${d.identifier}`,
     created: d.created,
-    modified: d.modified,
+    // The version's date, not the Dandiset record's: DANDI rarely updates the record, sorts
+    // -modified by version, and the Dandiset page shows this same version's date.
+    modified: version?.modified ?? d.modified,
     files: version?.asset_count,
     size: version?.size,
     matchingFiles: d.matching_files_count,
