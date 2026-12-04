@@ -26,7 +26,8 @@ const yAxisInfo = {
   yMax: undefined,
 };
 
-const hideToolbar = false;
+// The Time window bar above the chart zooms and pans; v2's corner icons would repeat it.
+const hideToolbar = true;
 const showTimeseriesToolbar = false; // Hide the magnifying glass controls
 
 const NwbTimeIntervalsWidget: FunctionComponent<Props> = ({
