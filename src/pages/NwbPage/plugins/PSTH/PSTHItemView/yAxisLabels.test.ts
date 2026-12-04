@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { formatTickValue, leftMarginForLabelWidth } from "./yAxisLabels";
+import {
+  formatTickValue,
+  leftMarginForLabelWidth,
+  seriesAxisLabel,
+} from "./yAxisLabels";
 
 describe("formatTickValue", () => {
   it("keeps the minus sign and drops floating-point noise", () => {
@@ -20,5 +24,28 @@ describe("leftMarginForLabelWidth", () => {
   it("widens the margin so long labels clear the axis title", () => {
     expect(leftMarginForLabelWidth(52)).toBe(85);
     expect(leftMarginForLabelWidth(52.4)).toBe(86);
+  });
+});
+
+describe("seriesAxisLabel", () => {
+  it("writes DfOverF as ΔF/F, with its unit", () => {
+    expect(seriesAxisLabel("/processing/ophys/DfOverF/DfOverF", "a.u.")).toBe(
+      "ΔF/F (a.u.)",
+    );
+  });
+
+  it("keeps other series' names, and drops a missing unit", () => {
+    expect(
+      seriesAxisLabel(
+        "/processing/ophys/Fluorescence/RoiResponseSeries",
+        "lumens",
+      ),
+    ).toBe("RoiResponseSeries (lumens)");
+    expect(
+      seriesAxisLabel("/processing/ophys/Fluorescence/Calcium", "n.a."),
+    ).toBe("Calcium");
+    expect(seriesAxisLabel("/processing/ophys/Fluorescence/Calcium")).toBe(
+      "Calcium",
+    );
   });
 });

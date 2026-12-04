@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getHdf5Dataset, getHdf5DatasetData } from "@hdf5Interface";
+import { seriesAxisLabel } from "./yAxisLabels";
 
 export class RoiClient {
   status: "pending" | "loading" | "loaded" | "error" = "pending";
@@ -12,6 +13,8 @@ export class RoiClient {
     private roiPath: string,
     shape: number[],
     private roiTimestamps0: number[],
+    /** The value axis title, such as "ΔF/F (a.u.)". */
+    readonly valueLabel: string,
   ) {
     (async () => {
       this.status = "loading";
@@ -95,6 +98,7 @@ export class RoiClient {
       roiPath,
       ds.shape,
       timestamps,
+      seriesAxisLabel(roiPath, String(ds.attrs?.unit ?? "")),
     );
     return client;
   }

@@ -34,3 +34,19 @@ export const measureTickLabels = (labels: string[]): number => {
     ...labels.map((s) => (ctx ? ctx.measureText(s).width : s.length * 7)),
   );
 };
+
+/** Series names written as scientists write them. */
+const DISPLAY_NAMES: Record<string, string> = { dfoverf: "ΔF/F" };
+/** Units that mean the file stores none. */
+const NO_UNIT = new Set(["", "n.a.", "n/a", "none", "no unit"]);
+
+/**
+ * The value axis title for a series: what it measures, then its unit, such as
+ * "ΔF/F (a.u.)" for /processing/ophys/DfOverF/DfOverF with unit a.u.
+ */
+export const seriesAxisLabel = (path: string, unit?: string): string => {
+  const name = path.split("/").filter(Boolean).pop() ?? "";
+  const shown = DISPLAY_NAMES[name.toLowerCase()] ?? name;
+  const u = (unit ?? "").trim();
+  return NO_UNIT.has(u.toLowerCase()) ? shown : `${shown} (${u})`;
+};

@@ -173,6 +173,7 @@ const PSTHUnitWidget: FunctionComponent<Props> = ({
                 spikeTrain={spikeTrain}
                 roiData={roiData}
                 roiTimestamps={roiTimestamps}
+                valueLabel={roiClient?.valueLabel}
                 unitId={unitId}
                 trialIndices={trialIndices}
                 alignToVariable={alignToVariable}
@@ -215,6 +216,8 @@ type PSTHUnitAlignToWidgetProps = {
   spikeTrain?: number[];
   roiData?: number[];
   roiTimestamps?: number[];
+  /** What the trial-aligned series measures, such as "ΔF/F (a.u.)". */
+  valueLabel?: string;
   unitId: string | number;
   trialIndices: number[] | null | undefined;
   alignToVariable: string;
@@ -233,6 +236,7 @@ const PSTHUnitAlignToWidget: FunctionComponent<PSTHUnitAlignToWidgetProps> = ({
   spikeTrain,
   roiData,
   roiTimestamps,
+  valueLabel,
   // unitId,
   trialIndices,
   alignToVariable,
@@ -480,6 +484,7 @@ const PSTHUnitAlignToWidget: FunctionComponent<PSTHUnitAlignToWidgetProps> = ({
               groups={groups}
               windowRange={windowRange}
               alignmentVariableName={alignToVariable}
+              yAxisLabel={valueLabel}
             />
           ) : (
             <></>

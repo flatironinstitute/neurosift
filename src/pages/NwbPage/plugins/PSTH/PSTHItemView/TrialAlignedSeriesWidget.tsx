@@ -23,7 +23,7 @@ type TrialAlignedSeriesWidgetProps = {
   rawTraceAlpha?: number; // opacity of the per-trial traces, 0-1 (default 1)
   showStdBand?: boolean; // draw dashed mean +/- N*std lines (default false)
   stdMultiple?: number; // the multiple N of std for the band (default 1)
-  yAxisLabel?: string; // label for the value axis (default "ROI")
+  yAxisLabel?: string; // what the value axis measures, such as "ΔF/F (a.u.)"
   // Compute the mean (and std band) separately per group, drawn in each
   // group's color, instead of a single black mean across all trials.
   // Default false preserves the original behavior.
@@ -93,7 +93,7 @@ const TrialAlignedSeriesWidget: FunctionComponent<
   rawTraceAlpha = 1,
   showStdBand = false,
   stdMultiple = 1,
-  yAxisLabel = "ROI",
+  yAxisLabel = "Value",
   perGroupStats = false,
 }) => {
   const colors = usePlotColors();
