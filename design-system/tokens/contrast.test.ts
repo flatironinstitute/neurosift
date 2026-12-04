@@ -45,6 +45,8 @@ const pairs: [string, string, number][] = [
   ...["text.default", "text.secondary", "text.table-head", "text.link"].map(
     (fg): [string, string, number] => [fg, "data.selection", TEXT],
   ),
+  // A search result's title link, with a matched word tinted behind it.
+  ["text.link", "surface.match", TEXT],
   ...STATUSES.flatMap((s): [string, string, number][] => [
     [`status.${s}.text`, `status.${s}.bg`, TEXT],
     [`status.${s}.text`, "surface.panel", TEXT],

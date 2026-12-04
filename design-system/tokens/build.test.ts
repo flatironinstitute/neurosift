@@ -6,13 +6,13 @@ const set = TokenSet.load(new URL("./", import.meta.url));
 
 describe("design tokens", () => {
   it("reads every token from the five files", () => {
-    expect(set.tokens.size).toBe(86 + 62 + 42 + 17 + 3);
+    expect(set.tokens.size).toBe(87 + 63 + 42 + 17 + 3);
   });
 
   it("gives each app theme every semantic color but the chart colors, which only charts change", () => {
     for (const theme of THEMES) {
       const overrides = set.themes.get(theme)!;
-      expect(overrides.size).toBe(52);
+      expect(overrides.size).toBe(53);
       expect([...overrides.keys()].some((p) => p.startsWith("plot."))).toBe(
         false,
       );

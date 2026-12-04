@@ -6,6 +6,7 @@ import { SearchField } from "../SearchField/SearchField";
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl";
 import { Select, type SelectOption } from "../Select/Select";
 import { useId } from "react";
+import { markTerms } from "./markTerms";
 import "../base.css";
 import "../field.css";
 import "../row-list.css";
@@ -216,6 +217,8 @@ interface ResultRowProps {
   types?: string[];
   /** Such as “Embargoed”, shown as a warning badge. */
   status?: string;
+  /** Keyword search words to mark in the title. */
+  match?: string;
 }
 
 /** One dataset in the results: archive and ID, a linked title, what it holds. */
@@ -228,6 +231,7 @@ export function ResultRow({
   modified,
   types = [],
   status,
+  match,
 }: ResultRowProps) {
   return (
     <li className="ns-catalog-result">
@@ -237,7 +241,7 @@ export function ResultRow({
         {status && <Badge status="warning">{status}</Badge>}
       </p>
       <a className="ns-catalog-title" href={href}>
-        {title}
+        {match ? markTerms(title, match) : title}
       </a>
       <p className="ns-catalog-meta">{meta}</p>
       <p className="ns-catalog-modified">{modified}</p>

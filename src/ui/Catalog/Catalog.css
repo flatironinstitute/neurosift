@@ -110,6 +110,12 @@
   color: var(--text-link);
 }
 
+/* A keyword search word in a result's title. */
+.ns-catalog-match {
+  color: inherit;
+  background: var(--surface-match);
+}
+
 .ns-catalog-more {
   display: flex;
   align-items: center;
