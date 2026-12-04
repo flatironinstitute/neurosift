@@ -36,7 +36,7 @@ const STATES = [
 
 const BEHAVIOR = [
   ["Stacking", "Every plugin that matches the file shows, highest priority first, and File information comes last, as today. A TSV shows the table, then its text."],
-  ["Copy", "Copy beside a URL copies it and says Link copied; Copy table copies the whole file and says Table copied. A blocked clipboard says so."],
+  ["Copy", "Copy beside a URL copies it and says Link copied; Copy table copies the whole file and says Table copied; Copy JSON and Copy text copy the whole file, past the first 200 lines too, and say JSON copied or Text copied. A blocked clipboard says so."],
   ["Download", "A link that opens the file in a new tab, one per URL."],
   ["TSV sort", "Every header sorts, ascending then descending; numbers sort by value. Original order puts the file’s order back."],
   ["TSV types", "Columns named id or ending in _id are in the code face; a column whose every value is a number is right-aligned in the code face; n/a and empty cells show as missing."],
@@ -53,6 +53,7 @@ const DIFFERS = [
   ["NIfTI controls", "MUI select, lowercase checkboxes, BACK and FORWARD", "Select labeled View, Checkboxes, Previous frame and Next frame", "Built"],
   ["TSV", "MUI table with stripes; every column alike", "Data table, compact; IDs and numbers typed; a row count", "Built"],
   ["Copy table", "COPY TO CLIPBOARD, turning green", "Copy table, then a Table copied toast", "Built"],
+  ["Copy JSON and text", "None", "Copy JSON or Copy text above the file, with its line count, then a toast", "Built"],
   ["JSON", "Dark, syntax highlighted", "The code face on the panel, wrapped, in the code syntax colors on values: strings, numbers, and true, false and null as keywords; keys stay in the text color", "Built"],
   ["Long text", "Rendered in full", "The first 200 lines, then Show all", "Built"],
   ["Audio facts", "Not shown", "Sample rate, Channels and Length as a description list", "Built"],
@@ -68,7 +69,7 @@ const SPECS = [
   ["NIfTI gate", "Empty state with the image icon · title type/h4 · Load, a Primary button"],
   ["NIfTI controls", "Select, Small, at least 9rem · Checkboxes · Small buttons · 8px by 16px gaps · voxel readout in type/body-sm text/muted above a border/subtle rule"],
   ["TSV", "Row count in type/body-sm text/muted · Copy table, Small · Data table, compact, at most 70vh tall"],
-  ["Text and JSON", "type/code-sm, text/default on surface/panel · 12px by 16px padding · border/subtle · pre-wrap · Disclosure after 200 lines · JSON in code/string, code/number and code/keyword, each 5.2:1 or more on surface/panel in light, 5.9:1 in dark"],
+  ["Text and JSON", "Line count in type/body-sm text/muted · Copy JSON or Copy text, Small · then type/code-sm, text/default on surface/panel · 12px by 16px padding · border/subtle · pre-wrap · Disclosure after 200 lines · JSON in code/string, code/number and code/keyword, each 5.2:1 or more on surface/panel in light, 5.9:1 in dark"],
   ["Audio", "Description list, stacked · player 48px tall on surface/panel between border/subtle rules · time as “2.87 s of 564.98 s” in type/code-sm text/muted"],
 ];
 ---

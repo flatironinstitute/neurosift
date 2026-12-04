@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import TextPreview from "./TextPreview";
 
 afterEach(cleanup);
@@ -13,6 +13,20 @@ describe("TextPreview", () => {
     render(<TextPreview text={numbered(3)} />);
     expect(screen.getByText(/line 3/)).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("offers Copy for the whole file, with the line count", () => {
+    const onCopy = vi.fn();
+    render(
+      <TextPreview
+        text={numbered(250)}
+        copyLabel="Copy JSON"
+        onCopy={onCopy}
+      />,
+    );
+    expect(screen.getByText("250 lines")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Copy JSON" }));
+    expect(onCopy).toHaveBeenCalledTimes(1);
   });
 
   it("cuts a long file at 200 lines and shows the rest on Show all", () => {
