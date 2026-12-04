@@ -26,6 +26,7 @@ const STATES = [
   ["Playing", "Pause replaces Play; the frame, the readout and the overview marker move together."],
   ["Waiting for data", "Playback holds on the frame shown, never skipping, and says “Waiting for data” until the next frames arrive."],
   ["Fitted", "Every image, frame and segmentation opens whole; the zoom readout says “Fit · 63%”."],
+  ["ROI selected", "The other masks dim and the selected one keeps its color inside a white ring. The summary ends with “· ROI 517404586 selected”, and Selected ROI lists the ID, Pixels and Center, with Clear selection."],
   ["Zoomed", "The readout says the scale. Past 100% pixels are drawn as crisp squares. The zoom stays as frames play."],
   ["Too large to show", "An image over 50 MB isn’t read. A warning takes its place, with the size and the limit: “The dataset “/processing/imaging/confocal/Confocal max z projection” is too large to load (336.69 MB). The limit is 50 MB.” In a gallery it spans the row."],
 ];
@@ -39,6 +40,7 @@ const BEHAVIOR = [
   ["Orientation", "Swap x and y, Flip x, Flip y; kept per object. Images and image collections have it too, kept in the link (orient=swap,flipx,flipy): files store images in different axis orders, so a picture can draw sideways until Swap x and y is on. Nothing is turned by default."],
   ["Gallery", "Each image with its name, brightness and contrast for grayscale. The picture and its name both open the image alone in a tab, where it zooms; the name underlines on hover."],
   ["Zoom", "Above every single image, two-photon frame and segmentation: Zoom out, Zoom in, Fit, Actual size and the scale. Wheel or pinch zooms around the pointer, drag pans, double-click zooms in."],
+  ["ROI masks", "Hovering a mask names it in a small label, “ROI 517404586”, from the table’s id column (the row number when there is none). Clicking a mask selects it; clicking it again, clicking the background or pressing Escape clears. Hover and click follow zoom, pan and Orientation. Selected ROI, under Orientation, gives the ID, Pixels (the mask’s pixel count) and Center (x, y in image pixels), or says “Click a mask to select it.”"],
   ["Size limit", "One image is read whole, up to 50 MB; a read of any dataset stops at 500 MB. Nothing over the limit downloads."],
 ];
 
@@ -48,6 +50,8 @@ const KEYS = [
   ["Fit", "Fit", "0"],
   ["Pan", "Drag", "Arrow keys, a tenth of the view"],
   ["Play or pause", "Play button, on two-photon series", "Space"],
+  ["Select an ROI", "Click a mask, on a segmentation", "—"],
+  ["Clear the ROI", "Click the mask again or the background · Clear selection", "Escape"],
 ];
 
 const DIFFERS = [
@@ -60,6 +64,7 @@ const DIFFERS = [
   ["Zoom and pan", "—", "Zoom in, Zoom out, Fit, Actual size, wheel, pinch, drag and keys", "Built"],
   ["Too-large images", "A raw count, “88262020 > 10000000”, or a silent download of the whole image", "The size and the limit in words, as a warning", "Built"],
   ["Preview of a too-large image", "—", "A downsampled read, “Preview at 1/8 resolution”", "Next"],
+  ["ROI selection", "—", "Hover names a mask; click selects it, and Selected ROI gives its ID, pixels and center", "Built"],
   ["Open the ROI table", "—", "Opens the PlaneSegmentation table in a tab", "Next"],
 ];
 
@@ -72,6 +77,9 @@ const SPECS = [
   ["Gallery", "Grid, auto-fill at the widest image · names in type/code-sm"],
   ["Open", "The picture is a button named “Open maximum_intensity_projection”; the name is a text button in type/code-sm, text/link and underlined on hover · focus ring border/focus, 2px"],
   ["Zoom", "Image zoom, above the picture, in the space the view gives it · pixelated past 100%"],
+  ["Selected ROI", "Section under Orientation, type/label heading · Description list, beside · Clear selection is a Button, Small"],
+  ["ROI hover label", "type/code-sm, text/default on surface/panel · border/strong, 1px · radius/sm"],
+  ["ROI selection", "Other masks dimmed with color/black-a60 · ring color/white, 2 image pixels wide"],
   ["Too large", "Alert, warning, in place of the image · sizes from formatBytes, such as 336.69 MB"],
 ];
 ---
@@ -112,7 +120,7 @@ const SPECS = [
     <p class="doc-note">Built from the <a href={withBase("/components/view-panel/")}>View panel</a>, <a href={withBase("/components/image-zoom/")}>Image zoom</a>, <a href={withBase("/components/sliders/")}>Sliders</a> and <a href={withBase("/components/alerts/")}>Alerts</a>.</p>
   </DocSection>
 
-  <DocSection title="Try it" lead="Swap and flip the masks, and zoom into them.">
+  <DocSection title="Try it" lead="Swap and flip the masks, zoom into them, and click one to select it.">
     <LiveScreen path="nwb?url=https://api.dandiarchive.org/api/assets/f02db27e-82eb-41dd-865a-a08bb41491da/download/&dandisetId=000728&dandisetVersion=draft&tab=view:ImageSegmentation|/processing/ophys/ImageSegmentation" title="Image segmentation, Dandiset 000728" size="tall" />
   </DocSection>
 
