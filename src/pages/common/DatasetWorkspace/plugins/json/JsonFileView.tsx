@@ -19,7 +19,7 @@ const JsonFileView: FunctionComponent<DatasetPluginProps> = ({ file }) => {
     return <ViewError what="this file" error={error ?? parsed?.error} />;
   if (parsed?.json === undefined)
     return <LoadingState label="Loading the JSON" phase="loading" />;
-  return <TextPreview text={parsed.json} />;
+  return <TextPreview text={parsed.json} language="json" />;
 };
 
 export default JsonFileView;

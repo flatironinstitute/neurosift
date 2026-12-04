@@ -1,10 +1,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "../Button/Button";
-import { highlight } from "./highlight";
+import { CodeTokens } from "./CodeTokens";
+import type { Language } from "./highlight";
 import "../base.css";
 import "./CodeBlock.css";
 
-const LANGUAGE_NAMES = { python: "Python", shell: "Shell" } as const;
+const LANGUAGE_NAMES = {
+  python: "Python",
+  shell: "Shell",
+  json: "JSON",
+} as const;
 const CONFIRM_TIME = 2000;
 
 type CodeBlockProps = {
@@ -12,12 +17,12 @@ type CodeBlockProps = {
   lineNumbers?: boolean;
 } & (
   | {
-      language: "python" | "shell";
+      language: Language;
       /** Shown in the header in place of the language, such as the file a script loads. */
       title?: string;
     }
   | {
-      /** Without a language the code is plain text, named by its title, such as "JSON" or "Output". */
+      /** Without a language the code is plain text, named by its title, such as "Output". */
       language?: undefined;
       title: string;
     }
@@ -88,18 +93,7 @@ export function CodeBlock({
                 </span>
               )}
               <span className="ns-code-text">
-                {(language
-                  ? highlight(line, language)
-                  : [{ kind: "text", text: line }]
-                ).map((token, i) =>
-                  token.kind === "text" ? (
-                    token.text
-                  ) : (
-                    <span key={i} className={`ns-code-${token.kind}`}>
-                      {token.text}
-                    </span>
-                  ),
-                )}
+                <CodeTokens line={line} language={language} />
               </span>
             </span>
           ))}
