@@ -20,6 +20,7 @@ import { TAB_BAR_HEIGHT, tabsStyle, tabStyle } from "./tabStyles";
 import { useNwbFileOverview } from "./useNwbFileOverview";
 import { setCurrentDandisetId, setTryUsingLindi } from "@hdf5Interface";
 import { toWithCurrentHash } from "./urlHash";
+import { useNwbFilePath } from "./nwbFileName";
 
 type NwbPageProps = {
   width: number;
@@ -193,6 +194,7 @@ const LeftArea: FunctionComponent<LeftAreaProps> = ({
     useEmber,
   );
   const { nwbFileOverview } = useNwbFileOverview(nwbUrl);
+  const nwbFilePath = useNwbFilePath(nwbUrl);
   const tabBarHeight = TAB_BAR_HEIGHT;
   const contentHeight = height - tabBarHeight;
 
@@ -251,6 +253,7 @@ const LeftArea: FunctionComponent<LeftAreaProps> = ({
         <NwbOverview
           nwbFileOverview={nwbFileOverview}
           nwbUrl={nwbUrl}
+          filePath={nwbFilePath}
           dandisetInfo={dandisetVersionInfo}
           width={width - 20}
           availableVersions={availableVersions}
