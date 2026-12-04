@@ -42,8 +42,8 @@
 
 /* Read by the selection layer: the dim over other masks and the ring around the selected one. */
 .segmentation-overlay {
-  --roi-dim: var(--color-black-a60);
-  --roi-ring: var(--color-white);
+  --roi-dim: var(--data-mask-dim);
+  --roi-ring: var(--data-mask-ring);
 }
 
 .segmentation-hover-label {

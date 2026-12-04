@@ -586,6 +586,33 @@
     }
   },
   "data": {
+    "mask-dim": {
+      "$type": "color",
+      "$value": "{color.black-a60}",
+      "$description": "Over the other ROI masks while one is selected. The masks sit on a black picture in every theme.",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Semantic",
+          "scopes": [
+            "FRAME_FILL",
+            "SHAPE_FILL"
+          ]
+        }
+      }
+    },
+    "mask-ring": {
+      "$type": "color",
+      "$value": "{color.white}",
+      "$description": "Ring around the selected ROI mask, on the black picture.",
+      "$extensions": {
+        "com.figma": {
+          "collection": "Semantic",
+          "scopes": [
+            "STROKE_COLOR"
+          ]
+        }
+      }
+    },
     "selection": {
       "$type": "color",
       "$value": "{color.navy.600-a08}",
