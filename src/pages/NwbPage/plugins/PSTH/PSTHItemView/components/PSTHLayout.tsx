@@ -22,6 +22,7 @@ import {
   PSTHTrialAlignedSeriesMode,
 } from "../types";
 import PSTHUnitWidget from "../PSTHUnitWidget";
+import { CHART_HEIGHT } from "../../psthSettings";
 
 type Props = {
   width: number;
@@ -56,7 +57,6 @@ type Props = {
 
 const PSTHLayout: FunctionComponent<Props> = ({
   width,
-  height,
   nwbUrl,
   path,
   unitsPath,
@@ -104,10 +104,7 @@ const PSTHLayout: FunctionComponent<Props> = ({
     open: open[key],
     onToggle: (o: boolean) => setOpen((prev) => ({ ...prev, [key]: o })),
   });
-  const unitWidgetHeight = Math.min(
-    height,
-    prefs.height === "small" ? 300 : prefs.height === "medium" ? 600 : 900,
-  );
+  const unitWidgetHeight = CHART_HEIGHT[prefs.height];
   const noun = mode === "psth" ? "unit" : "ROI";
   const total =
     mode === "psth"
