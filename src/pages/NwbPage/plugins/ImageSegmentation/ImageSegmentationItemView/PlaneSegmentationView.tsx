@@ -14,6 +14,11 @@ import {
   Hdf5Group,
 } from "@hdf5Interface";
 import { neurodataTypeInheritsFrom } from "../../../neurodataTypeInheritance";
+import {
+  sizeFromImageSeriesShape,
+  sizeFromImageShape,
+  sizeFromPixelMask,
+} from "./planeImageSize";
 
 type Props = {
   width: number;
@@ -201,7 +206,31 @@ const determineImageSizeFromNwbFileContext = async (
       }
     }
   }
-  return undefined;
+  return await determineImageSizeFromPlaneSegmentation(nwbUrl, objectPath);
+};
+
+// Without a sibling Images group: the plane's own reference_images, then the mask extent.
+const determineImageSizeFromPlaneSegmentation = async (
+  nwbUrl: string,
+  objectPath: string,
+) => {
+  const refPath = `${objectPath}/reference_images`;
+  const refGroup = await getHdf5Group(nwbUrl, refPath);
+  for (const ds of refGroup?.datasets ?? []) {
+    const size = sizeFromImageShape(ds.shape);
+    if (size) return size;
+  }
+  for (const sg of refGroup?.subgroups ?? []) {
+    const data = await getHdf5Dataset(nwbUrl, `${refPath}/${sg.name}/data`);
+    const size = data && sizeFromImageSeriesShape(data.shape);
+    if (size) return size;
+  }
+  const points = await getHdf5DatasetData(
+    nwbUrl,
+    `${objectPath}/pixel_mask`,
+    {},
+  );
+  return points ? sizeFromPixelMask(points as any) : undefined;
 };
 
 const PlaneSegmentationView: FunctionComponent<Props> = ({
