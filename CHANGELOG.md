@@ -1,5 +1,9 @@
 # Changes
 
+## December 4, 2026
+
+- The NWB page overview now shows the file's path in its dandiset (for example `sub-457841/sub-457841_ses-20190920T095938_obj-15smnjp_image+ophys.nwb`) above the dandiset information, looked up from the DANDI asset id in the url. For other urls it shows the file name from the url. Previously the file name was lost once a file was opened from a dandiset.
+
 ## October 21, 2026
 
 - Removed annotations: the Annotations page, the annotation panels on dandiset, NWB and OpenNeuro pages, the home page's highlighted views, and the notebook and chat links built from annotations. They had not been used since mid-2025, and depended on the `neurosift-annotation-manager` service.
