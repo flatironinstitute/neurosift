@@ -8,12 +8,16 @@ import {
 import getAuthorizationHeaderForUrl from "../util/getAuthorizationHeaderForUrl";
 import { neurodataTypeInheritsFrom } from "./neurodataTypeInheritance";
 
+import { uniformEndTime } from "./videoTimeRange";
+
 export type ExternalVideoCandidate = {
   path: string;
   name: string;
   externalFile: string;
   startTime: number;
   endTime: number;
+  /** The file has no frame times, so the end comes from the video's length. */
+  lengthFromVideo?: boolean;
 };
 
 /** Why a video can't be shown: an HTTP status, a network failure, a format the browser can't play, or another error. */
@@ -335,7 +339,7 @@ export const getSeriesTimeRange = async (
     if (rate > 0 && dataDataset && dataDataset.shape.length > 0) {
       return {
         startTime,
-        endTime: startTime + (dataDataset.shape[0] - 1) / rate,
+        endTime: uniformEndTime(startTime, rate, dataDataset.shape[0]),
       };
     }
     return { startTime, endTime: startTime };

@@ -31,6 +31,7 @@ import {
   VideoProblem,
   videoProblemOf,
 } from "./externalVideoUtils";
+import { withVideoLength } from "./videoTimeRange";
 
 import { useSearchParams } from "react-router-dom";
 import {
@@ -992,9 +993,11 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
                           />
                           <p className="videos-item-note">
                             {candidate.path} ·{" "}
-                            {candidate.endTime > candidate.startTime
-                              ? `${formatSeconds(candidate.startTime)}–${formatSeconds(candidate.endTime)} s`
-                              : "no frame times"}
+                            {candidate.lengthFromVideo
+                              ? `no frame times · ${formatSeconds(candidate.startTime)}–${formatSeconds(candidate.endTime)} s, from the video`
+                              : candidate.endTime > candidate.startTime
+                                ? `${formatSeconds(candidate.startTime)}–${formatSeconds(candidate.endTime)} s`
+                                : "no frame times"}
                           </p>
                           {reason && (
                             <p className="videos-item-note">{reason}</p>
@@ -1100,6 +1103,18 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
                               ...prev,
                               [video.path]: true,
                             }));
+                            // With no frame times, the clock and timeline
+                            // take their length from the video.
+                            const sized = withVideoLength(
+                              video,
+                              e.currentTarget.duration,
+                            );
+                            if (sized !== video)
+                              setCandidates((prev) =>
+                                prev.map((c) =>
+                                  c.path === video.path ? sized : c,
+                                ),
+                              );
                             const current =
                               sharedTimeRef.current === undefined
                                 ? video.startTime
