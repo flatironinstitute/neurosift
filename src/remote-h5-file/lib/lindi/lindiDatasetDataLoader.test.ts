@@ -16,6 +16,7 @@ if (typeof URL.createObjectURL !== "function") {
 }
 const { default: lindiDatasetDataLoader } =
   await import("./lindiDatasetDataLoader");
+const { MAX_CONCURRENT_CHUNK_READS } = await import("./concurrency");
 
 const prod = (a: number[]) => a.reduce((x, y) => x * y, 1);
 
@@ -260,5 +261,40 @@ describe("lindiDatasetDataLoader", () => {
     ];
     const { result } = await load(shape, chunks, slice);
     expect(result).toEqual(expectedSlice(shape, slice));
+  });
+
+  it("reads a long series of many chunks a few at a time", async () => {
+    // Like a pose series: many rows, a few columns, small chunks.
+    const shape = [3000, 2];
+    const chunkShape = [5, 2];
+    const { client, zarray, readPaths } = makeChunkStore(
+      shape,
+      chunkShape,
+      "<f4",
+    );
+    let active = 0;
+    let peak = 0;
+    const slowClient = {
+      readBinary: async (path: string, o: { decodeArray?: boolean }) => {
+        active++;
+        peak = Math.max(peak, active);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        active--;
+        return client.readBinary(path, o);
+      },
+    };
+    const result = await lindiDatasetDataLoader({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      client: slowClient as any,
+      path: "x",
+      zarray,
+      slice: [[0, 3000]],
+    });
+    expect(Array.from(result as ArrayLike<number>)).toEqual(
+      expectedSlice(shape, [[0, 3000]]),
+    );
+    expect(readPaths.length).toBe(600);
+    expect(peak).toBeLessThanOrEqual(MAX_CONCURRENT_CHUNK_READS);
+    expect(peak).toBeGreaterThan(1);
   });
 });
