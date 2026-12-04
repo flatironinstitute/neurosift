@@ -32,6 +32,12 @@ import {
   videoProblemOf,
 } from "./externalVideoUtils";
 import { withVideoLength } from "./videoTimeRange";
+import {
+  clockLeader,
+  compatibilityProblem,
+  defaultSelection,
+  sessionWindowOf,
+} from "./videoSelection";
 
 import { useSearchParams } from "react-router-dom";
 import {
@@ -52,7 +58,6 @@ type Props = {
   isExpanded?: boolean;
 };
 
-const START_TOLERANCE_SEC = 0.25;
 const DRIFT_TOLERANCE_SEC = 0.1;
 // Left/Right arrow keys seek the shared timeline by this much (YouTube uses 5 s).
 const ARROW_SEEK_SEC = 5;
@@ -85,38 +90,6 @@ const findFrameIndexForSessionTime = (timestamps: Float64Array, t: number) => {
     else hi = mid - 1;
   }
   return lo;
-};
-
-const areCompatible = (
-  a: ExternalVideoCandidate,
-  b: ExternalVideoCandidate,
-  tolerance = START_TOLERANCE_SEC,
-) => {
-  const startDiff = Math.abs(a.startTime - b.startTime);
-  if (startDiff > tolerance) {
-    return false;
-  }
-  const overlapStart = Math.max(a.startTime, b.startTime);
-  const overlapEnd = Math.min(a.endTime, b.endTime);
-  return overlapEnd > overlapStart;
-};
-
-const getCompatibilityReason = (
-  candidate: ExternalVideoCandidate,
-  selected: ExternalVideoCandidate[],
-) => {
-  for (const item of selected) {
-    const startDiff = Math.abs(candidate.startTime - item.startTime);
-    if (startDiff > START_TOLERANCE_SEC) {
-      return `Start time differs by more than ${START_TOLERANCE_SEC.toFixed(2)} s`;
-    }
-    const overlapStart = Math.max(candidate.startTime, item.startTime);
-    const overlapEnd = Math.min(candidate.endTime, item.endTime);
-    if (!(overlapEnd > overlapStart)) {
-      return "No overlapping session-time range";
-    }
-  }
-  return undefined;
 };
 
 // videoOrder encodes both the selection and its order. We serialize by series
@@ -258,6 +231,8 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
   // instant and keeps its playback position, with no remount churn.
   const [mountedPaths, setMountedPaths] = useState<string[]>([]);
   const initialVideoOrderApplied = useRef(false);
+  // The videos the tab opens on when the link names none.
+  const [defaultPaths, setDefaultPaths] = useState<string[]>([]);
   const [layoutMode, setLayoutMode] = useState<LayoutMode>(() => {
     const param = linked.get("layout");
     if (param === "row" || param === "column" || param === "grid") return param;
@@ -319,12 +294,11 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
   useEffect(() => {
     if (candidates.length === 0 || initialVideoOrderApplied.current) return;
     initialVideoOrderApplied.current = true;
+    const opening = defaultSelection(candidates);
+    setDefaultPaths(opening);
     const param = linked.get("order");
-    if (!param) return;
-    const paths = decodeVideoOrder(param, candidates);
-    if (paths.length > 0) {
-      setSelectedPaths(paths);
-    }
+    const paths = param ? decodeVideoOrder(param, candidates) : [];
+    setSelectedPaths(paths.length > 0 ? paths : opening);
   }, [candidates, linked]);
 
   useEffect(() => {
@@ -436,12 +410,10 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
       .filter((c) => c !== undefined);
   }, [candidates, mountedPaths]);
 
-  const sessionWindow = useMemo(() => {
-    if (selectedVideos.length === 0) return undefined;
-    const start = Math.max(...selectedVideos.map((item) => item.startTime));
-    const end = Math.min(...selectedVideos.map((item) => item.endTime));
-    return { start, end };
-  }, [selectedVideos]);
+  const sessionWindow = useMemo(
+    () => sessionWindowOf(selectedVideos),
+    [selectedVideos],
+  );
 
   // Keep the shared time inside the current session window as the selection
   // changes. Toggling a camera must NOT stop playback (videos stay mounted), so
@@ -640,12 +612,12 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
       syncAnimationRef.current = null;
       return;
     }
-    const leader = currentVideos[0];
+    const leader = clockLeader(currentVideos);
     const leaderElement = videoRefs.current[leader.path];
     if (leaderElement) {
       const leaderSessionTime = fileTimeToSessionTime(leader, leaderElement);
-      for (let i = 1; i < currentVideos.length; i++) {
-        const follower = currentVideos[i];
+      for (const follower of currentVideos) {
+        if (follower === leader) continue;
         const followerElement = videoRefs.current[follower.path];
         if (!followerElement) continue;
         const clampedLeaderSession = clamp(
@@ -877,7 +849,7 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
           {
             key: "order",
             value: encodeVideoOrder(selectedPaths, candidates),
-            default: "",
+            default: encodeVideoOrder(defaultPaths, candidates),
             label: "the videos shown",
           },
           {
@@ -965,22 +937,15 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
                       const selectedOthers = selectedVideos.filter(
                         (video) => video.path !== candidate.path,
                       );
-                      const compatible =
-                        isSelected ||
-                        selectedOthers.length === 0 ||
-                        selectedOthers.every((video) =>
-                          areCompatible(candidate, video),
-                        );
-                      const reason =
-                        compatible || selectedOthers.length === 0
-                          ? undefined
-                          : getCompatibilityReason(candidate, selectedOthers);
+                      const reason = isSelected
+                        ? undefined
+                        : compatibilityProblem(candidate, selectedOthers);
                       return (
                         <li key={candidate.path} className="videos-item">
                           <Checkbox
                             label={tileTitle(candidate)}
                             checked={isSelected}
-                            disabled={!compatible && !isSelected}
+                            disabled={reason !== undefined}
                             onChange={(checked) =>
                               setSelectedPaths((prev) =>
                                 checked
@@ -1134,13 +1099,10 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
                             }
                           }}
                           onTimeUpdate={() => {
-                            if (
-                              !isPlaying ||
-                              selectedVideos[0]?.path !== video.path
-                            ) {
+                            const leader = clockLeader(selectedVideos);
+                            if (!isPlaying || leader?.path !== video.path) {
                               return;
                             }
-                            const leader = selectedVideos[0];
                             const element = videoRefs.current[leader.path];
                             if (!element) return;
                             setSharedTime(
@@ -1152,7 +1114,9 @@ const MultiVideoTabView: FunctionComponent<Props> = ({
                             );
                           }}
                           onEnded={() => {
-                            if (selectedVideos[0]?.path === video.path) {
+                            if (
+                              clockLeader(selectedVideos)?.path === video.path
+                            ) {
                               setIsPlaying(false);
                             }
                           }}

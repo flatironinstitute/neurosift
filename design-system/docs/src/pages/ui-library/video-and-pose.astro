@@ -26,7 +26,7 @@ const STATES = [
   ["Can’t retrieve the video", "An error in the video area: “This video couldn’t be retrieved (HTTP 403). The link may have expired, or the Dandiset may need a DANDI API key.” with Open settings."],
   ["Can’t play the format", "An error: “This browser can’t play this video’s format. AVI files often can’t play in browsers.”"],
   ["Pose only", "Markers are drawn on a blank frame of the video’s size."],
-  ["No video shown", "In Videos: “No video shown. Check one in the list.”"],
+  ["No video shown", "In Videos, after every video is unchecked: “No video shown. Check one in the list.”"],
 ];
 
 const BEHAVIOR = [
@@ -37,7 +37,7 @@ const BEHAVIOR = [
   ["Markers", "Check to show; All markers shows or hides every one; double-click shows only that one; Skeleton draws the file’s edges."],
   ["Trails", "Show trails, with a trail length in seconds."],
   ["Confidence", "Hide markers below a confidence; Fade by confidence."],
-  ["Videos", "Check videos to show them; all play on one clock; Row, Column or Grid when two or more are shown."],
+  ["Videos", "Opens on one video, the first with frame times. Check videos to show them; all play on one clock; Row, Column or Grid when two or more are shown. A video with no frame times whose length isn’t known yet never grays out the others, and the clock follows a video with a known length."],
   ["Videos path row", "As on object tabs: “Videos” and the paths shown, comma-separated and cut with … when long; hover or focus shows them all. With several, the button reads Copy paths and copies every path, one per line. With none shown, the row lists every video in the file. Copy link adds the videos shown (order), the layout and the time, when they differ from the defaults."],
   ["Pose link", "Copy link in the object path adds the changed settings: hidden, edges, poseOnly, confidence, fade, trails, trailSeconds, video, videoSource and the paused time."],
 ];
