@@ -224,6 +224,53 @@ describe("Resizing Sift AI", () => {
   });
 });
 
+describe("Sift AI's theme", () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.theme;
+  });
+  const src = () =>
+    new URL(
+      screen.getByTitle("Chat about Dandiset 000673").getAttribute("src")!,
+    );
+
+  it("opens the chat in the page's theme", () => {
+    setup("?chat=open");
+    expect(src().searchParams.get("theme")).toBe("light");
+    cleanup();
+    document.documentElement.dataset.theme = "high-contrast";
+    setup("?chat=open");
+    expect(src().searchParams.get("theme")).toBe("high-contrast");
+  });
+
+  it("keeps the theme when it reopens a conversation", () => {
+    setup("?chat=open");
+    fromChat({ type: "chat", href: `${ORIGIN}/qp/chat/abc`, empty: false });
+    cleanup();
+    document.documentElement.dataset.theme = "dark";
+    setup("?chat=open");
+    expect(src().pathname).toBe("/qp/chat/abc");
+    expect(src().searchParams.get("theme")).toBe("dark");
+  });
+
+  it("tells the chat when the theme changes, without reloading it", async () => {
+    setup("?chat=open");
+    const frame = screen.getByTitle(
+      "Chat about Dandiset 000673",
+    ) as HTMLIFrameElement;
+    const before = frame.getAttribute("src");
+    const post = vi.spyOn(frame.contentWindow!, "postMessage");
+    await act(async () => {
+      document.documentElement.dataset.theme = "dark";
+      await Promise.resolve();
+    });
+    expect(post).toHaveBeenCalledWith(
+      { source: "neurosift-host", type: "theme", theme: "dark" },
+      ORIGIN,
+    );
+    expect(frame.getAttribute("src")).toBe(before);
+  });
+});
+
 describe("ChatDock on an NWB file's page", () => {
   const fileTitle = "Chat about sub-1_ses-1_ecephys+image.nwb";
 
