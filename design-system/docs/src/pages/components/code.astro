@@ -36,8 +36,8 @@ Duration: 1375.28 s`;
 
 const COLORS = [
   ["code/text", "neutral/900", "Names, operators, punctuation", "16.50:1"],
-  ["code/keyword", "blue/600", "import, from, def, for, in, as", "6.84:1"],
-  ["code/string", "green/700", "Strings, including paths and URLs", "5.13:1"],
+  ["code/keyword", "blue/600", "import, from, def, for, in, as · JSON true, false and null", "6.84:1"],
+  ["code/string", "green/700", "Strings, including paths and URLs · JSON string values", "5.13:1"],
   ["code/number", "amber/700", "Numbers", "4.92:1"],
   ["code/comment", "neutral/600", "Comments, upright, not italic", "6.96:1"],
   ["code/surface", "base/page", "Block background", "—"],
@@ -63,7 +63,7 @@ const code = `import { CodeBlock, InlineCode } from "@ui";
 
 <CodeBlock language="shell" code="$ pip install --upgrade lindi" />
 <CodeBlock language="python" title={fileName} code={script} />
-<CodeBlock title="JSON" code={response} />
+<CodeBlock language="json" code={response} />
 <CodeBlock title="Output" code={result} />
 
 <p>Open <InlineCode>/acquisition/LFPs</InlineCode> in Python.</p>`;
@@ -90,9 +90,9 @@ const code = `import { CodeBlock, InlineCode } from "@ui";
     <p class="doc-note">The Load in Python lines for /acquisition/LFPs, as Neurosift writes them today: a Shell block for the install, then a Script block for the object. Each copies on its own. The Python usage tab uses one Script block for the whole file, with the file name in the header.</p>
   </DocSection>
 
-  <DocSection title="Any language, and output" lead="Without a language, a block shows its code as plain text, named by its title: another language such as JSON or JavaScript, or what a script printed. It keeps the header, Copy and wrapping, without line numbers or syntax colors.">
+  <DocSection title="JSON, any language, and output" lead="JSON gets the same syntax colors on its values: strings, numbers, and true, false and null as keywords. Keys stay in the text color so they stand apart from their values. No line numbers. Without a language, a block shows its code as plain text, named by its title: another language such as JavaScript, or what a script printed. It keeps the header, Copy and wrapping, without line numbers or syntax colors.">
     <div class="code-demo">
-      <CodeBlock client:visible title="JSON" code={JSON_SAMPLE} />
+      <CodeBlock client:visible language="json" code={JSON_SAMPLE} />
       <CodeBlock client:visible title="Output" code={OUTPUT} />
     </div>
     <p class="doc-note">Neurosift Chat shows the code it ran and what it printed this way. Its Copy button is named by the title, such as “Copy Output”, and copies every line as written, $ included.</p>

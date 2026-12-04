@@ -53,7 +53,7 @@ const DIFFERS = [
   ["NIfTI controls", "MUI select, lowercase checkboxes, BACK and FORWARD", "Select labeled View, Checkboxes, Previous frame and Next frame", "Built"],
   ["TSV", "MUI table with stripes; every column alike", "Data table, compact; IDs and numbers typed; a row count", "Built"],
   ["Copy table", "COPY TO CLIPBOARD, turning green", "Copy table, then a Table copied toast", "Built"],
-  ["JSON", "Dark, syntax highlighted", "The code face on the panel, wrapped, no highlighting; Code block only knows Python and shell", "To confirm"],
+  ["JSON", "Dark, syntax highlighted", "The code face on the panel, wrapped, in the code syntax colors on values: strings, numbers, and true, false and null as keywords; keys stay in the text color", "Built"],
   ["Long text", "Rendered in full", "The first 200 lines, then Show all", "Built"],
   ["Audio facts", "Not shown", "Sample rate, Channels and Length as a description list", "Built"],
   ["Audio controls", "MUI icon buttons in a gray bar", "Icon buttons in a labeled Audio player region", "Built"],
@@ -68,7 +68,7 @@ const SPECS = [
   ["NIfTI gate", "Empty state with the image icon · title type/h4 · Load, a Primary button"],
   ["NIfTI controls", "Select, Small, at least 9rem · Checkboxes · Small buttons · 8px by 16px gaps · voxel readout in type/body-sm text/muted above a border/subtle rule"],
   ["TSV", "Row count in type/body-sm text/muted · Copy table, Small · Data table, compact, at most 70vh tall"],
-  ["Text and JSON", "type/code-sm, text/default on surface/panel · 12px by 16px padding · border/subtle · pre-wrap · Disclosure after 200 lines"],
+  ["Text and JSON", "type/code-sm, text/default on surface/panel · 12px by 16px padding · border/subtle · pre-wrap · Disclosure after 200 lines · JSON in code/string, code/number and code/keyword, each 5.2:1 or more on surface/panel in light, 5.9:1 in dark"],
   ["Audio", "Description list, stacked · player 48px tall on surface/panel between border/subtle rules · time as “2.87 s of 564.98 s” in type/code-sm text/muted"],
 ];
 ---

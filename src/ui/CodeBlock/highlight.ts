@@ -47,5 +47,35 @@ const shell = (line: string): Token[] => {
   ];
 };
 
-export const highlight = (line: string, language: "python" | "shell") =>
-  language === "python" ? python(line) : shell(line);
+// Keys, then string values, numbers, and true, false and null.
+const JSON_TOKENS =
+  /("(?:[^"\\]|\\.)*"(?=\s*:))|("(?:[^"\\]|\\.)*"?)|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|\b(true|false|null)\b/g;
+
+/**
+ * Keys stay in the text color so they stand apart from their values: strings
+ * read as strings, numbers as numbers, and true, false and null as keywords.
+ */
+const json = (line: string): Token[] => {
+  const tokens: Token[] = [];
+  let at = 0;
+  for (const m of line.matchAll(JSON_TOKENS)) {
+    const [text, key, string, number] = m;
+    if (key) continue;
+    const kind: TokenKind = string ? "string" : number ? "number" : "keyword";
+    if (m.index > at)
+      tokens.push({ kind: "text", text: line.slice(at, m.index) });
+    tokens.push({ kind, text });
+    at = m.index + text.length;
+  }
+  if (at < line.length) tokens.push({ kind: "text", text: line.slice(at) });
+  return tokens;
+};
+
+export type Language = "python" | "shell" | "json";
+
+export const highlight = (line: string, language: Language) =>
+  language === "python"
+    ? python(line)
+    : language === "json"
+      ? json(line)
+      : shell(line);

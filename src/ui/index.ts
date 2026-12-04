@@ -60,6 +60,7 @@ export type { Crumb } from "./Navigation/Breadcrumbs";
 export { ObjectPath } from "./Navigation/ObjectPath";
 
 export { CodeBlock, InlineCode } from "./CodeBlock/CodeBlock";
+export { CodeTokens } from "./CodeBlock/CodeTokens";
 
 export { AccordionItem, Disclosure } from "./Accordion/Accordion";
 

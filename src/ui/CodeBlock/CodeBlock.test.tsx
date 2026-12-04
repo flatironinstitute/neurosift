@@ -147,3 +147,20 @@ describe("InlineCode", () => {
     expect(container.textContent).toBe("/acquisition/LFPs");
   });
 });
+
+describe("JSON", () => {
+  it("colors values, not keys: strings, numbers and true, false and null", () => {
+    const json = `{\n  "name": "a \\"quoted\\" b",\n  "n": -1.5e3,\n  "ok": true,\n  "none": null\n}`;
+    const { container } = render(<CodeBlock language="json" code={json} />);
+    expect(screen.getByText("JSON")).toBeTruthy();
+    expect(container.querySelector(".ns-code-line-number")).toBeNull();
+    const of = (kind: string) =>
+      [...container.querySelectorAll(`.ns-code-${kind}`)].map(
+        (e) => e.textContent,
+      );
+    expect(of("string")).toEqual(['"a \\"quoted\\" b"']);
+    expect(of("number")).toEqual(["-1.5e3"]);
+    expect(of("keyword")).toEqual(["true", "null"]);
+    expect(container.textContent).toContain(json.split("\n")[2]);
+  });
+});
