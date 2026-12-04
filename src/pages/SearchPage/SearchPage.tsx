@@ -160,6 +160,9 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
           : loading
             ? "Loading datasets…"
             : `${plural(total, "dataset")}`;
+  // Neurodata types searches by the picked types, not the text, so with none
+  // picked there is nothing to count or to call a miss.
+  const pickTypesFirst = mode === "types" && types.length === 0;
   const filtersOn =
     (mode === "basic" ? ARCHIVES.length - archives.length : 0) + types.length;
   const single =
@@ -242,7 +245,11 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
             only: m === "basic" ? KEYWORDS_ONLY : undefined,
           })
         }
-        total={catalog.loading ? undefined : plural(total, "dataset")}
+        total={
+          catalog.loading || pickTypesFirst
+            ? undefined
+            : plural(total, "dataset")
+        }
         loading={catalog.loading}
       />
       {fromKeywords ? (
@@ -304,10 +311,22 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
               API quota limits. Try Keywords.
             </InlineMessage>
           )}
-          {catalog.loading ? (
+          {pickTypesFirst ? (
+            <EmptyState title="Pick the types to look for">
+              Choose one or more neurodata types on the left, such as Units or
+              ElectricalSeries. Dandisets with a file holding every type you
+              pick appear here.
+            </EmptyState>
+          ) : catalog.loading ? (
             <SkeletonRows rows={FILL_ROWS} />
           ) : catalog.items.length === 0 ? (
-            query || types.length > 0 ? (
+            mode === "types" ? (
+              <EmptyState
+                title={`No Dandisets have a file with ${types.join(" and ")}.`}
+              >
+                Try fewer types, or Keywords.
+              </EmptyState>
+            ) : query || types.length > 0 ? (
               <EmptyState
                 title={`No datasets match ${query ? `“${query}”` : "these types"}.`}
                 action={
