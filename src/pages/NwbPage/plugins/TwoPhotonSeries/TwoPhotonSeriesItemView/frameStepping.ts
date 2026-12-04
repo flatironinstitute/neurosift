@@ -37,6 +37,21 @@ export const framesToRead = (
     ? Math.min(MAX_READ_AHEAD, Math.max(1, Math.ceil((rate * speed) / 2)))
     : 1;
 
+/** Bytes of frames queued ahead of the one shown while playing, at most. */
+export const MAX_AHEAD_BYTES = 32 * 1024 * 1024;
+/** Blocks queued ahead: about two seconds at half a second each. */
+export const BLOCKS_AHEAD = 4;
+
+// Blocks of `blockFrames` to keep loading ahead, at least one, within the byte limit.
+export const blocksAhead = (blockFrames: number, frameBytes: number) =>
+  Math.max(
+    1,
+    Math.min(
+      BLOCKS_AHEAD,
+      Math.floor(MAX_AHEAD_BYTES / (blockFrames * frameBytes)),
+    ),
+  );
+
 export const splitFrames = <
   T extends { subarray(a: number, b: number): T; length: number },
 >(

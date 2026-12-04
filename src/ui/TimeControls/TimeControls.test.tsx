@@ -244,6 +244,8 @@ describe("Playback", () => {
     expect(screen.getByRole("status").textContent).toContain(
       "Waiting for data",
     );
+    rerender(<Playback {...props} waiting waitingText="Playing slower" />);
+    expect(screen.getByRole("status").textContent).toContain("Playing slower");
   });
 
   it("turns off Play and speed with a reason beside them", () => {

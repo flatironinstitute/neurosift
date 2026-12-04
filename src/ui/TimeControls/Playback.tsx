@@ -22,6 +22,8 @@ interface PlaybackProps {
   readout?: string;
   /** Playing, but held until the next stretch of data loads. */
   waiting?: boolean;
+  /** What to say while waiting; defaults to “Waiting for data”. */
+  waitingText?: string;
   /** Turns off Play and speed, and says why beside them. */
   disabledReason?: string;
 }
@@ -35,6 +37,7 @@ export function Playback({
   time,
   readout,
   waiting = false,
+  waitingText = "Waiting for data",
   disabledReason,
 }: PlaybackProps) {
   const statusId = useId();
@@ -72,7 +75,7 @@ export function Playback({
         {waiting && (
           <>
             <Spinner />
-            Waiting for data
+            {waitingText}
           </>
         )}
       </span>

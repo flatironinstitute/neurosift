@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  BLOCKS_AHEAD,
   MAX_READ_AHEAD,
+  blocksAhead,
   canStepFrame,
   clampFrameIndex,
   framesToRead,
@@ -61,6 +63,18 @@ describe("framesToRead", () => {
     expect(framesToRead(true, 30, 8)).toBe(MAX_READ_AHEAD);
     expect(framesToRead(true, 1, 0.1)).toBe(1);
     expect(framesToRead(true, undefined, 1)).toBe(1);
+  });
+});
+
+describe("blocksAhead", () => {
+  const MB = 1024 * 1024;
+  it("queues two seconds of half-second blocks", () => {
+    expect(blocksAhead(5, MB / 2)).toBe(BLOCKS_AHEAD);
+    expect(blocksAhead(15, 1000)).toBe(BLOCKS_AHEAD);
+  });
+  it("queues fewer when frames are large, never none", () => {
+    expect(blocksAhead(16, MB)).toBe(2);
+    expect(blocksAhead(32, 4 * MB)).toBe(1);
   });
 });
 
