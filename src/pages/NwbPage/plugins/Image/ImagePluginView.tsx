@@ -3,7 +3,11 @@ import { EmptyState, LoadingState, ViewPanel } from "@ui";
 import { neurodataTypeInheritsFrom } from "../../neurodataTypeInheritance";
 import { useNwbFileSpecifications } from "../../SpecificationsView/SetupNwbFileSpecificationsProvider";
 import { TIME_VIEW_CHROME, TIME_VIEW_INSET } from "../common/TimeView";
-import ImagesItemView, { ImageItem } from "./ImagesItemView";
+import ImagesItemView, {
+  ImageItem,
+  OrientationControl,
+} from "./ImagesItemView";
+import { useImageOrientation } from "./useImageOrientation";
 
 type Props = {
   nwbUrl: string;
@@ -58,6 +62,7 @@ const ImagePluginViewDataset: React.FC<Props> = ({
 }) => {
   const dataset = useHdf5Dataset(nwbUrl, path);
   const specifications = useNwbFileSpecifications();
+  const [orientation, setOrientation] = useImageOrientation();
   if (!dataset)
     return <LoadingState label="Reading the image" phase="loading" />;
   const neurodataType = dataset.attrs.neurodata_type;
@@ -72,11 +77,22 @@ const ImagePluginViewDataset: React.FC<Props> = ({
       .filter(Boolean)
       .join(" · ");
     return (
-      <ViewPanel label={dataset.name} summary={summary} controls={null}>
+      <ViewPanel
+        label={dataset.name}
+        summary={summary}
+        controls={null}
+        settings={
+          <OrientationControl
+            orientation={orientation}
+            onChange={setOrientation}
+          />
+        }
+      >
         <ImageItem
           nwbUrl={nwbUrl}
           path={path}
           neurodataType={neurodataType}
+          orientation={orientation}
           zoomArea={{
             width: Math.max(width - TIME_VIEW_INSET, MIN_VIEW),
             height: Math.max(height - IMAGE_CHROME, MIN_VIEW),

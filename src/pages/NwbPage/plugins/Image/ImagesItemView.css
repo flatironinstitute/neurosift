@@ -38,6 +38,38 @@
   min-inline-size: 0;
 }
 
+/* In the collection the picture opens the image on its own. */
+.images-open {
+  display: block;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.images-open:focus-visible {
+  outline: var(--border-width-2) solid var(--border-focus);
+  outline-offset: var(--space-0-5);
+}
+
+.images-name--open {
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.images-name--open:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+.images-name--open:focus-visible {
+  outline: var(--border-width-2) solid var(--border-focus);
+  outline-offset: var(--space-0-5);
+}
+
 .images-name {
   overflow: hidden;
   font: var(--type-code-sm);

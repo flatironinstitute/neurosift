@@ -1,6 +1,5 @@
 import {
   Alert,
-  IconButton,
   ImageZoom,
   LoadingState,
   Slider,
@@ -16,6 +15,7 @@ import {
   useState,
 } from "react";
 import "./ImagesItemView.css";
+import { useImageOrientation } from "./useImageOrientation";
 import { galleryImages } from "./imageGallery";
 import LazyFrame from "@components/LazyFrame";
 import {
@@ -28,6 +28,8 @@ import { DatasetDataType } from "@remote-h5-file";
 import { getNeurodataTypeAncestry } from "../../neurodataTypeInheritance";
 import { useNwbFileSpecifications } from "../../SpecificationsView/SetupNwbFileSpecificationsProvider";
 import ViewError from "@components/ViewError/ViewError";
+import PlaneTransformSelector from "../ImageSegmentation/ImageSegmentationItemView/PlaneTransformSelector";
+import { orientedSize, sourcePixel, type Orientation } from "./orientation";
 import {
   MAX_IMAGE_BYTES,
   datasetBytes,
@@ -36,6 +38,17 @@ import {
 
 const imageBytes = (ds: { shape: number[]; dtype: string }) =>
   datasetBytes(ds.shape, ds.dtype);
+
+/** Swap x and y, Flip x, Flip y: files store images in different axis orders. */
+export const OrientationControl: FunctionComponent<{
+  orientation: Orientation;
+  onChange: (o: Orientation) => void;
+}> = ({ orientation, onChange }) => (
+  <PlaneTransformSelector
+    planeTransform={orientation}
+    setPlaneTransform={onChange}
+  />
+);
 
 type Props = {
   width: number;
@@ -52,11 +65,17 @@ const ImagesItemView: FunctionComponent<Props> = ({
   onOpenObjectInNewTab,
 }) => {
   const group = useHdf5Group(nwbUrl, path);
+  const [orientation, setOrientation] = useImageOrientation();
   const {
     images,
-    width: imageWidth,
-    height: imageHeight,
+    width: storedWidth,
+    height: storedHeight,
   } = useMemo(() => galleryImages(group?.datasets ?? []), [group]);
+  const { width: imageWidth, height: imageHeight } = orientedSize(
+    storedWidth,
+    storedHeight,
+    orientation,
+  );
   if (!group)
     return <LoadingState label="Reading the images" phase="loading" />;
   const n = images.length;
@@ -65,10 +84,20 @@ const ImagesItemView: FunctionComponent<Props> = ({
       label={path.split("/").pop() || path}
       summary={`${n.toLocaleString("en-US")} image${n === 1 ? "" : "s"}, up to ${imageWidth.toLocaleString("en-US")} × ${imageHeight.toLocaleString("en-US")} px`}
       controls={null}
+      settings={
+        <OrientationControl
+          orientation={orientation}
+          onChange={setOrientation}
+        />
+      }
     >
       <Gallery width={imageWidth} height={imageHeight}>
         {images.map((ds) => {
           const tooLarge = imageBytes(ds) > MAX_IMAGE_BYTES;
+          const open =
+            onOpenObjectInNewTab && !tooLarge
+              ? () => onOpenObjectInNewTab(ds.path)
+              : undefined;
           return (
             <figure
               key={ds.path}
@@ -83,18 +112,21 @@ const ImagesItemView: FunctionComponent<Props> = ({
                   nwbUrl={nwbUrl}
                   path={ds.path}
                   neurodataType={ds.attrs["neurodata_type"]}
+                  orientation={orientation}
+                  onOpen={open}
                 />
               </LazyFrame>
               <figcaption className="images-caption">
-                <span className="images-name">{ds.name}</span>
-                {onOpenObjectInNewTab && !tooLarge && (
-                  <IconButton
-                    icon="launch"
-                    label={`Open ${ds.name} to zoom`}
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onOpenObjectInNewTab(ds.path)}
-                  />
+                {open ? (
+                  <button
+                    type="button"
+                    className="images-name images-name--open"
+                    onClick={open}
+                  >
+                    {ds.name}
+                  </button>
+                ) : (
+                  <span className="images-name">{ds.name}</span>
                 )}
               </figcaption>
             </figure>
@@ -130,6 +162,9 @@ type ImageItemProps = {
   path: string;
   neurodataType: string;
   zoomArea?: ZoomArea;
+  orientation: Orientation;
+  /** In the collection: opens the image on its own. */
+  onOpen?: () => void;
 };
 
 const coreImageTypes = ["GrayscaleImage", "RGBImage", "RGBAImage", "Image"];
@@ -139,6 +174,8 @@ export const ImageItem: FunctionComponent<ImageItemProps> = ({
   path,
   neurodataType,
   zoomArea,
+  orientation,
+  onOpen,
 }) => {
   const dataset = useHdf5Dataset(nwbUrl, path);
   if (!dataset)
@@ -156,6 +193,8 @@ export const ImageItem: FunctionComponent<ImageItemProps> = ({
       dataset={dataset}
       neurodataType={neurodataType}
       zoomArea={zoomArea}
+      orientation={orientation}
+      onOpen={onOpen}
     />
   );
 };
@@ -165,7 +204,9 @@ const ImageData: FunctionComponent<{
   dataset: Hdf5Dataset;
   neurodataType: string;
   zoomArea?: ZoomArea;
-}> = ({ nwbUrl, dataset, neurodataType, zoomArea }) => {
+  orientation: Orientation;
+  onOpen?: () => void;
+}> = ({ nwbUrl, dataset, neurodataType, zoomArea, orientation, onOpen }) => {
   const { data, errorMessage } = useHdf5DatasetData(nwbUrl, dataset.path);
   const specifications = useNwbFileSpecifications();
   // Resolve to the nearest core image type in the inheritance chain, so that
@@ -180,7 +221,7 @@ const ImageData: FunctionComponent<{
   }
   if (!data) return <LoadingState label="Reading the image" phase="loading" />;
 
-  const props = { dataset, data, zoomArea };
+  const props = { dataset, data, zoomArea, orientation, onOpen };
   if (resolvedType === "GrayscaleImage") {
     return <GrayscaleImageItem {...props} />;
   } else if (resolvedType === "RGBImage") {
@@ -196,6 +237,8 @@ const ImageData: FunctionComponent<{
 type PictureProps = {
   dataset: Hdf5Dataset;
   zoomArea?: ZoomArea;
+  orientation: Orientation;
+  onOpen?: () => void;
   children: ReactNode;
 };
 
@@ -203,15 +246,34 @@ type PictureProps = {
 const Picture: FunctionComponent<PictureProps> = ({
   dataset,
   zoomArea,
+  orientation,
+  onOpen,
   children,
 }) => {
   const [zoom, setZoom] = useState<ImageZoomValue>("fit");
-  if (!zoomArea) return children;
+  if (!zoomArea)
+    return onOpen ? (
+      <button
+        type="button"
+        className="images-open"
+        aria-label={`Open ${dataset.name}`}
+        onClick={onOpen}
+      >
+        {children}
+      </button>
+    ) : (
+      children
+    );
+  const { width, height } = orientedSize(
+    dataset.shape[1],
+    dataset.shape[0],
+    orientation,
+  );
   return (
     <ImageZoom
       label={dataset.name}
-      width={dataset.shape[1]}
-      height={dataset.shape[0]}
+      width={width}
+      height={height}
       value={zoom}
       onChange={setZoom}
       viewWidth={zoomArea.width}
@@ -226,15 +288,20 @@ type GrayscaleImageItemProps = {
   dataset: Hdf5Dataset;
   data: DatasetDataType;
   zoomArea?: ZoomArea;
+  orientation: Orientation;
+  onOpen?: () => void;
 };
 
 const GrayscaleImageItem: FunctionComponent<GrayscaleImageItemProps> = ({
   dataset,
   data,
   zoomArea,
+  orientation,
+  onOpen,
 }) => {
   const H = dataset.shape[0];
   const W = dataset.shape[1];
+  const { width: OW, height: OH } = orientedSize(W, H, orientation);
 
   const [canvasElement, setCanvasElement] = useState<HTMLCanvasElement | null>(
     null,
@@ -266,12 +333,12 @@ const GrayscaleImageItem: FunctionComponent<GrayscaleImageItemProps> = ({
     if (!canvasElement) return;
     const ctx = canvasElement.getContext("2d");
     if (!ctx) return;
-    const imageData = ctx.createImageData(W, H);
+    const imageData = ctx.createImageData(OW, OH);
     const buf = imageData.data;
-    for (let j = 0; j < H; j++) {
-      for (let i = 0; i < W; i++) {
-        const val = data[i + j * W];
-        const ind = (i + j * W) * 4;
+    for (let j = 0; j < OH; j++) {
+      for (let i = 0; i < OW; i++) {
+        const val = data[sourcePixel(i, j, W, H, orientation)];
+        const ind = (i + j * OW) * 4;
         const v = Math.min(
           Math.max(0, ((val - windowMin) / (windowMax - windowMin)) * 255),
           255,
@@ -283,12 +350,17 @@ const GrayscaleImageItem: FunctionComponent<GrayscaleImageItemProps> = ({
       }
     }
     ctx.putImageData(imageData, 0, 0);
-  }, [canvasElement, W, H, data, maxVal, windowMin, windowMax]);
+  }, [canvasElement, W, H, OW, OH, orientation, data, windowMin, windowMax]);
 
   return (
     <div className="images-grayscale">
-      <Picture dataset={dataset} zoomArea={zoomArea}>
-        <canvas ref={(elmt) => setCanvasElement(elmt)} width={W} height={H} />
+      <Picture
+        dataset={dataset}
+        zoomArea={zoomArea}
+        orientation={orientation}
+        onOpen={onOpen}
+      >
+        <canvas ref={(elmt) => setCanvasElement(elmt)} width={OW} height={OH} />
       </Picture>
       <div className="images-controls">
         <Slider
@@ -320,6 +392,8 @@ type RegularImageItemProps = {
   dataset: Hdf5Dataset;
   data: DatasetDataType;
   zoomArea?: ZoomArea;
+  orientation: Orientation;
+  onOpen?: () => void;
 };
 
 const RegularImageItem: FunctionComponent<RegularImageItemProps> = (props) => {
@@ -344,15 +418,20 @@ type RGBImageItemProps = {
   dataset: Hdf5Dataset;
   data: DatasetDataType;
   zoomArea?: ZoomArea;
+  orientation: Orientation;
+  onOpen?: () => void;
 };
 
 const RGBImageItem: FunctionComponent<RGBImageItemProps> = ({
   dataset,
   data,
   zoomArea,
+  orientation,
+  onOpen,
 }) => {
   const H = dataset.shape[0];
   const W = dataset.shape[1];
+  const { width: OW, height: OH } = orientedSize(W, H, orientation);
 
   const [canvasElement, setCanvasElement] = useState<HTMLCanvasElement | null>(
     null,
@@ -373,14 +452,15 @@ const RGBImageItem: FunctionComponent<RGBImageItemProps> = ({
     if (!canvasElement) return;
     const ctx = canvasElement.getContext("2d");
     if (!ctx) return;
-    const imageData = ctx.createImageData(W, H);
+    const imageData = ctx.createImageData(OW, OH);
     const buf = imageData.data;
-    for (let j = 0; j < H; j++) {
-      for (let i = 0; i < W; i++) {
-        const v1 = data[(i + j * W) * 3 + 0];
-        const v2 = data[(i + j * W) * 3 + 1];
-        const v3 = data[(i + j * W) * 3 + 2];
-        const ind = (i + j * W) * 4;
+    for (let j = 0; j < OH; j++) {
+      for (let i = 0; i < OW; i++) {
+        const p = sourcePixel(i, j, W, H, orientation);
+        const v1 = data[p * 3 + 0];
+        const v2 = data[p * 3 + 1];
+        const v3 = data[p * 3 + 2];
+        const ind = (i + j * OW) * 4;
         buf[ind + 0] = v1;
         buf[ind + 1] = v2;
         buf[ind + 2] = v3;
@@ -388,11 +468,16 @@ const RGBImageItem: FunctionComponent<RGBImageItemProps> = ({
       }
     }
     ctx.putImageData(imageData, 0, 0);
-  }, [canvasElement, W, H, dataset, data]);
+  }, [canvasElement, W, H, OW, OH, orientation, dataset, data]);
 
   return (
-    <Picture dataset={dataset} zoomArea={zoomArea}>
-      <canvas ref={(elmt) => setCanvasElement(elmt)} width={W} height={H} />
+    <Picture
+      dataset={dataset}
+      zoomArea={zoomArea}
+      orientation={orientation}
+      onOpen={onOpen}
+    >
+      <canvas ref={(elmt) => setCanvasElement(elmt)} width={OW} height={OH} />
     </Picture>
   );
 };
@@ -401,15 +486,20 @@ type RGBAImageItemProps = {
   dataset: Hdf5Dataset;
   data: DatasetDataType;
   zoomArea?: ZoomArea;
+  orientation: Orientation;
+  onOpen?: () => void;
 };
 
 const RGBAImageItem: FunctionComponent<RGBAImageItemProps> = ({
   dataset,
   data,
   zoomArea,
+  orientation,
+  onOpen,
 }) => {
   const H = dataset.shape[0];
   const W = dataset.shape[1];
+  const { width: OW, height: OH } = orientedSize(W, H, orientation);
 
   const [canvasElement, setCanvasElement] = useState<HTMLCanvasElement | null>(
     null,
@@ -430,15 +520,16 @@ const RGBAImageItem: FunctionComponent<RGBAImageItemProps> = ({
     if (!canvasElement) return;
     const ctx = canvasElement.getContext("2d");
     if (!ctx) return;
-    const imageData = ctx.createImageData(W, H);
+    const imageData = ctx.createImageData(OW, OH);
     const buf = imageData.data;
-    for (let j = 0; j < H; j++) {
-      for (let i = 0; i < W; i++) {
-        const v1 = data[(i + j * W) * 4 + 0];
-        const v2 = data[(i + j * W) * 4 + 1];
-        const v3 = data[(i + j * W) * 4 + 2];
-        const v4 = data[(i + j * W) * 4 + 3];
-        const ind = (i + j * W) * 4;
+    for (let j = 0; j < OH; j++) {
+      for (let i = 0; i < OW; i++) {
+        const p = sourcePixel(i, j, W, H, orientation);
+        const v1 = data[p * 4 + 0];
+        const v2 = data[p * 4 + 1];
+        const v3 = data[p * 4 + 2];
+        const v4 = data[p * 4 + 3];
+        const ind = (i + j * OW) * 4;
         buf[ind + 0] = v1;
         buf[ind + 1] = v2;
         buf[ind + 2] = v3;
@@ -446,11 +537,16 @@ const RGBAImageItem: FunctionComponent<RGBAImageItemProps> = ({
       }
     }
     ctx.putImageData(imageData, 0, 0);
-  }, [canvasElement, W, H, dataset, data]);
+  }, [canvasElement, W, H, OW, OH, orientation, dataset, data]);
 
   return (
-    <Picture dataset={dataset} zoomArea={zoomArea}>
-      <canvas ref={(elmt) => setCanvasElement(elmt)} width={W} height={H} />
+    <Picture
+      dataset={dataset}
+      zoomArea={zoomArea}
+      orientation={orientation}
+      onOpen={onOpen}
+    >
+      <canvas ref={(elmt) => setCanvasElement(elmt)} width={OW} height={OH} />
     </Picture>
   );
 };
