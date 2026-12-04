@@ -25,6 +25,7 @@ const STATES = [
   ["Reading the tables", "A spinner says “Reading the icephys tables”; the summary waits for them."],
   ["Nothing chosen", "“Choose what to plot” with Plot all sweeps, which picks every protocol (or every condition or repetition)."],
   ["No sweeps match", "An empty state says the protocol isn’t in that condition or repetition, and to set a filter back to All."],
+  ["One-sample sweeps", "When every loaded sweep is 1 sample or less (the sweep table points at one sample of each recording), an empty state says so with the real counts and points to Widgets; the summary and Selected sweeps stay."],
   ["Loading sweeps", "A progress bar counts sweeps loaded; the plot draws as they arrive."],
   ["Sampled", "“Showing 30 of 624 sweeps, evenly spaced” with Plot more and Plot all; over 60 sweeps Plot all says how many and (slow)."],
   ["Window error", "A reversed or non-numeric window shows its error under Window start; the plot keeps the whole sweep."],

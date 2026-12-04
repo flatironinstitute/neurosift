@@ -11,6 +11,7 @@ export type SweepTrace = {
   t: Float32Array;
   y: Float32Array;
   unit: string; // SI unit string from the data dataset's NWB `unit` attr
+  seriesLength?: number; // samples in the whole referenced series
 };
 
 export type LoadedSweep = {
@@ -128,7 +129,7 @@ async function loadOneSide(
       y[i] = Number(raw[i]) * conversion + offset;
     }
   }
-  return { t, y, unit };
+  return { t, y, unit, seriesLength: dataDs.shape?.[0] };
 }
 
 export function useSweepData(

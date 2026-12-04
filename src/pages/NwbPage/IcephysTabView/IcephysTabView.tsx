@@ -41,6 +41,7 @@ import FamilyOverlayPlot from "./FamilyOverlayPlot";
 import { pickDisplayUnit } from "./displayUnit";
 import FamilySeparatePanels from "./FamilySeparatePanels";
 import ProtocolSelector from "./ProtocolSelector";
+import { findShortSweeps, shortSweepsMessage } from "./shortSweeps";
 import RepetitionSelector from "./RepetitionSelector";
 import TemporalDistribution from "./TemporalDistribution";
 import { ALL_ROW, ResolvedSweep, ScopeSelection } from "./useChain";
@@ -473,6 +474,12 @@ const IcephysTabView: FunctionComponent<IcephysTabViewProps> = ({
   }
   const isSampled = shouldRender && sweepsToLoad.length < inScopeRows.length;
   const sweepData = useSweepData(nwbUrl, sweepsToLoad);
+  // Once loaded, sweeps of 0 or 1 sample get a message instead of empty axes.
+  const shortSweeps = useMemo(() => {
+    if (sweepData.loading || sweepData.error) return null;
+    const found = findShortSweeps(sweepData.loaded);
+    return found && shortSweepsMessage(found);
+  }, [sweepData.loaded, sweepData.loading, sweepData.error]);
 
   // Shared y range per display unit across panels, once the sample has loaded.
   const yRangeByUnit = useMemo<
@@ -1090,7 +1097,12 @@ const IcephysTabView: FunctionComponent<IcephysTabViewProps> = ({
               unit="sweeps"
             />
           )}
-          {plotting && <ChartArea>{drawChart}</ChartArea>}
+          {plotting && shortSweeps && (
+            <EmptyState title={shortSweeps.title}>
+              {shortSweeps.body}
+            </EmptyState>
+          )}
+          {plotting && !shortSweeps && <ChartArea>{drawChart}</ChartArea>}
         </div>
       </ViewPanel>
     </div>
