@@ -36,8 +36,8 @@ const BEHAVIOR = [
   ["Loading ahead", "While playing, frames load in blocks of about half a second, the next block behind the one shown."],
   ["Time overview", "The bar under the controls shows the frame’s place in the recording."],
   ["Display range", "Two handles set the darkest and brightest values; the range shows beside the label."],
-  ["Orientation", "Swap x and y, Flip x, Flip y; kept per object."],
-  ["Gallery", "Each image with its name, brightness and contrast for grayscale. Open, beside the name, opens the image alone in a tab, where it zooms."],
+  ["Orientation", "Swap x and y, Flip x, Flip y; kept per object. Images and image collections have it too, kept in the link (orient=swap,flipx,flipy): files store images in different axis orders, so a picture can draw sideways until Swap x and y is on. Nothing is turned by default."],
+  ["Gallery", "Each image with its name, brightness and contrast for grayscale. The picture and its name both open the image alone in a tab, where it zooms; the name underlines on hover."],
   ["Zoom", "Above every single image, two-photon frame and segmentation: Zoom out, Zoom in, Fit, Actual size and the scale. Wheel or pinch zooms around the pointer, drag pans, double-click zooms in."],
   ["Size limit", "One image is read whole, up to 50 MB; a read of any dataset stops at 500 MB. Nothing over the limit downloads."],
 ];
@@ -70,7 +70,7 @@ const SPECS = [
   ["Display range", "Range slider, value shown, 14rem"],
   ["Orientation", "Checkbox group with a type/label legend, beside the frame"],
   ["Gallery", "Grid, auto-fill at the widest image · names in type/code-sm"],
-  ["Open", "Icon button, Small, Ghost · Carbon launch · “Open maximum_intensity_projection to zoom”"],
+  ["Open", "The picture is a button named “Open maximum_intensity_projection”; the name is a text button in type/code-sm, text/link and underlined on hover · focus ring border/focus, 2px"],
   ["Zoom", "Image zoom, above the picture, in the space the view gives it · pixelated past 100%"],
   ["Too large", "Alert, warning, in place of the image · sizes from formatBytes, such as 336.69 MB"],
 ];
