@@ -19,6 +19,7 @@ const TODAY = [
 const STATES = [
   ["Loading", "Rows show as gray placeholders; the Archive filter keeps its last counts."],
   ["No results", "“No datasets match hippocampus.” With filters on, Clear filters sits beside it."],
+  ["No types picked", "Neurodata types searches by the types picked, not the text. Before any is picked it shows “Pick the types to look for” and no count, even with text left from another mode. With types picked and nothing found: “No Dandisets have a file with Units and ImageSeries.”"],
   ["No keyword matches", "A keyword search across all three archives that finds nothing switches to Meaning in place, and says so: “No datasets match … as keywords, so these are the Dandisets closest in meaning. Meaning searches DANDI only.” with Search keywords only. Back skips the empty page. It doesn’t switch with filters on, when an archive didn’t answer, or after people pick Keywords."],
   ["One archive doesn’t answer", "Results from the others still show, above them: “OpenNeuro didn’t respond. Showing DANDI and EMBER.” with Try again."],
   ["Meaning unavailable", "An error message names API quota limits and suggests Keywords."],

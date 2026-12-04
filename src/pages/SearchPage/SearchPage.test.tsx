@@ -107,6 +107,21 @@ describe("SearchPage modes", () => {
     ).toBeTruthy();
   });
 
+  it("asks for types, with no count, before any type is picked, whatever text is left", () => {
+    open("?q=hippocampus&mode=types");
+    expect(screen.getByText("Pick the types to look for")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/No datasets match/);
+    expect(document.body.textContent).not.toMatch(/0 datasets/);
+  });
+
+  it("names the picked types when no Dandiset has them", () => {
+    open("?q=hippocampus&mode=types&types=Units,ImageSeries");
+    expect(
+      screen.getByText("No Dandisets have a file with Units and ImageSeries."),
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/hippocampus”/);
+  });
+
   it("never uses the old mode names", () => {
     open("?q=zzzz&mode=types");
     expect(document.body.textContent).not.toMatch(/Basic|Semantic|Contains/);
