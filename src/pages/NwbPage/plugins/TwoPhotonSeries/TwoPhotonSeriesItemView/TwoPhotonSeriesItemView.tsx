@@ -1,10 +1,12 @@
 import {
   canStepFrame,
   clampFrameIndex,
+  blocksAhead,
   framesToRead,
   steppedFrameIndex,
 } from "./frameStepping";
 import { FrameBlocks } from "./frameBlocks";
+import { datasetBytes } from "../../../datasetSize";
 import { frameSize } from "./frameSize";
 import { useElementSize } from "../../../useElementSize";
 import {
@@ -133,6 +135,9 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
   const [shownFrame, setShownFrame] = useState<number>();
   const readAhead = useRef(1);
   const rate = timeseriesTimestampsClient?.estimatedSamplingFrequency;
+  const frameBytes = dataDataset
+    ? datasetBytes(dataDataset.shape, dataDataset.dtype, [[0, 1]])
+    : 1;
   useEffect(() => {
     readAhead.current = framesToRead(
       playback.playing,
@@ -144,9 +149,10 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
     if (!dataDataset || dataDataset.shape.length < 3) return undefined;
     const [frames, h, w, planes = 1] = dataDataset.shape;
     return new FrameBlocks(
-      async (start, end) => {
+      async (start, end, canceler) => {
         const block = await getHdf5DatasetData(nwbUrl, dataDataset.path, {
           slice: [[start, end]],
+          canceler,
         });
         if (!block)
           throw Error(`Unable to read data from nwb file: ${dataDataset.path}`);
@@ -158,6 +164,10 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
   }, [nwbUrl, dataDataset]);
 
   const [frameIndex, setFrameIndex] = useState<number | undefined>(undefined);
+  const frameIndexRef = useRef<number>();
+  useEffect(() => {
+    frameIndexRef.current = frameIndex;
+  });
   useEffect(() => {
     if (currentTime === undefined) return undefined;
     if (!timeseriesTimestampsClient) return undefined;
@@ -194,7 +204,11 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
       // const slice = [[frameIndex, frameIndex + 1], [0, N2], [0, N3]] as [number, number][]
       const x =
         readAhead.current > 1 && frameBlocks
-          ? await frameBlocks.get(frameIndex, readAhead.current)
+          ? await frameBlocks.get(
+              frameIndex,
+              readAhead.current,
+              blocksAhead(readAhead.current, frameBytes),
+            )
           : await getHdf5DatasetData(nwbUrl, dataDataset.path, {
               slice: [[frameIndex, frameIndex + 1]],
               canceler,
@@ -229,6 +243,7 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
     timeseriesTimestampsClient,
     planeTransform,
     frameBlocks,
+    frameBytes,
   ]);
 
   const [maxDataValue, setMaxDataValue] = useState<number | undefined>(
@@ -282,6 +297,10 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
     return next < numFrames - 1;
   }
   const { playing, setPlaying, hold } = playback;
+  // On pause, reads queued ahead would delay a step, so drop them.
+  useEffect(() => {
+    if (!playing) frameBlocks?.clear(frameIndexRef.current);
+  }, [playing, frameBlocks]);
   useEffect(() => {
     if (!playing) {
       requested.current = undefined;
@@ -354,6 +373,7 @@ export const TwoPhotonSeriesItemView: FunctionComponent<Props> = ({
                 : "Frame —"
             }
             waiting={playback.waiting}
+            waitingText={`Playing slower than ${playback.speed}× while frames load`}
             disabledReason={playback.disabledReason}
           />
           <div className="ns-time-group" role="group" aria-label="Frame">

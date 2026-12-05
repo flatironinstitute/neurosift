@@ -24,7 +24,7 @@ const STATES = [
   ["Many images", "The gallery loads images as they scroll into view."],
   ["Not an image", "“Neurosift can’t draw … as an image.”, in place of a bare sentence."],
   ["Playing", "Pause replaces Play; the frame, the readout and the overview marker move together."],
-  ["Waiting for data", "Playback holds on the frame shown, never skipping, and says “Waiting for data” until the next frames arrive."],
+  ["Playing slower", "Playback holds on the frame shown, never skipping. While it waits for frames it says “Playing slower than 1× while frames load” (with the chosen speed), since a large remote file can’t always keep up."],
   ["Fitted", "Every image, frame and segmentation opens whole; the zoom readout says “Fit · 63%”."],
   ["ROI selected", "The other masks dim and the selected one keeps its color inside a white ring. The summary ends with “· ROI 517404586 selected”, and Selected ROI lists the ID, Pixels and Center, with Clear selection."],
   ["Zoomed", "The readout says the scale. Past 100% pixels are drawn as crisp squares. The zoom stays as frames play."],
@@ -34,7 +34,7 @@ const STATES = [
 const BEHAVIOR = [
   ["Playback", "Steps through frames at the chosen speed, 1× being the series’ own frame rate. The readout says which frame of how many. Speed changes mid-play; stepping, dragging the overview and the last frame pause it. Space plays and pauses when the frame has focus."],
   ["Frame", "Previous and Next step one frame, and pause playback."],
-  ["Loading ahead", "While playing, frames load in blocks of about half a second, the next block behind the one shown."],
+  ["Loading ahead", "While playing, frames load in blocks of about half a second, with up to four more blocks (about two seconds, 32 MB at most) loading behind the one shown. Pausing drops the blocks not yet started, so a step waits only for the read under way."],
   ["Time overview", "The bar under the controls shows the frame’s place in the recording."],
   ["Display range", "Two handles set the darkest and brightest values; the range shows beside the label."],
   ["Orientation", "Swap x and y, Flip x, Flip y; kept per object. Images and image collections have it too, kept in the link (orient=swap,flipx,flipy): files store images in different axis orders, so a picture can draw sideways until Swap x and y is on. Nothing is turned by default."],
