@@ -6,6 +6,7 @@ import {
   SegmentedControl,
   Slider,
   TooMuchData,
+  useLoadingPhase,
 } from "@ui";
 import ViewError from "@components/ViewError/ViewError";
 import { useCssVars } from "@components/useCssVars";
@@ -68,8 +69,8 @@ const timeseriesSettings = (o: {
   ];
 };
 
-/** Traces of a TimeSeries: the shared time and channel windows, then Neurosift's plot. */
-const CanvasFrame = ({
+/** Holds a plot at its height, so the loading message has room before data arrives. */
+const PlotFrame = ({
   height,
   children,
 }: {
@@ -78,12 +79,13 @@ const CanvasFrame = ({
 }) => {
   const ref = useCssVars<HTMLDivElement>({ "--plot-height": height });
   return (
-    <div ref={ref} className="timeseries-canvas">
+    <div ref={ref} className="timeseries-plot">
       {children}
     </div>
   );
 };
 
+/** Traces of a TimeSeries: the shared time and channel windows, then Neurosift's plot. */
 export const SimpleTimeseriesView: FunctionComponent<
   Props & { condensed?: boolean }
 > = ({ nwbUrl, path, width = 700, condensed = false }) => {
@@ -137,6 +139,21 @@ export const SimpleTimeseriesView: FunctionComponent<
         })
       : [],
   );
+
+  // The plot frame is drawn before its first block arrives, which can take
+  // seconds on a slow connection, so say the traces are coming.
+  const waitingForWindow =
+    isLoading &&
+    !zoomInRequired &&
+    !playback.playing &&
+    !!timeseriesClient &&
+    !covers(
+      loadedRange,
+      time.value.start,
+      time.value.start + time.value.duration,
+      timeseriesClient.endTime,
+    );
+  const loadingPhase = useLoadingPhase(waitingForWindow);
 
   const group = useHdf5Group(nwbUrl, path);
   const channelNames = useMemo(() => {
@@ -209,12 +226,20 @@ export const SimpleTimeseriesView: FunctionComponent<
         visibleEndTime={visibleEnd}
       />
     );
-  else if (renderer === "plotly") plot = <TimeseriesPlot {...plotProps} />;
   else
     plot = (
-      <CanvasFrame height={height}>
-        <TimeseriesPlotTSV2 {...plotProps} />
-      </CanvasFrame>
+      <PlotFrame height={height}>
+        {renderer === "plotly" ? (
+          <TimeseriesPlot {...plotProps} />
+        ) : (
+          <div className="timeseries-canvas">
+            <TimeseriesPlotTSV2 {...plotProps} />
+          </div>
+        )}
+        <div className="timeseries-plot-loading">
+          <LoadingState label="Reading the traces" phase={loadingPhase} />
+        </div>
+      </PlotFrame>
     );
 
   return (
