@@ -161,9 +161,8 @@ const TimeseriesPlot: FunctionComponent<Partial<Props>> = ({
     );
   }
 
-  if (!timestamps || !data || data.length === 0) {
-    return <div>Loading...</div>;
-  }
+  // Until data arrives the view lays its own loading message over this space.
+  if (!timestamps || !data || data.length === 0) return null;
 
   return (
     <div>

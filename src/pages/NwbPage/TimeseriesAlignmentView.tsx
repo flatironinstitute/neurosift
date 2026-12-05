@@ -7,6 +7,7 @@ import {
   IconButton,
   Legend,
   LoadingState,
+  useLoadingPhase,
   ViewPanel,
 } from "@ui";
 import {
@@ -414,6 +415,11 @@ const TimeseriesAlignmentView: FunctionComponent<Props> = ({
     [items],
   );
   const shown = items.length - hiddenPaths.size;
+  // Each item's times are read before it is listed, which can take seconds
+  // per item, so say more are coming until the search is done.
+  const findingMorePhase = useLoadingPhase(
+    !!loadingMessage && items.length > 0,
+  );
   const summary =
     items.length === 0
       ? loadingMessage
@@ -456,21 +462,27 @@ const TimeseriesAlignmentView: FunctionComponent<Props> = ({
         <LoadingState label="Finding the time series" phase="loading" />
       ) : (
         <div className="alignment-chart">
-          <ul className="alignment-list" aria-label="Times of each item">
-            {items.map((item) => (
-              <TAItemView
-                key={item.path}
-                item={item}
-                startTime={startTime}
-                endTime={endTime}
-                series={types.indexOf(item.neurodataType) + 1}
-                visible={!hiddenPaths.has(item.path)}
-                nwbUrl={nwbUrl}
-                onToggleVisible={toggleVisible}
-                onOpenTimeseriesItem={onOpenTimeseriesItem}
-              />
-            ))}
-          </ul>
+          <div className="alignment-items">
+            <ul className="alignment-list" aria-label="Times of each item">
+              {items.map((item) => (
+                <TAItemView
+                  key={item.path}
+                  item={item}
+                  startTime={startTime}
+                  endTime={endTime}
+                  series={types.indexOf(item.neurodataType) + 1}
+                  visible={!hiddenPaths.has(item.path)}
+                  nwbUrl={nwbUrl}
+                  onToggleVisible={toggleVisible}
+                  onOpenTimeseriesItem={onOpenTimeseriesItem}
+                />
+              ))}
+            </ul>
+            <LoadingState
+              label="Finding more time series"
+              phase={findingMorePhase}
+            />
+          </div>
           {types.length > 0 && (
             <Legend
               label="Neurodata types"

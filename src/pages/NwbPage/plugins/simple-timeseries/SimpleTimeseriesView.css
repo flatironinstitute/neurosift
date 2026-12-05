@@ -6,3 +6,15 @@
 .timeseries-separation {
   inline-size: 12rem;
 }
+
+/* Holds the plot and lays the loading message over it. */
+.timeseries-plot {
+  position: relative;
+  min-block-size: var(--plot-height);
+}
+
+.timeseries-plot-loading {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
