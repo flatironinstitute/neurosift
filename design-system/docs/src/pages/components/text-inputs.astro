@@ -83,7 +83,7 @@ const MESSAGE_BOX_PROPS = [
   ["value", "string", "Required", "The message, line breaks included. The box is controlled."],
   ["onChange", "(value: string) => void", "Required", "Reports each change as the new text."],
   ["onSend", "(message: string) => void", "Required", "Called by Enter and by Send, never for an empty message or while sending."],
-  ["size", "\"xl\" | \"lg\"", "\"lg\"", "Extra large is the Neurosift AI home's one box, with the Extra large Search field's quiet edge and glow. Large is for a conversation and the side panel."],
+  ["size", "\"xl\" | \"lg\"", "\"lg\"", "Extra large is the Neurosift AI home's one box, with the Extra large Search field's quiet edge and shadow. Large is for a conversation and the side panel."],
   ["sending", "boolean", "false", "An answer is coming: Send shows loading and nothing more is sent. The box stays editable for the next message."],
   ["disabled", "boolean", "false", "Locks the box and Send, for a stopped chat, an error or a missing API key. Say why nearby."],
   ["maxRows", "number", "6", "The box grows with its text up to this many lines, then scrolls."],
@@ -146,7 +146,7 @@ const MESSAGE_BOX_PROPS = [
       <MessageBox label="Message, Extra large, filled" value={"Which Dandisets have both Units and ElectricalSeries?\nOnly published ones, please, sorted by size."} onChange={noop} onSend={noop} size="xl" />
       <MessageBox label="Message, Large, sending" placeholder="Ask Neurosift" value="" onChange={noop} onSend={noop} sending />
     </div>
-    <p class="doc-note">Extra large (60px) is the Neurosift AI home's one box, with the Extra large Search field's quiet edge and soft glow and a Large Send. Large (40px) is for a conversation and the 360px side panel, with a Medium Send. Below: Extra large empty and filled, and Large while an answer is coming.</p>
+    <p class="doc-note">Extra large (60px) is the Neurosift AI home's one box, with the Extra large Search field's quiet edge and tight shadow and a Large Send. Large (40px) is for a conversation and the 360px side panel, with a Medium Send. Below: Extra large empty and filled, and Large while an answer is coming.</p>
     <CodeSample label="React" code={areaCode} />
   </DocSection>
 
