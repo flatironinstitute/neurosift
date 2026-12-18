@@ -13,7 +13,7 @@ const BADGES = [
   { status: "warning", label: "Embargoed", note: "DANDI embargo_status EMBARGOED. People need an API key with access." },
   { status: "info", label: "Unembargoing", note: "The data is being released." },
   { status: "neutral", label: "Draft", note: "The draft version of a Dandiset, beside the version number." },
-  { status: "info", label: "Experimental", note: "For features such as Neurosift Chat." },
+  { status: "info", label: "Experimental", note: "For a feature that is still being tried out." },
   { status: "count", label: "22 matching", note: "Files that match the neurodata type search." },
 ] as const;
 
@@ -28,7 +28,7 @@ const WHICH = [
 const WRITING = [
   ["Embargoed", "Status: EMBARGOED", "No caps, no field label inside a badge"],
   ["Unembargoing", "Status: UNEMBARGOING", "Same"],
-  ["Neurosift Chat, with an Experimental badge", "Neurosift Chat (experimental)", "Status as a badge, not in the name"],
+  ["A new view, with an Experimental badge", "A new view (experimental)", "Status as a badge, not in the name"],
   ["Recent", "Recent:", "Labels without colons"],
 ];
 

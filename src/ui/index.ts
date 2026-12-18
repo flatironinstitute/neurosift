@@ -9,7 +9,6 @@ export { SearchField } from "./SearchField/SearchField";
 export type { SearchSuggestion } from "./SearchField/SearchField";
 export { TextInput } from "./TextInput/TextInput";
 export { TextArea } from "./TextArea/TextArea";
-export { MessageBox } from "./MessageBox/MessageBox";
 export { Menu } from "./Menu/Menu";
 export type { MenuGroup, MenuItem } from "./Menu/Menu";
 export { Select } from "./Select/Select";
@@ -109,7 +108,5 @@ export {
   SearchRow,
   ShowMore,
 } from "./Catalog/Catalog";
-export { PromptList } from "./PromptList/PromptList";
-export type { Prompt } from "./PromptList/PromptList";
 export { ImageZoom } from "./ImageZoom/ImageZoom";
 export type { ImageZoomValue } from "./ImageZoom/zoomMath";

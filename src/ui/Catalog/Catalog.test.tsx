@@ -298,7 +298,7 @@ describe("RecentlyOpened", () => {
     expect(within(list).getByRole("link", { name: /000673/ })).toBeTruthy();
   });
 
-  it("uses the same rows as the Prompt list", () => {
+  it("uses the shared row-list rows", () => {
     render(
       <RecentlyOpened
         items={[

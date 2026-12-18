@@ -11,13 +11,12 @@ const readKeys = (): ApiKeys => ({
   emberApiKey: localStorage.getItem("emberApiKey") || "",
 });
 
-/** Keeps the API keys in this browser's localStorage; ?tab=display and ?tab=mcp open those tabs. Saves each key as it's typed, then goes back to ?return= if given. */
+/** Keeps the API keys in this browser's localStorage; ?tab=display opens that tab. Saves each key as it's typed, then goes back to ?return= if given. */
 export default function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const back = returnPath(searchParams.get("return"));
   const asked = searchParams.get("tab");
-  const tab: SettingsTab =
-    asked === "mcp" || asked === "display" ? asked : "keys";
+  const tab: SettingsTab = asked === "display" ? asked : "keys";
   const theme = useThemeChoice();
   const chartTheme = usePlotThemeChoice();
   const onTabChange = (next: SettingsTab) =>

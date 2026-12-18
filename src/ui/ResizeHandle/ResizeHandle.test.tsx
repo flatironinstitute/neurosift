@@ -10,7 +10,7 @@ const setup = (value = 400) => {
   const onReset = vi.fn();
   render(
     <ResizeHandle
-      label="Resize Sift AI"
+      label="Resize panel"
       value={value}
       min={360}
       max={638}
@@ -19,7 +19,7 @@ const setup = (value = 400) => {
       onReset={onReset}
     />,
   );
-  const handle = screen.getByRole("separator", { name: "Resize Sift AI" });
+  const handle = screen.getByRole("separator", { name: "Resize panel" });
   return { handle, onChange, onReset };
 };
 

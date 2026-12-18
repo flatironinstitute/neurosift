@@ -18,7 +18,7 @@ const STYLES: { variant: ButtonVariant; label: string; name: string; use: string
 ];
 
 const SIZES = [
-  { size: "lg", name: "Large, 40px tall", use: "Large · 40px · beside a Large input, such as the chat’s Send" },
+  { size: "lg", name: "Large, 40px tall", use: "Large · 40px · beside a Large input" },
   { size: "md", name: "Medium, 32px tall", use: "Medium · 32px · pages, panels, dialogs, toolbars" },
   { size: "sm", name: "Small, 24px tall", use: "Small · 24px · table rows, the file tree, side panels" },
 ] as const;
@@ -112,7 +112,7 @@ const ANATOMY = [
     </DocTable>
   </DocSection>
 
-  <DocSection title="Sizes" lead="Medium is the default. Small is for dense places: table rows, the file tree and side panels, where it lines up with 24px compact rows. Large is only for a button beside a Large input, such as Send next to Neurosift Chat’s message box, so the two line up at 40px.">
+  <DocSection title="Sizes" lead="Medium is the default. Small is for dense places: table rows, the file tree and side panels, where it lines up with 24px compact rows. Large is only for a button beside a Large input, so the two line up at 40px.">
     {
       SIZES.map(({ size, name, use }) => (
         <div class="demo-row" role="group" aria-label={name}>
@@ -152,7 +152,7 @@ const ANATOMY = [
     <p class="doc-note">A loading button never changes width. With an icon, the spinner takes the icon’s place. Without one, the spinner sits in the middle and the label stays in place, unseen, so the width holds and screen readers still hear the label. Loading keeps focus on the button, sets aria-busy and ignores clicks. Disabled buttons can’t be focused, so always say nearby why an action isn’t available, such as “Add an API key first”.</p>
   </DocSection>
 
-  <DocSection title="Toggle buttons" lead="A button that stays on until pressed again, such as Helpful and Not helpful under an answer in Neurosift Chat. pressed keeps the style’s pressed fill, and a pressed Ghost gains the Secondary edge, so on and off differ by more than color. Press them here.">
+  <DocSection title="Toggle buttons" lead="A button that stays on until pressed again, such as Helpful and Not helpful. pressed keeps the style’s pressed fill, and a pressed Ghost gains the Secondary edge, so on and off differ by more than color. Press them here.">
     <FeedbackDemo client:visible />
     <DocTable caption="Pressed toggles" columns={["Style", "Off", "On"]}>
       {

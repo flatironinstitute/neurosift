@@ -5,7 +5,6 @@ import { addRecentDataset } from "../util/recentDatasets";
 import OpenNeuroDatasetOverview from "./OpenNeuroDatasetOverview";
 import { DatasetFile } from "../common/DatasetWorkspace/plugins/pluginInterface";
 import DatasetWorkspace from "../common/DatasetWorkspace/DatasetWorkspace";
-import useRegisterOpenNeuroAIComponent from "./useRegisterOpenNeuroAIComponent";
 import { OpenNeuroDatasetInfo } from "./types";
 import {
   fetchAllFiles,
@@ -110,13 +109,6 @@ const OpenNeuroDatasetPage: FunctionComponent<OpenNeuroDatasetPageProps> = ({
       },
     [datasetId, snapshotTag],
   );
-
-  // Register AI component
-  useRegisterOpenNeuroAIComponent({
-    datasetInfo,
-    error,
-    loading,
-  });
 
   if (loading)
     return <LoadingState label="Loading the dataset" phase="loading" />;

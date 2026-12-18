@@ -16,8 +16,6 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
-import { AIComponentRegistryProvider } from "./ai-integration/AIComponentRegistry";
-import { sendUrlUpdate } from "./ai-integration/messaging/windowMessaging";
 import { ADDRESS_CHANGED } from "@shared/shareLink/shareAddress";
 import { logPageLoad } from "./util/sendLog";
 import { v2Url } from "./util/v2Url";
@@ -87,8 +85,6 @@ const PageLoading = () => (
 const AppContent = () => {
   const [searchParams] = useSearchParams();
 
-  // useRegisterAIComponent({ navigate });
-
   const location = useLocation();
 
   // Log initial page load
@@ -102,17 +98,6 @@ const AppContent = () => {
     logPageLoad(fullUrl);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Only run once on mount
-
-  useEffect(() => {
-    // send to neurosift-chat
-    sendUrlUpdate(
-      window.location.protocol +
-        "//" +
-        window.location.host +
-        location.pathname +
-        location.search,
-    );
-  }, [location]);
 
   // The query as shown: a file's tabs and their settings rewrite it without the router.
   const shownSearch = useSyncExternalStore(
@@ -319,60 +304,10 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <Router basename={import.meta.env.BASE_URL}>
-        <AIComponentRegistryProvider>
-          <AppContent />
-        </AIComponentRegistryProvider>
+        <AppContent />
       </Router>
     </ThemeProvider>
   );
 }
-
-// const useRegisterAIComponent = ({
-//   navigate,
-// }: {
-//   navigate: NavigateFunction;
-// }) => {
-//   const { registerComponentForAI, unregisterComponentForAI } =
-//     useAIComponentRegistry();
-
-//   useEffect(() => {
-//     const registration: AIRegisteredComponent = {
-//       id: "App",
-//       context: aiContextDescription,
-//       callbacks: [
-//         {
-//           id: "navigate",
-//           description: `
-// Navigate to a specific page.
-
-// / - Home page
-// /dandi - DANDI Archive
-// /dandiset/:dandisetId - Dandiset page
-// /nwb?dandisetId=:dandisetId&dandisetVersion=:dandisetVersion&url=:url - NWB page
-// /openneuro - OpenNeuro page
-// /openneuro-dataset/:datasetId - OpenNeuro dataset page
-// /settings - Settings page
-// `,
-//           parameters: {
-//             path: {
-//               type: "string",
-//               description: "Path to navigate to",
-//             },
-//           },
-//           callback: ({ path }: { path: string }) => {
-//             navigate(path);
-//           },
-//         },
-//       ],
-//     };
-//     registerComponentForAI(registration);
-//     return () => unregisterComponentForAI("App");
-//   }, [registerComponentForAI, unregisterComponentForAI, navigate]);
-// };
-
-// const aiContextDescription = `
-// The user can click the Neurosift logo or title to navigate to the home page.
-// The user can click the Settings icon in the upper right part of the window to navigate to the settings page where they can configure Neurosift including setting API keys.
-// `;
 
 export default App;

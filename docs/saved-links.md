@@ -145,4 +145,4 @@ counterpart opens its object in the object's default view.
 | `embedded=1` | https://neurosift.app/?p=/dandi&embedded=1 | The page without the app bar | Kept on the redirect | Yes (on a `?p=/nwb` link) |
 | `?p=/edf&url=&versionId=` | https://neurosift.app/?p=/edf&url=https://example.org/recording.edf | The EDF recording | Redirected to `/edf?url=…` | No |
 | `?p=/avi&url=` | https://neurosift.app/?p=/avi&url=https://example.org/video.avi | The video | Redirected to `/video?url=…` (was Home before this change) | No |
-| `?p=/chat`, `/saved-chats`, `/about`, `/browse`, `/annotations`, `/dandi-query`, `/plugin`, `/compute`, `/import`, `/tests` and the login pages | https://neurosift.app/?p=/chat&chatId=abc | Home | Not supported: these v1 pages have no v2 counterpart. Neurosift Chat is its own app now | Yes (`/chat`) |
+| `?p=/chat`, `/saved-chats`, `/about`, `/browse`, `/annotations`, `/dandi-query`, `/plugin`, `/compute`, `/import`, `/tests` and the login pages | https://neurosift.app/?p=/chat&chatId=abc | Home | Not supported: these v1 pages have no v2 counterpart | Yes (`/chat`) |
