@@ -14,7 +14,7 @@ interface DrawerProps {
   mode?: "docked" | "overlay";
   /** Beside the title, such as an Experimental badge. */
   badge?: ReactNode;
-  /** Icon buttons before Close, such as New chat. */
+  /** Icon buttons before Close, such as Refresh. */
   actions?: ReactNode;
   /** The body without padding, for content that fills it, such as an iframe. */
   flush?: boolean;

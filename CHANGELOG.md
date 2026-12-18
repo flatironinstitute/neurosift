@@ -1,5 +1,9 @@
 # Changes
 
+## December 18, 2026
+
+- All AI features are removed from Neurosift v3, ahead of a rebuilt AI integration. Gone: the floating Sift AI button and its side panel on Dandiset and NWB file pages (`src/shared/chat/`, and the `?chat=open` link parameter), the Ask Sift AI and Neurosift AI links on Home, the AI component registry and its postMessage bridge to chat.neurosift.app (`src/ai-integration/`, `src/AIContext.ts` and every page's `useRegister…AI` hook), the MCP tab in Settings with `docs/mcp-neurosift-tools.md`, the `nextjs/neurosift-chat-agent-tools` service, and the chat-only `MessageBox` and `PromptList` components and `bot` icon. The design system docs drop the Neurosift Chat page and their mentions of the chat. The Meaning search mode and the backends in `python/` and `nextjs/neurosift-search` are unchanged.
+
 ## December 2, 2026
 
 - The design system has a Message box (`MessageBox` in `@ui`): where people type to Sift AI, with Send inside the box. Enter sends, Shift+Enter adds a line, Send stays off while the box is empty and shows loading while an answer is coming, `disabled` locks it, and the box grows with the message. Extra large is for the Neurosift AI home, with the Extra large Search field's quiet edge and glow, now shared in `field.css`; Large is for a conversation and the side panel. Documented under Text inputs, with its props.

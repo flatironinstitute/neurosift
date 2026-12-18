@@ -112,10 +112,6 @@ After this setup, code will be automatically checked for formatting when you mak
 
 [Neurosift Visualization Examples](https://nbfiddle.app/?url=https://gist.github.com/magland/dcddee65b7549fbf0b5e142c07ffbed0%23file-neurosift-examples-ipynb)
 
-## MCP Tools for Cline
-
-Neurosift provides MCP (Model Context Protocol) tools that can be used with Cline in VSCode to interact with the DANDI archive and explore neuroscience data programmatically. For installation and usage instructions, see [docs/mcp-neurosift-tools.md](docs/mcp-neurosift-tools.md).
-
 ## License
 
 This project is licensed under the Apache 2.0 License.

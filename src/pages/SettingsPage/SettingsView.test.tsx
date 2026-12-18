@@ -104,17 +104,13 @@ describe("SettingsView", () => {
     expect(onReload).toHaveBeenCalledTimes(1);
   });
 
-  it("splits API keys and MCP into tabs", () => {
+  it("splits API keys and Display into tabs", () => {
     const { onTabChange } = setup();
     const keysTab = screen.getByRole("tab", { name: "API keys" });
     expect(keysTab.getAttribute("aria-selected")).toBe("true");
-    expect(
-      screen.queryByRole("region", {
-        name: "Neurosift tools for AI assistants",
-      }),
-    ).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: "MCP" }));
-    expect(onTabChange).toHaveBeenCalledWith("mcp");
+    expect(screen.queryByRole("tab", { name: "MCP" })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Display" }));
+    expect(onTabChange).toHaveBeenCalledWith("display");
   });
 
   it("offers Light, Dark, High contrast and Match system on the Display tab", () => {
@@ -136,17 +132,6 @@ describe("SettingsView", () => {
     expect(charts.querySelector('[aria-checked="true"]')?.textContent).toBe(
       "Match theme",
     );
-  });
-
-  it("explains how to connect the Neurosift tools MCP server", () => {
-    setup({ tab: "mcp" });
-    const mcp = screen.getByRole("region", {
-      name: "Neurosift tools for AI assistants",
-    });
-    expect(mcp.textContent).toContain("claude mcp add --transport stdio");
-    expect(mcp.textContent).toContain("nwb_file_info");
-    const guide = screen.getByRole("link", { name: "Read the full guide" });
-    expect(guide.getAttribute("href")).toContain("docs/mcp-neurosift-tools.md");
   });
 
   it("offers to go back to the page that sent people here", () => {

@@ -2,7 +2,6 @@ import { Alert, Page, Section, TabPanel, Tabs, TextInput } from "@ui";
 import type { PlotThemeChoice } from "@shared/plotTheme";
 import type { ThemeChoice } from "../../theme";
 import { DisplaySettings } from "./DisplaySettings";
-import { McpGuide } from "./McpGuide";
 import "./SettingsView.css";
 
 /** The keys, by the localStorage names the API requests read them from. */
@@ -13,12 +12,11 @@ export interface ApiKeys {
 }
 
 /** The Settings tabs, by the ?tab= value that opens each. */
-export type SettingsTab = "keys" | "display" | "mcp";
+export type SettingsTab = "keys" | "display";
 
 const TABS = [
   { id: "keys", label: "API keys" },
   { id: "display", label: "Display" },
-  { id: "mcp", label: "MCP" },
 ];
 
 interface SettingsViewProps {
@@ -126,9 +124,6 @@ export function SettingsView({
             onChartThemeChange={onChartThemeChange}
           />
         </div>
-      </TabPanel>
-      <TabPanel tabsId="settings-tabs" tabId="mcp" selected={tab === "mcp"}>
-        <McpGuide />
       </TabPanel>
     </Page>
   );

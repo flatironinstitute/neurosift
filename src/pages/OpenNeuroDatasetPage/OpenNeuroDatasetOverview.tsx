@@ -5,7 +5,6 @@ import DatasetOverview, {
 } from "../common/DatasetOverview/DatasetOverview";
 import { shortDate } from "../common/DatasetOverview/dandiOverview";
 import { OpenNeuroDatasetInfo } from "./types";
-import useRegisterOpenNeuroDatasetOverviewAIComponent from "./useRegisterOpenNeuroDatasetOverviewAIComponent";
 
 interface OpenNeuroDatasetOverviewProps {
   width: number;
@@ -21,7 +20,6 @@ const OpenNeuroDatasetOverview: FunctionComponent<
 > = ({ datasetInfo }) => {
   const { snapshot } = datasetInfo;
   const { description, summary, analytics } = snapshot;
-  useRegisterOpenNeuroDatasetOverviewAIComponent({ datasetInfo });
 
   const text = (id: string, title: string, value?: string): DatasetSection[] =>
     value ? [{ id, title, text: value }] : [];

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 const DEFAULT = 160;
 
-/** A side panel on the right of a stand-in page, resized from its left edge, as Sift AI is. */
+/** A side panel on the right of a stand-in page, resized from its left edge. */
 export default function ResizeDemo() {
   const [width, setWidth] = useState(DEFAULT);
   const demo = useCssVars<HTMLDivElement>({ "--resize-demo-width": width });

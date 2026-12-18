@@ -1,7 +1,6 @@
 import { Button, SearchField, TextInput, type SearchSuggestion } from "@ui";
 import { FunctionComponent, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AIRegisteredComponent, useAIComponentRegistry } from "../../AIContext";
 import buildInfo from "../../build-info.json";
 import {
   ARCHIVES,
@@ -26,9 +25,6 @@ const PATHS = {
   OpenNeuro: "openneuro-dataset",
 };
 const base = import.meta.env.BASE_URL;
-
-/** Chat's redesign is on a preview until chat.neurosift.app is redeployed; then this goes back to https://chat.neurosift.app/. */
-const CHAT_URL = "https://jguerrero-prog.github.io/qp/";
 
 /** The live number of datasets across the three archives, once all have answered. */
 function useDatasetCount() {
@@ -95,7 +91,6 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
   };
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState<string>();
-  useRegisterAIComponent();
 
   const open = (text: string) => {
     const target = linkTarget(text);
@@ -154,9 +149,6 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
           <a href={BRAIN_URL} className="home-link-brain">
             Brain
           </a>
-          <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
-            Ask Sift AI
-          </a>
           <button
             ref={linkToggle}
             type="button"
@@ -204,9 +196,6 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
       <footer className="home-footer">
         <div className="home-footer-links">
           <a href={`${base}guide`}>NWB viewer guide</a>
-          <a href={CHAT_URL} target="_blank" rel="noopener noreferrer">
-            Neurosift AI
-          </a>
           <a href="https://github.com/flatironinstitute/neurosift/tree/main-v2">
             View source on GitHub
           </a>
@@ -228,26 +217,5 @@ const HomePage: FunctionComponent<HomePageProps> = () => {
     </div>
   );
 };
-
-const useRegisterAIComponent = () => {
-  const { registerComponentForAI, unregisterComponentForAI } =
-    useAIComponentRegistry();
-  useEffect(() => {
-    const registration: AIRegisteredComponent = {
-      id: "HomePage",
-      context: aiContextDescription,
-      callbacks: [],
-    };
-    registerComponentForAI(registration);
-    return () => unregisterComponentForAI("HomePage");
-  }, [registerComponentForAI, unregisterComponentForAI]);
-};
-
-const aiContextDescription = `
-The user is viewing the Home page.
-They can search DANDI, EMBER and OpenNeuro at once, open Neurosift AI (Sift AI), browse all datasets, open an NWB file by its link,
-or reopen a recently opened dataset. The footer links to the NWB viewer guide, Neurosift AI,
-the source code on GitHub, and a place to report problems.
-`;
 
 export default HomePage;
