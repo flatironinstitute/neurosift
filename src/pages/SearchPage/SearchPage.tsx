@@ -15,7 +15,6 @@ import { useSearchParams } from "react-router-dom";
 import { ARCHIVES, typeCounts } from "./archiveSources";
 import type { Archive, Order } from "./catalogFeed";
 import { useCatalog, useTypesIndex, type Mode } from "./useCatalog";
-import useRegisterSearchAI from "./useRegisterSearchAI";
 import { metaLine, n, plural } from "./metaLine";
 import {
   FROM_KEYWORDS,
@@ -107,7 +106,6 @@ const SearchPage: FunctionComponent<Props> = ({ archive }) => {
   );
 
   const catalog = useCatalog({ query, archives, mode, types, order }, index);
-  useRegisterSearchAI();
 
   const keywordsOnly = params.get("only") === KEYWORDS_ONLY;
   const fromKeywords =

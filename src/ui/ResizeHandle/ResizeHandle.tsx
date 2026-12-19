@@ -8,7 +8,7 @@ import "../base.css";
 import "./ResizeHandle.css";
 
 interface ResizeHandleProps {
-  /** Names the separator, such as Resize Sift AI. */
+  /** Names the separator, such as Resize overview. */
   label: string;
   /** The panel's width in pixels. */
   value: number;
@@ -48,7 +48,7 @@ export function ResizeHandle({
     event.preventDefault();
     const handle = event.currentTarget;
     const startX = event.clientX;
-    // Captured, the drag keeps going over an iframe, such as Sift AI's.
+    // Captured, the drag keeps going over an iframe.
     handle.setPointerCapture(event.pointerId);
     setDragging(true);
     const move = (moved: PointerEvent) =>

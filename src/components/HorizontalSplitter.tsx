@@ -10,8 +10,6 @@ export interface HorizontalSplitterProps {
   /** Whether the left panel is folded to a rail; left out, the splitter keeps it itself. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
-  /** Hears where the right panel starts: the left panel's width, or the rail's, and the splitter's. */
-  onLeftWidthChange?: (width: number) => void;
 }
 
 const SPLITTER_WIDTH = 8; // Width of the splitter handle area in pixels
@@ -26,7 +24,6 @@ const HorizontalSplitter: FunctionComponent<HorizontalSplitterProps> = ({
   children,
   collapsed: collapsedProp,
   onCollapsedChange,
-  onLeftWidthChange,
 }) => {
   const [splitterPosition, setSplitterPosition] = useState(
     initialSplitterPosition,
@@ -54,10 +51,6 @@ const HorizontalSplitter: FunctionComponent<HorizontalSplitterProps> = ({
   const container = useCssVars<HTMLDivElement>({
     "--horizontal-splitter-position": splitterPosition,
   });
-
-  useEffect(() => {
-    onLeftWidthChange?.(rightPanelLeft);
-  }, [onLeftWidthChange, rightPanelLeft]);
 
   return (
     <div

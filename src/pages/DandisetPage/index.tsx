@@ -1,6 +1,4 @@
 import ResponsiveLayout from "@components/ResponsiveLayout";
-import { ChatDock } from "@shared/chat/ChatDock";
-import { PAGE_MIN_WIDTH } from "@shared/chat/chatWidth";
 import {
   FunctionComponent,
   useCallback,
@@ -23,7 +21,6 @@ import { useDandisetVersionInfo } from "./useDandisetVersionInfo";
 import useQueryAssets from "./useQueryAssets";
 import DandisetError from "./DandisetError";
 import { useDandisetResult } from "./useQueryDandiset";
-import useRegisterAIComponent from "./useRegisterAIComponent";
 
 type DandisetPageProps = {
   width: number;
@@ -60,8 +57,6 @@ const DandisetPage: FunctionComponent<DandisetPageProps> = ({
 
   const [maxNumPages, setMaxNumPages] = useState(1);
   const [nwbFilesOnly, setNwbFilesOnly] = useState(false);
-  // Sift AI widens only as far as leaves the overview its width and the files list 320px.
-  const [overviewWidth, setOverviewWidth] = useState(0);
 
   const handleLoadMore = useCallback(() => {
     setMaxNumPages((prev) => prev * 2);
@@ -247,13 +242,6 @@ const DandisetPage: FunctionComponent<DandisetPageProps> = ({
 
   const initialTabId = searchParams.get("tab");
 
-  // Register AI component
-  useRegisterAIComponent({
-    dandisetId: effectiveDandisetId,
-    dandisetVersionInfo,
-    nwbFilesOwnlyControlVisible,
-  });
-
   const availableVersions = useMemo(() => {
     if (!dandisetResponse) return [];
     const versions: { version: string; label: string }[] = [];
@@ -286,40 +274,30 @@ const DandisetPage: FunctionComponent<DandisetPageProps> = ({
   const initialSplitterPosition = Math.max(500, Math.min(650, (width * 2) / 5));
 
   return (
-    <ChatDock
+    <ResponsiveLayout
       width={width}
-      dandisetId={dandisetVersionInfo.dandiset.identifier}
-      version={dandisetVersionInfo.version}
-      pageMinWidth={overviewWidth + PAGE_MIN_WIDTH}
+      height={height}
+      initialSplitterPosition={initialSplitterPosition}
+      mobileBreakpoint={768}
     >
-      {(pageWidth) => (
-        <ResponsiveLayout
-          width={pageWidth}
-          height={height}
-          initialSplitterPosition={initialSplitterPosition}
-          mobileBreakpoint={768}
-          onLeftWidthChange={setOverviewWidth}
-        >
-          <DandisetOverview
-            width={0}
-            height={0}
-            dandisetVersionInfo={dandisetVersionInfo}
-            availableVersions={availableVersions}
-            onVersionChange={handleVersionChange}
-          />
-          <DatasetWorkspace
-            width={0}
-            height={0}
-            topLevelFiles={topLevelFiles}
-            initialTab={initialTabId}
-            loadFileFromPath={loadFileFromPath}
-            fetchDirectory={fetchDirectory}
-            specialOpenFileHandler={specialOpenFileHandler}
-            mainTabAdditionalControls={mainTabAdditionalControls}
-          />
-        </ResponsiveLayout>
-      )}
-    </ChatDock>
+      <DandisetOverview
+        width={0}
+        height={0}
+        dandisetVersionInfo={dandisetVersionInfo}
+        availableVersions={availableVersions}
+        onVersionChange={handleVersionChange}
+      />
+      <DatasetWorkspace
+        width={0}
+        height={0}
+        topLevelFiles={topLevelFiles}
+        initialTab={initialTabId}
+        loadFileFromPath={loadFileFromPath}
+        fetchDirectory={fetchDirectory}
+        specialOpenFileHandler={specialOpenFileHandler}
+        mainTabAdditionalControls={mainTabAdditionalControls}
+      />
+    </ResponsiveLayout>
   );
 };
 

@@ -547,11 +547,6 @@ export const EXISTING: Record<string, Existing> = {
           "Gray chips with a round × to remove",
           "Tag / Removable",
         ],
-        [
-          "Home page",
-          "“Neurosift Chat (experimental)” in the title",
-          "Info badge “Experimental” beside the title",
-        ],
       ],
     },
   },

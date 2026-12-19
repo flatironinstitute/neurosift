@@ -47,14 +47,16 @@ describe("SettingsPage", () => {
     expect(screen.getByText("Reload to use the new key")).toBeTruthy();
   });
 
-  it("opens the MCP tab from ?tab=mcp", () => {
+  it("opens the Display tab from ?tab=display", () => {
     render(
-      <MemoryRouter initialEntries={["/settings?tab=mcp"]}>
+      <MemoryRouter initialEntries={["/settings?tab=display"]}>
         <SettingsPage />
       </MemoryRouter>,
     );
     expect(
-      screen.getByRole("tab", { name: "MCP" }).getAttribute("aria-selected"),
+      screen
+        .getByRole("tab", { name: "Display" })
+        .getAttribute("aria-selected"),
     ).toBe("true");
     fireEvent.click(screen.getByRole("tab", { name: "API keys" }));
     expect(

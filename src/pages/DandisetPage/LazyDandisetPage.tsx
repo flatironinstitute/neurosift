@@ -9,8 +9,6 @@ import { Checkbox, LoadingState } from "@ui";
 import { addRecentDataset } from "../util/recentDatasets";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ResponsiveLayout from "@components/ResponsiveLayout";
-import { ChatDock } from "@shared/chat/ChatDock";
-import { PAGE_MIN_WIDTH } from "@shared/chat/chatWidth";
 import KeyRefusedFrame from "./KeyRefusedFrame";
 import DatasetWorkspace from "../common/DatasetWorkspace/DatasetWorkspace";
 import { DatasetFile } from "../common/DatasetWorkspace/plugins/pluginInterface";
@@ -19,7 +17,6 @@ import { useDandisetVersionInfo } from "./useDandisetVersionInfo";
 import DandisetError from "./DandisetError";
 import { useDandisetResult } from "./useQueryDandiset";
 import useLazyDandisetPaths from "./hooks/useLazyDandisetPaths";
-import useRegisterAIComponent from "./useRegisterAIComponent";
 
 type LazyDandisetPageProps = {
   width: number;
@@ -59,8 +56,6 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
 
   // State for NWB files filter
   const [nwbFilesOnly, setNwbFilesOnly] = useState(false);
-  // Sift AI widens only as far as leaves the overview its width and the files list 320px.
-  const [overviewWidth, setOverviewWidth] = useState(0);
 
   // Use lazy loading hook
   const {
@@ -102,13 +97,6 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
 
   const initialTabId = searchParams.get("tab");
 
-  // Register AI component
-  useRegisterAIComponent({
-    dandisetId: effectiveDandisetId,
-    dandisetVersionInfo,
-    nwbFilesOwnlyControlVisible: true,
-  });
-
   const availableVersions = useMemo(() => {
     if (!dandisetResponse) return [];
     const versions: { version: string; label: string }[] = [];
@@ -143,42 +131,32 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
   return (
     <KeyRefusedFrame url={keyRefusedUrl} height={height}>
       {(pageHeight) => (
-        <ChatDock
+        <ResponsiveLayout
           width={width}
-          dandisetId={dandisetVersionInfo.dandiset.identifier}
-          version={dandisetVersionInfo.version}
-          pageMinWidth={overviewWidth + PAGE_MIN_WIDTH}
+          height={pageHeight}
+          initialSplitterPosition={initialSplitterPosition}
+          mobileBreakpoint={768}
         >
-          {(pageWidth) => (
-            <ResponsiveLayout
-              width={pageWidth}
-              height={pageHeight}
-              initialSplitterPosition={initialSplitterPosition}
-              mobileBreakpoint={768}
-              onLeftWidthChange={setOverviewWidth}
-            >
-              <DandisetOverview
-                width={0}
-                height={0}
-                dandisetVersionInfo={dandisetVersionInfo}
-                availableVersions={availableVersions}
-                onVersionChange={handleVersionChange}
-              />
-              <DatasetWorkspace
-                width={0}
-                height={0}
-                topLevelFiles={topLevelFiles}
-                initialTab={initialTabId}
-                loadFileFromPath={loadFileFromPath}
-                fetchDirectory={fetchDirectory}
-                fetchFolder={fetchFolder}
-                fileSearch={search}
-                specialOpenFileHandler={specialOpenFileHandler}
-                mainTabAdditionalControls={mainTabAdditionalControls}
-              />
-            </ResponsiveLayout>
-          )}
-        </ChatDock>
+          <DandisetOverview
+            width={0}
+            height={0}
+            dandisetVersionInfo={dandisetVersionInfo}
+            availableVersions={availableVersions}
+            onVersionChange={handleVersionChange}
+          />
+          <DatasetWorkspace
+            width={0}
+            height={0}
+            topLevelFiles={topLevelFiles}
+            initialTab={initialTabId}
+            loadFileFromPath={loadFileFromPath}
+            fetchDirectory={fetchDirectory}
+            fetchFolder={fetchFolder}
+            fileSearch={search}
+            specialOpenFileHandler={specialOpenFileHandler}
+            mainTabAdditionalControls={mainTabAdditionalControls}
+          />
+        </ResponsiveLayout>
       )}
     </KeyRefusedFrame>
   );

@@ -21,7 +21,6 @@ import { useEmberDandisetVersionInfo } from "./useEmberDandisetVersionInfo.ts";
 import useQueryEmberAssets from "./useQueryEmberAssets.ts";
 import DandisetError from "../DandisetPage/DandisetError";
 import { useDandisetResult } from "../DandisetPage/useQueryDandiset";
-import useRegisterAIComponent from "./useRegisterAIComponent";
 
 type DandisetPageProps = {
   width: number;
@@ -244,13 +243,6 @@ const EmberDandisetPage: FunctionComponent<DandisetPageProps> = ({
 
   const [searchParams] = useSearchParams();
   const initialTabId = searchParams.get("tab");
-
-  // Register AI component
-  useRegisterAIComponent({
-    dandisetId: effectiveDandisetId,
-    dandisetVersionInfo,
-    nwbFilesOwnlyControlVisible,
-  });
 
   if (failure && effectiveDandisetId) {
     return <DandisetError dandisetId={effectiveDandisetId} failure={failure} />;

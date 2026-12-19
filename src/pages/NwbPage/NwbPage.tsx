@@ -7,7 +7,6 @@ import {
 } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Breadcrumbs, EmptyState, LoadingState } from "@ui";
-import useRegisterNwbAIComponent from "./useRegisterNwbAIComponent";
 import { useDandisetVersionInfo } from "../DandisetPage/useDandisetVersionInfo";
 import useQueryDandiset from "../DandisetPage/useQueryDandiset";
 import { addRecentDataset } from "../util/recentDatasets";
@@ -27,8 +26,6 @@ import { NwbFileOverview } from "./Types";
 import { useNwbFileOverview } from "./useNwbFileOverview";
 import { setCurrentDandisetId, setTryUsingLindi } from "@hdf5Interface";
 import { toWithCurrentHash } from "./urlHash";
-import { ChatDock } from "@shared/chat/ChatDock";
-import { PAGE_MIN_WIDTH } from "@shared/chat/chatWidth";
 
 type NwbPageProps = {
   width: number;
@@ -174,9 +171,6 @@ type FileViewerProps = {
 };
 
 /** The overview panel beside the workspace; the panel’s width and state are kept in this browser. */
-/** The folded overview's rail, --layout-target-min, in pixels. */
-const OVERVIEW_RAIL = 24;
-
 const FileViewer: FunctionComponent<FileViewerProps> = ({
   nwbUrl,
   nwbFileOverview,
@@ -189,7 +183,6 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [workspace, size] = useElementSize<HTMLDivElement>();
-  const [dock, dockSize] = useElementSize<HTMLDivElement>();
   const [width, setWidth] = useStoredState("neurosift-overview-width", 320);
   const [collapsed, setCollapsed] = useStoredState(
     "neurosift-overview-collapsed",
@@ -227,7 +220,6 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
     [navigate, searchParams],
   );
 
-  useRegisterNwbAIComponent({ nwbUrl, dandisetId, dandisetVersion });
   const authError = useFileAccess(nwbUrl);
 
   const assetPath = useAssetPath(nwbUrl);
@@ -246,47 +238,6 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
   });
 
   const panelOpen = narrow ? narrowOpen : !collapsed;
-  // Sift AI comes with DANDI files, as on the Dandiset page. The dock is there from the start, so the
-  // workspace never remounts; the file's path, looked up after load, scopes the chat once it arrives.
-  const sifted = !!dandisetId && !useEmber;
-  const viewer = (
-    <div
-      className={
-        narrow && panelOpen
-          ? "file-viewer file-viewer--panel-only"
-          : "file-viewer"
-      }
-    >
-      <FileOverview
-        nwbUrl={nwbUrl}
-        nwbFileOverview={nwbFileOverview}
-        dandisetInfo={dandisetVersionInfo}
-        dandisetPath={
-          dandisetId
-            ? `/${useEmber ? "ember-dandiset" : "dandiset"}/${dandisetId}`
-            : "/"
-        }
-        availableVersions={availableVersions}
-        onVersionChange={handleVersionChange}
-        width={width}
-        onWidthChange={setWidth}
-        collapsed={!panelOpen}
-        onCollapsedChange={(c) =>
-          narrow ? setNarrowOpen(!c) : setCollapsed(c)
-        }
-      />
-      <div ref={workspace} className="file-viewer-workspace">
-        {size.width > 0 && (
-          <MainWorkspace
-            nwbUrl={nwbUrl}
-            width={size.width}
-            height={size.height}
-            initialTabId={initialTabId}
-          />
-        )}
-      </div>
-    </div>
-  );
   return (
     <div className="file-viewer-frame">
       <div className="file-viewer-crumbs">
@@ -300,21 +251,42 @@ const FileViewer: FunctionComponent<FileViewerProps> = ({
           authError={authError}
         />
       )}
-      {sifted ? (
-        <div ref={dock} className="file-viewer-dock">
-          <ChatDock
-            width={dockSize.width || window.innerWidth}
-            dandisetId={dandisetId}
-            version={dandisetVersionInfo?.version ?? dandisetVersion}
-            assetPath={assetPath}
-            pageMinWidth={(panelOpen ? width : OVERVIEW_RAIL) + PAGE_MIN_WIDTH}
-          >
-            {() => viewer}
-          </ChatDock>
+      <div
+        className={
+          narrow && panelOpen
+            ? "file-viewer file-viewer--panel-only"
+            : "file-viewer"
+        }
+      >
+        <FileOverview
+          nwbUrl={nwbUrl}
+          nwbFileOverview={nwbFileOverview}
+          dandisetInfo={dandisetVersionInfo}
+          dandisetPath={
+            dandisetId
+              ? `/${useEmber ? "ember-dandiset" : "dandiset"}/${dandisetId}`
+              : "/"
+          }
+          availableVersions={availableVersions}
+          onVersionChange={handleVersionChange}
+          width={width}
+          onWidthChange={setWidth}
+          collapsed={!panelOpen}
+          onCollapsedChange={(c) =>
+            narrow ? setNarrowOpen(!c) : setCollapsed(c)
+          }
+        />
+        <div ref={workspace} className="file-viewer-workspace">
+          {size.width > 0 && (
+            <MainWorkspace
+              nwbUrl={nwbUrl}
+              width={size.width}
+              height={size.height}
+              initialTabId={initialTabId}
+            />
+          )}
         </div>
-      ) : (
-        viewer
-      )}
+      </div>
     </div>
   );
 };

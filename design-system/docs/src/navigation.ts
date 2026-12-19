@@ -392,12 +392,6 @@ export const navigation: NavSection[] = [
         summary: "Behavioral video, pose markers over it, and linked videos.",
       },
       {
-        label: "Neurosift Chat",
-        href: "/ui-library/neurosift-chat/",
-        summary:
-          "The assistant for datasets: today’s chat and a rebuild from @ui.",
-      },
-      {
         label: "Default object view and Python",
         href: "/ui-library/nwb-object-views/",
         summary:

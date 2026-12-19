@@ -11,7 +11,6 @@ import { useEmberDandisetVersionInfo } from "./useEmberDandisetVersionInfo.ts";
 import DandisetError from "../DandisetPage/DandisetError";
 import { useDandisetResult } from "../DandisetPage/useQueryDandiset";
 import useLazyDandisetPaths from "./hooks/useLazyDandisetPaths";
-import useRegisterAIComponent from "./useRegisterAIComponent";
 
 type LazyDandisetPageProps = {
   width: number;
@@ -90,13 +89,6 @@ const LazyDandisetPage: FunctionComponent<LazyDandisetPageProps> = ({
 
   const [searchParams] = useSearchParams();
   const initialTabId = searchParams.get("tab");
-
-  // Register AI component
-  useRegisterAIComponent({
-    dandisetId: effectiveDandisetId,
-    dandisetVersionInfo,
-    nwbFilesOwnlyControlVisible: true,
-  });
 
   if (failure && effectiveDandisetId) {
     return <DandisetError dandisetId={effectiveDandisetId} failure={failure} />;

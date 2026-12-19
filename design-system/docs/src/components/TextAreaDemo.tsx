@@ -51,12 +51,11 @@ export default function TextAreaDemo() {
         rows={2}
       />
       <Sample
-        label="Ask Neurosift Chat, Large"
+        label="Session notes, Large"
         size="lg"
         rows={1}
         maxRows={6}
-        placeholder="Ask about a Dandiset"
-        helper="Enter to send, Shift+Enter for a new line"
+        placeholder="Notes on this session"
       />
       <Sample
         label="Session notes, grown to 4 rows"

@@ -239,21 +239,21 @@ describe("Drawer", () => {
       <Drawer
         open
         onClose={vi.fn()}
-        title="Chat"
+        title="Details"
         side="right"
         mode="docked"
         badge={<span>Experimental</span>}
-        actions={<button type="button">New chat</button>}
+        actions={<button type="button">Refresh</button>}
         flush
       >
         <p>Frame</p>
       </Drawer>,
     );
-    const region = screen.getByRole("complementary", { name: "Chat" });
+    const region = screen.getByRole("complementary", { name: "Details" });
     const buttons = within(region).getAllByRole("button");
     expect(
       buttons.map((b) => b.textContent || b.getAttribute("aria-label")),
-    ).toEqual(["New chat", "Close"]);
+    ).toEqual(["Refresh", "Close"]);
     expect(region.querySelector(".ns-dialog-badge")?.textContent).toBe(
       "Experimental",
     );
