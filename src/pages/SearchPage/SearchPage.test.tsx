@@ -26,7 +26,6 @@ vi.mock("./useCatalog", () => ({
   }),
   useTypesIndex: () => ({ index: undefined, failed: false }),
 }));
-vi.mock("./useRegisterSearchAI", () => ({ default: () => {} }));
 
 beforeAll(() => {
   HTMLElement.prototype.showPopover = function () {};
