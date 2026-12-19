@@ -11,7 +11,7 @@
 }
 
 /* The edge is drawn inside the height, as in Figma. */
-:is(.ns-field-box, .ns-search, .ns-message-box) {
+:is(.ns-field-box, .ns-search) {
   box-sizing: border-box;
   display: flex;
   gap: var(--space-2);
@@ -38,18 +38,18 @@
   padding: 0 var(--space-2);
 }
 
-:is(.ns-field-box, .ns-search, .ns-message-box):hover {
+:is(.ns-field-box, .ns-search):hover {
   background: var(--action-secondary-hover);
 }
 
 /* Focus thickens the edge to 2px without moving the content; it outranks the error edge. */
-:is(.ns-field-box, .ns-search, .ns-message-box):focus-within {
+:is(.ns-field-box, .ns-search):focus-within {
   border-color: var(--border-focus);
   box-shadow: inset 0 0 0 var(--border-width-1) var(--border-focus);
 }
 
-/* Extra large fields, on the home pages: a quiet edge and one tight navy shadow, kept on focus. */
-:is(.ns-search--xl, .ns-message-box--xl) {
+/* The extra large search field, on the home page: a quiet edge and one tight navy shadow, kept on focus. */
+.ns-search--xl {
   --ns-field-glow: 0 1px 2px 0
     color-mix(in srgb, var(--color-navy-600) 8%, transparent);
   border-color: var(--border-subtle);
@@ -57,11 +57,11 @@
 }
 
 /* Stays white on hover; the glow and the focus edge already show it's live. */
-:is(.ns-search--xl, .ns-message-box--xl):hover {
+.ns-search--xl:hover {
   background: var(--surface-panel);
 }
 
-:is(.ns-search--xl, .ns-message-box--xl):focus-within {
+.ns-search--xl:focus-within {
   border-color: var(--border-focus);
   box-shadow:
     inset 0 0 0 var(--border-width-1) var(--border-focus),
@@ -117,20 +117,17 @@
 /* Only a disabled control dims the field; a disabled option inside a select doesn't. */
 .ns-field:has(> .ns-field-box > :is(input, select, textarea):disabled)
   .ns-field-label,
-.ns-field-box :disabled,
-.ns-message-box > textarea:disabled {
+.ns-field-box :disabled {
   color: var(--text-disabled);
 }
 
-:is(.ns-field-box, .ns-message-box):has(
-  > :is(input, select, textarea):disabled
-) {
+.ns-field-box:has(> :is(input, select, textarea):disabled) {
   background: var(--action-disabled);
   border-color: var(--border-disabled);
 }
 
 @media (forced-colors: active) {
-  :is(.ns-field-box, .ns-search, .ns-message-box):focus-within {
+  :is(.ns-field-box, .ns-search):focus-within {
     outline: var(--border-width-2) solid Highlight;
   }
 }
