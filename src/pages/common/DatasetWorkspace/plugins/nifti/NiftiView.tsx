@@ -3,11 +3,7 @@ import { FunctionComponent, useState } from "react";
 import { DatasetPluginProps } from "../pluginInterface";
 import NiftiViewer from "./components/NiftiViewer";
 
-const NiftiView: FunctionComponent<DatasetPluginProps> = ({
-  file,
-  width,
-  height,
-}) => {
+const NiftiView: FunctionComponent<DatasetPluginProps> = ({ file, height }) => {
   const [loadState, setLoadState] = useState<"initial" | "confirmed">(
     "initial",
   );
@@ -72,11 +68,7 @@ const NiftiView: FunctionComponent<DatasetPluginProps> = ({
           </>
         </Alert>
       ) : (
-        <NiftiViewer
-          fileUrl={fileUrl}
-          width={(width || 600) - 30}
-          height={height}
-        />
+        <NiftiViewer key={fileUrl} fileUrl={fileUrl} height={height} />
       )}
     </Box>
   );

@@ -8,8 +8,6 @@ export default tseslint.config(
   {
     ignores: [
       "dist",
-      // vendored build of niivue, not our code
-      "src/pages/common/DatasetWorkspace/plugins/nifti/components/niivue_dist",
       // separate applications with their own tooling and lint setup
       "nextjs",
       "python",
