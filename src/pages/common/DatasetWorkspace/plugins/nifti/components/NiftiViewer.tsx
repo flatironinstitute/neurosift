@@ -15,6 +15,13 @@ import React, { useEffect, useRef, useState } from "react";
 import getAuthorizationHeaderForUrl from "../../../../../util/getAuthorizationHeaderForUrl";
 import { addRequestWatermark } from "../../../../../../util/requestWatermark";
 
+// recalculateCalMinMax sets the range at once but sends no event; setVolume does.
+const autoContrast = (nv: NiiVue) => {
+  nv.recalculateCalMinMax(0);
+  const { calMin, calMax } = nv.volumes[0];
+  nv.setVolume(0, { calMin, calMax });
+};
+
 interface NiftiViewerProps {
   fileUrl: string;
   height?: number;
@@ -50,9 +57,7 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({ fileUrl, height = 600 }) => {
       setLocationString(e.detail.string),
     );
     nv.addEventListener("frameChange", () => {
-      if (perVolumeContrastRef.current) {
-        nv.recalculateCalMinMax(0);
-      }
+      if (perVolumeContrastRef.current) autoContrast(nv);
     });
     // The graph's "..." calls this. NiiVue resets the contrast range when the
     // remaining frames arrive, so put back the latest one, including any
@@ -69,8 +74,7 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({ fileUrl, height = 600 }) => {
         nv.removeEventListener("volumeUpdated", saveRange);
       }
       if (nv.isDestroyed) return;
-      if (perVolumeContrastRef.current) await nv.recalculateCalMinMax(0);
-      else await nv.setVolume(0, { calMin, calMax });
+      await nv.setVolume(0, { calMin, calMax });
     };
     let canceled = false;
 
@@ -211,8 +215,8 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({ fileUrl, height = 600 }) => {
                   onChange={(e) => {
                     setPerVolumeContrast(e.target.checked);
                     perVolumeContrastRef.current = e.target.checked;
-                    if (e.target.checked) {
-                      niivueRef.current?.recalculateCalMinMax(0);
+                    if (e.target.checked && niivueRef.current) {
+                      autoContrast(niivueRef.current);
                     }
                   }}
                 />
