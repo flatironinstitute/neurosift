@@ -1,5 +1,9 @@
 # Changes
 
+## December 28, 2026
+
+- The NIfTI viewer uses NiiVue 1.0 (`@niivue/niivue` 1.0.0-rc.365 from npm) instead of a vendored 0.51 build, so the `niivue_dist` git submodule is gone. Toggling "Per-volume contrast" no longer reloads the volume, loading the remaining 4D frames keeps the contrast range and hides the note about them, and the viewer frees its GPU resources when closed. It also no longer shows a horizontal scroll bar.
+
 ## December 18, 2026
 
 - All AI features are removed from Neurosift v3, ahead of a rebuilt AI integration. Gone: the floating Sift AI button and its side panel on Dandiset and NWB file pages (`src/shared/chat/`, and the `?chat=open` link parameter), the Ask Sift AI and Neurosift AI links on Home, the AI component registry and its postMessage bridge to chat.neurosift.app (`src/ai-integration/`, `src/AIContext.ts` and every page's `useRegister…AI` hook), the MCP tab in Settings with `docs/mcp-neurosift-tools.md`, the `nextjs/neurosift-chat-agent-tools` service, and the chat-only `MessageBox` and `PromptList` components and `bot` icon. The design system docs drop the Neurosift Chat page and their mentions of the chat. The Meaning search mode and the backends in `python/` and `nextjs/neurosift-search` are unchanged.

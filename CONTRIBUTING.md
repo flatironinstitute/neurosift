@@ -28,7 +28,6 @@ The interface is built from Neurosift's design system: tokens, components and us
 ```bash
 git clone https://github.com/flatironinstitute/neurosift
 cd neurosift
-git submodule update --init --recursive
 npm install
 npm run dev
 ```
