@@ -3,11 +3,7 @@ import { FunctionComponent, useState } from "react";
 import { DatasetPluginProps } from "../pluginInterface";
 import NiftiViewer from "./components/NiftiViewer";
 
-const NiftiView: FunctionComponent<DatasetPluginProps> = ({
-  file,
-  width,
-  height,
-}) => {
+const NiftiView: FunctionComponent<DatasetPluginProps> = ({ file, height }) => {
   const [confirmed, setConfirmed] = useState(false);
   const fileSizeMB = file.size / (1024 * 1024);
   const isLargeFile = fileSizeMB > 100;
@@ -16,11 +12,7 @@ const NiftiView: FunctionComponent<DatasetPluginProps> = ({
 
   if (confirmed)
     return (
-      <NiftiViewer
-        fileUrl={file.urls[0]}
-        width={(width || 600) - 30}
-        height={height}
-      />
+      <NiftiViewer key={file.urls[0]} fileUrl={file.urls[0]} height={height} />
     );
   return (
     <EmptyState
