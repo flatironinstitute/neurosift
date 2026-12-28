@@ -2,7 +2,10 @@
 
 ## December 28, 2026
 
-- The NIfTI viewer uses NiiVue 1.0 (`@niivue/niivue` 1.0.0-rc.365 from npm) instead of a vendored 0.51 build, so the `niivue_dist` git submodule is gone. Toggling "Per-volume contrast" no longer reloads the volume, loading the remaining 4D frames keeps the contrast range and hides the note about them, and the viewer frees its GPU resources when closed. It also no longer shows a horizontal scroll bar.
+- Dataset pages show microscopy images: OME-Zarr (`.ome.zarr`), NIfTI-Zarr (`.nii.zarr`) and TIFF, including OME-TIFF, open in a pan and zoom viewer built on NiiVue (`@niivue/nv-ext-tile` 1.0.0-rc.286), with a minimap, a scale bar, plane, time, channel and contrast controls, and XY, XZ or YZ planes for OME-Zarr stacks. JPEG XL Zarr images, such as color slides, need a recent Chromium browser. The plugin is in `src/pages/common/DatasetWorkspace/plugins/microscopy/`.
+- Images up to 100 MB, NIfTI included, load without asking; larger ones keep the "Load … anyway" question (`plugins/LoadGate.tsx`).
+- Zarr files no longer offer a Download button, which DANDI answered with an error.
+- The NIfTI viewer uses NiiVue 1.0 (`@niivue/niivue` 1.0.0-rc.368 from npm) instead of a vendored 0.51 build, so the `niivue_dist` git submodule is gone. Toggling "Per-volume contrast" no longer reloads the volume, loading the remaining 4D frames keeps the contrast range and hides the note about them, and the viewer frees its GPU resources when closed. It also no longer shows a horizontal scroll bar. The 3D view uses NiiVue's fast cinematic rendering, with soft shadows; clear "Cinematic render" for the plain one, which label images start with. "Drag" sets what the left button or one finger does on the slices: move the crosshair, change slice, pan (the wheel then zooms) or adjust contrast. Pinch zooms in every mode, and Fit resets the view. Labels sit beside the menus, as in the NWB views, and the graph and frame controls show only for 4D images.
 
 ## December 18, 2026
 
@@ -33,6 +36,7 @@
 
 - Removed annotations: the Annotations page, the annotation panels on dandiset, NWB and OpenNeuro pages, the home page's highlighted views, and the notebook and chat links built from annotations. They had not been used since mid-2025, and depended on the `neurosift-annotation-manager` service.
 - Removed Neurosift jobs: the job manager client, the Neurosift API key and admin user management in Settings, and the views that only ran as jobs (MP4 Video for ImageSeries, Spike Density, which was already switched off, and the text letter-count demo). They depended on the `neurosift-job-manager` service and were unused. Figpack views, which use their own service, are unchanged.
+
 ## October 22, 2026
 
 - Neurodata-types search on the DANDI and Ember pages uses an index built from the DANDI index and served by the DANDI-index job runner (`/api/neurodata-types-index`), refreshed nightly. The previous file at lindi.neurosift.org had not been updated since July 2025. It now covers 606 dandisets (was 408) and up to 200 files per dandiset (was 100); table-column types such as `VectorData` and `ElementIdentifiers` are no longer listed.

@@ -2,8 +2,10 @@
 export const PAGE_STEPS = 10;
 
 /** Decimal places that match a step: 0.05 shows two, 0.25 two, 1 none. */
-export const stepDigits = (step: number) =>
-  (String(step).split(".")[1] ?? "").length;
+export const stepDigits = (step: number) => {
+  const [digits, exponent = "0"] = String(step).split("e"); // 1e-7
+  return Math.max(0, (digits.split(".")[1] ?? "").length - Number(exponent));
+};
 
 export const formatValue = (value: number, step: number) =>
   value.toLocaleString("en-US", {

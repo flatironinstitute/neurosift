@@ -29,6 +29,7 @@ import {
 import { useFilterResults } from "./useFilterResults";
 import { useFilterSuggestions } from "./useFilterSuggestions";
 import { typingValue } from "./fileFilter";
+import { isZarrUrl } from "@remote-h5-file/lib/zarr/zarrUrls";
 import "./DatasetMainTab.css";
 
 type Props = {
@@ -322,7 +323,9 @@ const DatasetMainTab: FunctionComponent<Props> = ({
           return `${folderCount.toLocaleString()} folder${folderCount === 1 ? "" : "s"} · ${count(topLevelFiles.length - folderCount)}`;
         })();
   const download =
-    selectedFile && !selectedFile.directory ? selectedFile.urls[0] : undefined;
+    selectedFile && !selectedFile.directory && !isZarrUrl(selectedFile.filename)
+      ? selectedFile.urls[0]
+      : undefined;
 
   return (
     <div className="dataset-files">
