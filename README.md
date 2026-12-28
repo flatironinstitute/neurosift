@@ -51,13 +51,10 @@ Follow these steps to install and run the app locally in development mode:
    cd neurosift
    ```
 
-2. **Initialize git submodules and install dependencies:**
+2. **Install dependencies:**
    ```bash
-   git submodule update --init --recursive
    npm install
    ```
-
-   Note: The niivue_dist submodule is required for NIfTI file visualization. If you skip initializing submodules, you may encounter errors when trying to view NIfTI files.
 
 3. **Start the development server:**
    ```bash

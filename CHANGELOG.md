@@ -1,5 +1,9 @@
 # Changes
 
+## December 26, 2026
+
+- The NIfTI viewer uses NiiVue 1.0 (`@niivue/niivue` 1.0.0-rc.365 from npm) instead of a vendored 0.51 build, so the `niivue_dist` git submodule is gone. Toggling "per-volume contrast" no longer reloads the volume, and the viewer frees its GPU resources when closed. The viewer also no longer shows a horizontal scroll bar at every window width.
+
 ## December 4, 2026
 
 - The NWB page overview now shows the file's path in its dandiset (for example `sub-457841/sub-457841_ses-20190920T095938_obj-15smnjp_image+ophys.nwb`) above the dandiset information, looked up from the DANDI asset id in the url. For other urls it shows the file name from the url. Previously the file name was lost once a file was opened from a dandiset.

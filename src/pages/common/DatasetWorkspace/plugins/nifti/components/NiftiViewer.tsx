@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { getRedirectUrl, isDandiAssetUrl } from "@hdf5Interface";
 import {
   Box,
@@ -11,62 +10,36 @@ import {
   Select,
   Typography,
 } from "@mui/material";
-import { Niivue, SHOW_RENDER } from "./niivue_dist";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import NiiVue, { SHOW_RENDER, SLICE_TYPE } from "@niivue/niivue/webgl2";
+import React, { useEffect, useRef, useState } from "react";
 import getAuthorizationHeaderForUrl from "../../../../../util/getAuthorizationHeaderForUrl";
 import { addRequestWatermark } from "../../../../../../util/requestWatermark";
 
+// recalculateCalMinMax sets the range at once but sends no event; setVolume does.
+const autoContrast = (nv: NiiVue) => {
+  nv.recalculateCalMinMax(0);
+  const { calMin, calMax } = nv.volumes[0];
+  nv.setVolume(0, { calMin, calMax });
+};
+
 interface NiftiViewerProps {
   fileUrl: string;
-  width?: number;
   height?: number;
 }
 
-const NiftiViewer: React.FC<NiftiViewerProps> = ({
-  fileUrl,
-  width = 800,
-  height = 600,
-}) => {
+const NiftiViewer: React.FC<NiftiViewerProps> = ({ fileUrl, height = 600 }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [sliceType, setSliceType] = useState<number>(3); // Default to A+C+S+R
+  const [sliceType, setSliceType] = useState<number>(SLICE_TYPE.MULTIPLANAR);
   const [normalizeGraph, setNormalizeGraph] = useState<boolean>(false);
   const [perVolumeRange, setPerVolumeRange] = useState<boolean>(false);
   const [perVolumeContrast, setPerVolumeContrast] = useState<boolean>(false);
-  const [currentVolume, setCurrentVolume] = useState<number>(0);
-  const canvasId = useMemo(
-    () => `gl-canvas-${Math.random().toString(36).slice(2, 11)}`,
-    [],
-  );
-  const niivueRef = useRef<Niivue | null>(null);
+  // Read by the frameChange listener, so toggling it does not reload the volume.
+  const perVolumeContrastRef = useRef(false);
+  const niivueRef = useRef<NiiVue | null>(null);
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
 
-  const handleFrameChange = useCallback(
-    (volume: any, index: any) => {
-      if (!perVolumeContrast || !volume) return;
-      volume.calMinMax(index);
-      if (niivueRef.current) {
-        niivueRef.current.updateGLVolume();
-        const str = `frame ${index} intensity ${volume.cal_min.toFixed(2)}..${volume.cal_max.toFixed(2)}`;
-        console.log(str);
-      }
-    },
-    [perVolumeContrast],
-  );
-
   const [locationString, setLocationString] = useState<string>("");
-
-  function handleLocationChange(data: any) {
-    if (data.string) {
-      setLocationString(data.string);
-    }
-  }
 
   // Initialize NiiVue viewer
   useEffect(() => {
@@ -74,60 +47,70 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
       return;
     }
 
-    let nv1: Niivue | null = null;
-
-    // Load the volume
-    const loadVolume = async () => {
-      // sleep for 0.5 seconds
-      await new Promise((resolve) => setTimeout(resolve, 500));
+    const nv = new NiiVue({
+      isRadiological: false,
+      sliceType: SLICE_TYPE.MULTIPLANAR,
+      showRender: SHOW_RENDER.ALWAYS,
+      isGraphVisible: true,
+    });
+    nv.addEventListener("locationChange", (e) =>
+      setLocationString(e.detail.string),
+    );
+    nv.addEventListener("frameChange", () => {
+      if (perVolumeContrastRef.current) autoContrast(nv);
+    });
+    // The graph's "..." calls this. NiiVue resets the contrast range when the
+    // remaining frames arrive, so put back the latest one, including any
+    // adjustment made during the download.
+    const loadDeferred = nv.loadDeferred4DVolumes.bind(nv);
+    nv.loadDeferred4DVolumes = async (id) => {
+      const volume = nv.volumes[0];
+      let { calMin, calMax } = volume;
+      const saveRange = () => ({ calMin, calMax } = volume);
+      nv.addEventListener("volumeUpdated", saveRange);
       try {
-        setLoading(true);
-        setError(null);
-        niivueRef.current = null;
+        await loadDeferred(id);
+      } finally {
+        nv.removeEventListener("volumeUpdated", saveRange);
+      }
+      if (nv.isDestroyed) return;
+      await nv.setVolume(0, { calMin, calMax });
+    };
+    let canceled = false;
 
+    const loadVolume = async () => {
+      try {
         // Niivue fetches the volume itself, so the watermark has to be in the
         // url handed to it (getRedirectUrl already applies it).
-        let redirectUrl: string | null = addRequestWatermark(fileUrl);
+        let url = addRequestWatermark(fileUrl);
         if (isDandiAssetUrl(fileUrl)) {
           const authorizationHeader = getAuthorizationHeaderForUrl(fileUrl);
           const headers = authorizationHeader
             ? { Authorization: authorizationHeader }
             : undefined;
-          redirectUrl = await getRedirectUrl(fileUrl, headers);
+          const redirectUrl = await getRedirectUrl(fileUrl, headers);
           if (!redirectUrl) {
             throw new Error("Failed to get redirect URL");
           }
           console.info(`Redirecting to: ${redirectUrl}`);
+          url = redirectUrl;
         }
 
-        const volumeList1 = [
-          {
-            url: redirectUrl,
-            name: "volume.nii.gz",
-            limitFrames4D: 5,
-          },
-        ];
-        nv1 = new Niivue({
-          onLocationChange: handleLocationChange,
-          onFrameChange: handleFrameChange,
-          logLevel: "debug",
-        } as any);
-        nv1.attachTo(canvasId);
-        nv1.setRadiologicalConvention(false);
-        nv1.setSliceType(nv1.sliceTypeMultiplanar);
-        nv1.graph.autoSizeMultiplanar = true;
-        nv1.opts.multiplanarShowRender = SHOW_RENDER.ALWAYS;
-        nv1.graph.normalizeValues = false;
-        nv1.graph.opacity = 1.0;
+        if (canceled) return;
+        await nv.attachToCanvas(canvas);
+        if (canceled) return;
+        await nv.loadVolumes([
+          { url, name: "volume.nii.gz", limitFrames4D: 5 },
+        ]);
+        if (canceled) return;
 
-        await nv1.loadVolumes(volumeList1);
-
-        niivueRef.current = nv1;
+        niivueRef.current = nv;
         setLoading(false);
-      } catch (err: any) {
+      } catch (err) {
+        if (canceled) return;
         console.error(err);
         setError(
-          `Failed to load NIfTI file: ${err.message || "An unknown error occurred"}`,
+          `Failed to load NIfTI file: ${err instanceof Error ? err.message : "An unknown error occurred"}`,
         );
         setLoading(false);
       }
@@ -135,13 +118,12 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
 
     loadVolume();
 
-    // Cleanup function
     return () => {
-      if (nv1) {
-        // need to clean up the viewer (not sure how to do that)
-      }
+      canceled = true;
+      niivueRef.current = null;
+      nv.destroy();
     };
-  }, [fileUrl, canvasId, canvas, handleFrameChange]);
+  }, [fileUrl, canvas]);
 
   if (error) {
     return (
@@ -151,13 +133,15 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
     );
   }
 
-  // Helper function to safely get nFrame4D
-  const getNFrame4D = () => {
-    return niivueRef.current?.volumes[0]?.nFrame4D ?? 0;
+  const stepFrame = (step: number) => {
+    const nv = niivueRef.current;
+    const volume = nv?.volumes[0];
+    if (!nv || !volume?.id) return;
+    nv.setFrame4D(volume.id, (volume.frame4D ?? 0) + step); // clamps
   };
 
   return (
-    <Box sx={{ width, p: 2 }}>
+    <Box sx={{ p: 2 }}>
       <Box sx={{ mb: 2 }}>
         {loading ? (
           <div>
@@ -180,7 +164,7 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
                   const value = Number(e.target.value);
                   setSliceType(value);
                   if (niivueRef.current) {
-                    niivueRef.current.setSliceType(value);
+                    niivueRef.current.sliceType = value;
                   }
                 }}
                 sx={{ minWidth: 120 }}
@@ -200,9 +184,7 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
                   onChange={(e) => {
                     setNormalizeGraph(e.target.checked);
                     if (niivueRef.current) {
-                      niivueRef.current.graph.normalizeValues =
-                        e.target.checked;
-                      niivueRef.current.updateGLVolume();
+                      niivueRef.current.graphNormalizeValues = e.target.checked;
                     }
                   }}
                 />
@@ -217,9 +199,8 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
                   onChange={(e) => {
                     setPerVolumeRange(e.target.checked);
                     if (niivueRef.current) {
-                      niivueRef.current.graph.isRangeCalMinMax =
+                      niivueRef.current.graphIsRangeCalMinMax =
                         e.target.checked;
-                      niivueRef.current.updateGLVolume();
                     }
                   }}
                 />
@@ -233,11 +214,9 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
                   checked={perVolumeContrast}
                   onChange={(e) => {
                     setPerVolumeContrast(e.target.checked);
-                    if (niivueRef.current?.volumes[0]) {
-                      handleFrameChange(
-                        niivueRef.current.volumes[0],
-                        currentVolume,
-                      );
+                    perVolumeContrastRef.current = e.target.checked;
+                    if (e.target.checked && niivueRef.current) {
+                      autoContrast(niivueRef.current);
                     }
                   }}
                 />
@@ -245,29 +224,9 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
               label="per-volume contrast"
             />
 
-            <Button
-              onClick={() => {
-                const volume = niivueRef.current?.volumes[0];
-                if (!volume) return;
-                const newVol = Math.max(0, currentVolume - 1);
-                setCurrentVolume(newVol);
-                niivueRef.current?.setFrame4D(volume.id, newVol);
-              }}
-            >
-              back
-            </Button>
+            <Button onClick={() => stepFrame(-1)}>back</Button>
 
-            <Button
-              onClick={() => {
-                const volume = niivueRef.current?.volumes[0];
-                if (!volume) return;
-                const newVol = Math.min(currentVolume + 1, getNFrame4D() - 1);
-                setCurrentVolume(newVol);
-                niivueRef.current?.setFrame4D(volume.id, newVol);
-              }}
-            >
-              forward
-            </Button>
+            <Button onClick={() => stepFrame(1)}>forward</Button>
 
             <Button
               onClick={() => {
@@ -287,11 +246,11 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({
       </Box>
       <Box sx={{ position: "relative", height }}>
         <canvas
-          id={canvasId}
-          ref={(elmt) => setCanvas(elmt)}
+          ref={setCanvas}
           style={{
             width: "100%",
             height: "100%",
+            boxSizing: "border-box",
             border: "1px solid #ccc",
           }}
         />

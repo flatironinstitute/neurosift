@@ -26,7 +26,6 @@ A few notes on choosing the example:
 ```bash
 git clone https://github.com/flatironinstitute/neurosift
 cd neurosift
-git submodule update --init --recursive
 npm install
 npm run dev
 ```
