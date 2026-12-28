@@ -73,7 +73,6 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({ fileUrl, height = 600 }) => {
       else await nv.setVolume(0, { calMin, calMax });
     };
     let canceled = false;
-    let attached: Promise<unknown> = Promise.resolve();
 
     const loadVolume = async () => {
       try {
@@ -94,8 +93,7 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({ fileUrl, height = 600 }) => {
         }
 
         if (canceled) return;
-        attached = nv.attachToCanvas(canvas);
-        await attached;
+        await nv.attachToCanvas(canvas);
         if (canceled) return;
         await nv.loadVolumes([
           { url, name: "volume.nii.gz", limitFrames4D: 5 },
@@ -119,8 +117,7 @@ const NiftiViewer: React.FC<NiftiViewerProps> = ({ fileUrl, height = 600 }) => {
     return () => {
       canceled = true;
       niivueRef.current = null;
-      // Destroying during an attach would leak the view it goes on to create.
-      attached.catch(() => {}).then(() => nv.destroy());
+      nv.destroy();
     };
   }, [fileUrl, canvas]);
 

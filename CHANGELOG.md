@@ -2,7 +2,7 @@
 
 ## December 26, 2026
 
-- The NIfTI viewer uses NiiVue 1.0 (`@niivue/niivue` 1.0.0-rc.355 from npm) instead of a vendored 0.51 build, so the `niivue_dist` git submodule is gone. Toggling "per-volume contrast" no longer reloads the volume, and the viewer frees its GPU resources when closed. The viewer also no longer shows a horizontal scroll bar at every window width.
+- The NIfTI viewer uses NiiVue 1.0 (`@niivue/niivue` 1.0.0-rc.365 from npm) instead of a vendored 0.51 build, so the `niivue_dist` git submodule is gone. Toggling "per-volume contrast" no longer reloads the volume, and the viewer frees its GPU resources when closed. The viewer also no longer shows a horizontal scroll bar at every window width.
 
 ## December 4, 2026
 
