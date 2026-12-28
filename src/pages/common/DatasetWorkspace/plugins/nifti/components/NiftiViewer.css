@@ -1,24 +1,18 @@
 .nifti-viewer {
   display: grid;
   gap: var(--space-2);
-  inline-size: var(--nifti-width);
   padding: var(--space-4);
 }
 
 .nifti-viewer-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   gap: var(--space-2) var(--space-3);
 }
 
-.nifti-viewer-frames {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.nifti-viewer-controls > .ns-field {
-  min-inline-size: 9rem;
+.nifti-viewer-controls > .ns-time-group > .ns-field {
+  inline-size: 9rem;
 }
 
 .nifti-viewer-canvas {

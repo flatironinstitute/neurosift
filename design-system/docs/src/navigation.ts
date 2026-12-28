@@ -352,7 +352,7 @@ export const navigation: NavSection[] = [
         label: "Dataset file viewers",
         href: "/ui-library/dataset-file-viewers/",
         summary:
-          "Tables, text, JSON, NIfTI volumes, audio and file information in a dataset.",
+          "Tables, text, JSON, NIfTI volumes, microscopy images, audio and file information in a dataset.",
       },
       {
         label: "EDF viewer",

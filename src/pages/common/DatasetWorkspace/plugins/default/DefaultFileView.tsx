@@ -2,6 +2,7 @@ import { formatBytes } from "@shared/util/formatBytes";
 import { Button, DescriptionList } from "@ui";
 import { FunctionComponent, useId } from "react";
 import { DatasetPluginProps } from "../pluginInterface";
+import { isZarrUrl } from "@remote-h5-file/lib/zarr/zarrUrls";
 import useCopyText from "../useCopyText";
 import useResolvedDatasetFileUrl from "../useResolvedDatasetFileUrl";
 import "./DefaultFileView.css";
@@ -16,6 +17,8 @@ const DefaultFileView: FunctionComponent<DatasetPluginProps> = ({ file }) => {
   const imageUrl = useResolvedDatasetFileUrl(
     isImage ? file.urls[0] : undefined,
   );
+  // A Zarr is a folder of chunks, which the archives can't send as one file.
+  const downloads = isZarrUrl(file.filename) ? [] : file.urls;
   return (
     <section className="file-info" aria-labelledby={headingId}>
       <h2 id={headingId} className="file-info-heading">
@@ -52,7 +55,7 @@ const DefaultFileView: FunctionComponent<DatasetPluginProps> = ({ file }) => {
         ]}
       />
       <div className="file-info-actions">
-        {file.urls.map((url, index) => (
+        {downloads.map((url, index) => (
           <Button
             key={url}
             variant="secondary"
